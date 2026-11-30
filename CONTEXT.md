@@ -473,6 +473,23 @@ Sandbox notes for rebuilding the prefix (no root available):
     (readCoeffDiffParametersForSpecular / readDirectionalDirectTransmittance-
     ForSpecular / getNumberOfSpecularModels) that lived only in
     createDatabasesReadingProperties are gone.
+36. Dead-code removal, Phase.cpp pass (this session, diagnostic approved by
+    owner): deleted 7 uncalled top-level functions from Phase.cpp --
+    removePreviousPhaseKeys (its call sites were already commented out in
+    PhaseOld), printNumberOfFoliarModels, writePhasePropertiesNumberOfModels
+    (was the only writer of the per-type cleNombreFonctionDePhase count keys
+    in phase.properties.txt -- owner confirmed no consumer reads them, not in
+    v5 nor v6), readMultiplicativeFactor (superseded by
+    fillFoliarModelMultiplicativeFactors / OpticalFactorsTextureWriter),
+    writeSpecular (surface specular keys; only FoliarComputation.cpp still
+    writes isSpecularKey), readLiDAR (LIDAR blocks of executePhase are
+    commented out), writeAtmosphereWithDatabase (dead even in PhaseOld; the
+    NetCDF twin writeAtmosphereNcWithDatabase stays, called under #ifdef) --
+    plus their declarations in Phase.hpp and the dead decls free_var,
+    computeLambdaEquivalent, treatHapke2. Remaining for later passes:
+    treatHapke (PhaseSurfaces.cpp:10 + decl), PhaseDAO::readLiDARXML (now
+    uncalled), PhaseProperty::getNumberOf*Models() statics (their last users
+    were the two deleted print/write functions). TODOs updated below.
 
 ## Known TODOs / open points (next sessions)
 
@@ -527,10 +544,19 @@ Sandbox notes for rebuilding the prefix (no root available):
   / RPV writers): ALL DONE -- treatSpecular (item 29), treatMixedMaterial
   (item 31, MixedMaterialWriter), treatPhaseExtern (item 33,
   DiscreteBSDFMaterialWriter).
-- DEAD CODE REMOVAL: treatHapke (definition PhaseSurfaces.cpp:10, declaration
-  Phase.hpp:305) has NO callers -- Hapke1981MaterialWriter replaced it;
-  delete it (also check the treatHapke2 declaration, Phase.hpp:332), then
-  sweep for other dead code.
+- DEAD CODE REMOVAL: Phase.cpp pass DONE (item 36: removePreviousPhaseKeys,
+  printNumberOfFoliarModels, writePhasePropertiesNumberOfModels,
+  readMultiplicativeFactor, writeSpecular, readLiDAR, writeAtmosphereWith-
+  Database + dead decls free_var / computeLambdaEquivalent / treatHapke2).
+  REMAINING: treatHapke (definition PhaseSurfaces.cpp:10, declaration in
+  Phase.hpp) has NO callers -- Hapke1981MaterialWriter replaced it; delete it
+  in the PhaseSurfaces.cpp pass, then sweep the other Phase/src files. Also
+  now uncalled: PhaseDAO::readLiDARXML. PhaseProperty::getNumberOf*Models()
+  statics stay for a later dedicated pass.
+- WRITEFOLIAR OUTPUT KEYS: none of the keys written by
+  FoliarComputation::writeFoliar() are read by any consumer anymore (owner,
+  2026-11-30) -- verify against the LuxCore consumer, then remove in a later
+  pass.
 - REMAINING PhaseDAO CALL SITES to port into phsdata / remove:
   readMultiplicativeFactorFoliar DONE (item 22; the last foliar DAO read);
   readCoeffDiffParametersForPhaseExtern{,XML} DONE (item 33);

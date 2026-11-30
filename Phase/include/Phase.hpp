@@ -138,8 +138,6 @@ using namespace boost;
 void execute_batchPhase(PhaseGeneralParametersDTO & genDTO,
 						std::string const& fileNameProperty);
 
-// Delete all the dynamic variable.
-void free_var();
 
 // Get the value of the angle teta and phi.
 int read_teta_phi_domega(	int &,
@@ -206,11 +204,6 @@ void executeAtmosphereWithDatabase(	PhaseGeneralParametersDTO & genDTO,
 									vector<AirPhaseFunction> & aerosolAFP,
 									const vector<DirectionCartesienne> & listDirections);
 
-void writeAtmosphereWithDatabase(	PhaseGeneralParametersDTO & genDTO,
-									AtmosphereParameters& atmosphereParameters,
-									AirPhaseFunction & moleculeAFP,
-									vector<AirPhaseFunction> & aerosolAFP,
-									const vector<DirectionCartesienne> & listDirections);
 
 #ifdef DART_WITH_NETCDF
 void writeAtmosphereNcWithDatabase(	const AtmosphereParameters& atmosphereParameters,
@@ -228,7 +221,6 @@ int main(	int argc,
 int run(int argc,
 		char *argv[]);
 
-void removePreviousPhaseKeys(FichierProperties & luxCoreRenderSceneProperties);
 void reorganiseLightsId(PhaseGeneralParametersDTO & genDTO, FichierProperties & luxCoreLightProperties);
 unsigned int getLightIDFromType(PhaseGeneralParametersDTO & genDTO, unsigned int lightTypeId, const std::string & lightName);
 void prepareProspect(PhaseGeneralParametersDTO & genDTO);
@@ -239,9 +231,6 @@ void computeSpecular(	SpecularData & specularProperty,
 						const double & specularIntensity,
 						const unsigned int & spectralBandIndex,
 						shared_ptr<SpecularDatabaseParameters> & specularDatabaseParameters);
-void writeSpecular(	SpecularData & specularProperty,
-					std::ofstream & outCoeffSpecProperties,
-					PhaseKeyMappingGenerator & pkmg);
 
 void processSurfaceMaterials(PhaseGeneralParametersDTO & genDTO,  PhaseKeyMappingGenerator & pkmg, ofstream & outCoeffSpecProperties);
 
@@ -253,8 +242,6 @@ void computeOpticalPropertiesLambertian(const unsigned int& spectralBandIndex,
 										double & albedo);
 
 
-/* LiDAR*/
-void readLiDAR();
 
 /* Hapke */
 void treatHapke(OpticalPropertyParameters & hapkePropertyParameters,
@@ -283,14 +270,6 @@ void writeTreatHapke(	std::ofstream & outCoeffSpecProperties,
 						const double & albedo,
 						const double & dTauMoy);
 
-/* Hapke2 */
-void treatHapke2(OpticalPropertyParameters & hapke2PropertyParameters,
-					unsigned int opIndex,
-				std::vector<int> & useSpectralIrradianceForReflectance,
-				PhaseKeyMappingGenerator & pkmg,
-				std::ofstream & outCoeffSpecProperties,
-				PhaseGeneralParametersDTO & genDTO,
-				const std::vector<DirectionCartesienne> & listDirections);
 void computeAlbedodTauMoyHapke2(	const PropertyHapke2 & opticalProperties,
 								double & albedo,
 								double & dTauMoy,
@@ -336,8 +315,6 @@ void writeRPV(	PhaseKeyMappingGenerator & pkmg,
 /* Foliar */
 double numberOfAngularSectors(	const vector<DirectionCartesienne> & listDirections,
 								double & solidAnglesSum);
-void printNumberOfFoliarModels();
-void readMultiplicativeFactor(const PhaseGeneralParametersDTO & genDTO);
 FTFoliar foliarPrecomputing(	const PhaseGeneralParametersDTO & genDTO,
 								const vector<DirectionCartesienne> & listDirections,
 								const unsigned int & iterationStepTheta,
@@ -351,5 +328,4 @@ void writeSecondarySourcesOfLight(PhaseGeneralParametersDTO & genDTO, ofstream &
 
 void processEmissionMaterials(PhaseGeneralParametersDTO & genDTO);
 
-double computeLambdaEquivalent(const double &lambdaMin, const double &lambdaMax, const double &meanTemperature);
 #endif // _PHASE
