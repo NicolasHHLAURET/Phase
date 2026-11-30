@@ -1676,7 +1676,6 @@ void execute_batchPhase(PhaseGeneralParametersDTO & genDTO,
 // Lecture des valeurs solaires
 	PhaseDAO::readAndStoreDirections(genDTO);
 	PhaseProperty::setSunZenithAngleInRadians(genDTO.sourceDirection.getCenterTheta());
-//	vector<DirectionCartesienne> listDirections;
 	PhaseProperty::initiateSpectralBands(genDTO.numberOfSpectralBands, genDTO.lowerBandWavelength, genDTO.upperBandWavelength, genDTO.numberOfThreads);
 
 	unsigned int modeFactor = 1;
@@ -1729,20 +1728,17 @@ void execute_batchPhase(PhaseGeneralParametersDTO & genDTO,
 	vegetationWriter.processAll(genDTO, pkmg, outCoeffSpecProperties);
 	writePhasePropertiesSpectralIrradiance(outCoeffSpecProperties, pkmg, genDTO);
 
-//	// Lecture des bases de donnees
-//	vector<OpticalPropertyParameters> opticalPropertiesDatabases = createDatabasesReadingProperties(genDTO);
-//	vector<OpticalPropertyParameters>::iterator endIterator = opticalPropertiesDatabases.end();
-//
-//	unsigned int currentOPIndex = 0;
-//	for (vector<OpticalPropertyParameters>::iterator iterator = opticalPropertiesDatabases.begin(); iterator < endIterator; ++iterator) {
-//		for (unsigned int numPropertyDatabase = 0; numPropertyDatabase < iterator->getNbDatabaseForProperty(); ++numPropertyDatabase) {
-//
-//			if (iterator->getDatabaseForProperty(numPropertyDatabase).get()->getDatabaseType() != WATER_NO_DATABASE_FILE
-//					&& iterator->getDatabaseForProperty(numPropertyDatabase).get()->getDatabaseType() != WATER_NO_DATABASE_USER_DEFINED_UP
-//					&& iterator->getDatabaseForProperty(numPropertyDatabase).get()->getDatabaseType() != WATER_NO_DATABASE_USER_DEFINED_DOWN) { // TU LE SENS LE WATER BIEN CHIANT ???
-//
-//				shared_ptr<PhaseDatabaseParameters> currentDatabase = iterator->getDatabaseForProperty(numPropertyDatabase);
-//				PhaseProperty::readReflectanceParameters(useSpectralIrradianceForReflectance, currentDatabase);
+	/* FLUID */
+	treatFluid(pkmg, outCoeffSpecProperties, airPhaseFunctions, genDTO);
+
+	cout << " -> Writing LuxCoreRender configuration files" << endl;
+	genDTO.luxCoreRenderSceneProperties.writeFile(DartEnv::getCurrentSimulationOutputPath() + "phase.scn");
+	genDTO.luxCoreRenderConfigProperties.writeFile(DartEnv::getCurrentSimulationOutputPath() + "scene.cfg");
+	genDTO.luxCoreLightProperties.writeFile(DartEnv::getCurrentSimulationOutputPath() + "lights.properties");
+
+	/* Fermeture du fichier phase.properties.txt */
+	outCoeffSpecProperties.close();
+
 	// Databases self destruct procedure
 	vector<OpticalPropertyParameters> opticalPropertiesDatabases = createDatabasesReadingProperties(genDTO);
 	vector<OpticalPropertyParameters>::iterator selfDestructEndIterator = opticalPropertiesDatabases.end();
