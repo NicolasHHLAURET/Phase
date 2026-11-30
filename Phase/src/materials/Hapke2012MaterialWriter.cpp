@@ -13,6 +13,7 @@
 #include "database/model/LambertianDatabaseParameters.hpp"
 #include "database/model/HapkeDatabaseParameters.hpp"
 #include "database/model/TransmittanceDatabaseParameters.hpp"
+#include "PhaseUtils.hpp"
 
 namespace phase {
 
@@ -31,8 +32,10 @@ bool Hapke2012MaterialWriter::treat(const phsdata::SurfaceFunction & sf,
 									 std::ofstream & outCoeffSpecProperties) const {
 	const phsdata::Hapke2012 & h = dynamic_cast<const phsdata::Hapke2012 &>(sf);
 	OpticalPropertyParameters opticalProperty(HAPKE2_PROPERTY, h.indexFunction, h.functionName);
-	if (!prepareDatabase(h, genDTO, opticalProperty))
+	if (!prepareDatabase(h, genDTO, opticalProperty)) {
+		PhaseUtils::destroySelfDestructDatabases(opticalProperty);
 		return false;
+	}
 
 	for (unsigned int i = 0; i < opticalProperty.getNbDatabaseForProperty(); ++i)
 		PhaseProperty::readReflectanceParameters(useSpectralIrradianceForReflectance, opticalProperty.getDatabaseForProperty(i));
@@ -43,6 +46,7 @@ bool Hapke2012MaterialWriter::treat(const phsdata::SurfaceFunction & sf,
 	applyMultiplicativeFactors(h, opticalProperty, properties);
 
 	writeLuxCoreMaterial(h, genDTO, properties, materialIndex);
+	PhaseUtils::destroySelfDestructDatabases(opticalProperty);
 	return true;
 }
 

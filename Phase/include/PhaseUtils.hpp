@@ -45,6 +45,7 @@ using namespace std;
 #include "libDartBase.h"
 #include "libDartEnv.h"
 #include "../../libDartGeometry/include/Vecteur.hpp"
+#include "containers/phaseModel/OpticalPropertyParameters.hpp"
 
 // Pour une direction'n',le tableau donne le triplet Teta,Phi,angle solide
 /**
@@ -94,6 +95,14 @@ public:
 	static double getStaticDeg2Rad() {
 		return _deg2Rad;
 	}
+
+	/**
+	 * Deletes the temporary database files flagged as self-destruct on the
+	 * given optical property (bottom database first, then top). Water
+	 * databases are never touched. Called by the material writers once they
+	 * are done reading their databases.
+	 */
+	static void destroySelfDestructDatabases(const OpticalPropertyParameters & opticalProperty);
 
 	static const Vecteur<double> conv_direction(const double & theta,
 												const double & phi);

@@ -690,6 +690,9 @@ bool VegetationMaterialWriter::treat(	const phsdata::UnderstoryMulti & understor
 			}
 		}
 	}
+	// The temporary (prospect-generated) foliar databases were read once above;
+	// nothing uses them anymore -> delete them here, in the class that created them.
+	PhaseUtils::destroySelfDestructDatabases(foliarPropertyParameters);
 	return true;
 }
 

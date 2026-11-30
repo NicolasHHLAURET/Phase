@@ -10,6 +10,7 @@
 
 #include "containers/phaseModel/OpticalPropertyParameters.hpp"
 #include "database/model/RefractiveIndexDatabaseParameters.hpp"
+#include "PhaseUtils.hpp"
 
 namespace phase {
 
@@ -94,8 +95,10 @@ bool SpecularMaterialWriter::treat(const phsdata::SurfaceFunction & sf,
 								   std::ofstream & outCoeffSpecProperties) const {
 	const phsdata::Specular & s = dynamic_cast<const phsdata::Specular &>(sf);
 	OpticalPropertyParameters opticalProperty(SPECULAR_PROPERTY, s.indexFunction, s.functionName);
-	if (!prepareDatabase(s, genDTO, opticalProperty))
+	if (!prepareDatabase(s, genDTO, opticalProperty)) {
+		PhaseUtils::destroySelfDestructDatabases(opticalProperty);
 		return false;
+	}
 
 	for (unsigned int i = 0; i < opticalProperty.getNbDatabaseForProperty(); ++i)
 		PhaseProperty::readReflectanceParameters(useSpectralIrradianceForReflectance, opticalProperty.getDatabaseForProperty(i));
@@ -104,6 +107,7 @@ bool SpecularMaterialWriter::treat(const phsdata::SurfaceFunction & sf,
 	applyMultiplicativeFactors(s, opticalProperty, properties);
 
 	writeLuxCoreMaterial(s, genDTO, properties, materialIndex);
+	PhaseUtils::destroySelfDestructDatabases(opticalProperty);
 	return true;
 }
 

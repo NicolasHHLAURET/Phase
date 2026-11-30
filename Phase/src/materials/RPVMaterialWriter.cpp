@@ -13,6 +13,7 @@
 #include "database/model/LambertianDatabaseParameters.hpp"
 #include "database/model/RpvDatabaseParameters.hpp"
 #include "database/model/TransmittanceDatabaseParameters.hpp"
+#include "PhaseUtils.hpp"
 
 namespace phase {
 
@@ -120,8 +121,10 @@ bool RPVMaterialWriter::treat(const phsdata::SurfaceFunction & sf,
                               std::ofstream & outCoeffSpecProperties) const {
     const phsdata::RPVMulti & r = dynamic_cast<const phsdata::RPVMulti &>(sf);
     OpticalPropertyParameters opticalProperty(RPV_PROPERTY, r.indexFunction, r.functionName);
-    if (!prepareDatabase(r, genDTO, opticalProperty))
+    if (!prepareDatabase(r, genDTO, opticalProperty)) {
+        PhaseUtils::destroySelfDestructDatabases(opticalProperty);
         return false;
+    }
 
     for (unsigned int i = 0; i < opticalProperty.getNbDatabaseForProperty(); ++i)
         PhaseProperty::readReflectanceParameters(useSpectralIrradianceForReflectance, opticalProperty.getDatabaseForProperty(i));
@@ -132,6 +135,7 @@ bool RPVMaterialWriter::treat(const phsdata::SurfaceFunction & sf,
     applyMultiplicativeFactors(r, opticalProperty, properties);
 
     writeLuxCoreMaterial(r, genDTO, properties, materialIndex);
+    PhaseUtils::destroySelfDestructDatabases(opticalProperty);
     return true;
 }
 

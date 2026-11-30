@@ -451,6 +451,28 @@ Sandbox notes for rebuilding the prefix (no root available):
     double-encoded data files around flip-trigger sequences like "Ki8K");
     after repair all per-chunk sha256 matched and the reassembled patch
     decoded to sha256 3f17446c991ea9d0a4cf3c79930e12897c229763a38eb48c7c360b3dec3e1fdd.
+35. Temporary-database self-destruct moved into the owning writers (this
+    session, diagnostic approved by owner): new
+    PhaseUtils::destroySelfDestructDatabases(opticalProperty) helper
+    (PhaseUtils.hpp/.cpp; bottom DB first, WATER_* types skipped, exists
+    guard) called at the end of every surface MaterialWriter::treat() --
+    Lambertian, Hapke1981, Hapke2012, RPV, Specular, DiscreteBSDF -- both on
+    the success path and the prepareDatabase-failure path, and at the end of
+    VegetationMaterialWriter::treat() per understory model (after the last
+    use of foliarPropertyParameters). Deleted the old end-of-execute_batchPhase
+    selfDestruct loop and createDatabasesReadingProperties (def in Phase.cpp,
+    decl in Phase.hpp): the writers' OpticalPropertyParameters were local, so
+    the rebuilt list only covered foliar and surface-lambertian prospect/marmit
+    uuid DBs leaked until the executePhase temp-dir wipe. Diagnostic evidence:
+    DB files are read exactly once inside the owning writer
+    (readReflectanceParameters has no other callers; FoliarComputation and
+    PhasePolarization use in-memory values only); temp DB names are per-material
+    uuids; shared DBs are never flagged. Marmit-failure partial uuid DB is
+    removed in LambertianMaterialWriter::prepareDatabase. The executePhase
+    temp-dir wipe stays as safety net. Side effect: the old-DAO specular reads
+    (readCoeffDiffParametersForSpecular / readDirectionalDirectTransmittance-
+    ForSpecular / getNumberOfSpecularModels) that lived only in
+    createDatabasesReadingProperties are gone.
 
 ## Known TODOs / open points (next sessions)
 
@@ -526,13 +548,22 @@ Sandbox notes for rebuilding the prefix (no root available):
 - v6.1: addPhaseExternToDatabase / AddPhaseExtern (populate the .db from a
   text file) is currently done by an external program; doing it inside Phase
   is future work (deferred, not needed for the v6/C++17 modernization).
-- DATABASE SELF-DESTRUCT not properly handled: the selfDestruct loop
-  (Phase.cpp ~2234, over opticalPropertiesDatabases built by
-  createDatabasesReadingProperties) must cover ALL temporary databases. After
-  the writer refactor, lambertian prospect/marmit DBs get selfDestruct=true
-  in LambertianMaterialWriter::prepareDatabase -- check they are also
-  registered in the reading-properties list (gap noticed during the
-  vegetation-writer session).
+- DATABASE SELF-DESTRUCT: DONE (item 35). The destruction of temporary
+  (prospect/marmit uuid) databases moved into the classes that create them:
+  new PhaseUtils::destroySelfDestructDatabases(opticalProperty) (bottom DB
+  first, water types never touched), called at the end of every surface
+  MaterialWriter::treat() (also on the prepareDatabase-failure path) and at
+  the end of VegetationMaterialWriter::treat() per understory model. The old
+  end-of-execute_batchPhase selfDestruct loop and createDatabasesReadingProperties
+  (which rebuilt only a partial list, so surface-lambertian temp DBs leaked)
+  are deleted. Verified: DB files are read exactly once, inside the owning
+  writer (readReflectanceParameters call sites), and never re-opened after;
+  temp DB names are per-material uuids (multithreading-safe); shared/user DBs
+  (Lambertian_mineral.db, getDatabasePath DBs, water) are never flagged. The
+  wholesale temp-dir wipe at the end of executePhase (Phase.cpp ~349) is kept
+  as a safety net. Marmit-failure partial uuid DB is removed in
+  LambertianMaterialWriter::prepareDatabase. DiscreteBSDF's .phaseExternData.bin
+  is a simulation OUTPUT (referenced by LuxCore keys), not a temp DB.
 - FOLIAR OPTICAL FACTORS Top-vs-Bottom: the v5/v6 XMLs define optical
   factors for BOTH UnderstoryMultiTopModel and UnderstoryMultiBottomModel.
   The standard v<i>OF section currently uses Top only, and the

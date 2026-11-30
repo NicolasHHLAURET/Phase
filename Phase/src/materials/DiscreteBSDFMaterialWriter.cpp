@@ -55,6 +55,7 @@ bool DiscreteBSDFMaterialWriter::treat(const phsdata::SurfaceFunction & sf,
 	computePhaseExtern_MultiDirection(opticalProperty, pkmg, outCoeffSpecProperties, genDTO, listDirections);
 
 	writeLuxCoreMaterial(d, genDTO);
+	PhaseUtils::destroySelfDestructDatabases(opticalProperty);
 	return true;
 }
 

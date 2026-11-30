@@ -30,6 +30,8 @@
 
 #include "../include/PhaseUtils.hpp"
 
+#include <boost/filesystem.hpp>
+
 std::string PhaseUtils::_outputFolder = "";
 
 double PhaseUtils::_deg2Rad;
@@ -127,3 +129,31 @@ double PhaseUtils::computeRoughness(double & PSIfs,
 // around the embedded direction, windmill method used in direction discretization is used.
 
 //------------------------------------------------------------------------------
+
+// Temporary database cleanup (self-destruct): called by the material writers
+// once they are done reading their databases, so that prospect/marmit
+// generated temporary databases are deleted by the class that created them
+// instead of by a rebuilt list at the end of execute_batchPhase.
+void PhaseUtils::destroySelfDestructDatabases(const OpticalPropertyParameters & opticalProperty) {
+	for (unsigned int numDatabase = 0; numDatabase < opticalProperty.getNbDatabaseForProperty(); ++numDatabase) {
+		shared_ptr<PhaseDatabaseParameters> currentDatabase = opticalProperty.getDatabaseForProperty(numDatabase);
+		if (currentDatabase->getDatabaseType() == WATER_NO_DATABASE_FILE
+				|| currentDatabase->getDatabaseType() == WATER_NO_DATABASE_USER_DEFINED_UP
+				|| currentDatabase->getDatabaseType() == WATER_NO_DATABASE_USER_DEFINED_DOWN) {
+			continue; // water databases are never self-destructed
+		}
+		// Check & destruct bottom first
+		if (currentDatabase->isSelfDestructBottomDatabase()) {
+			std::string completeNameDatabase = currentDatabase->getBottomDatabasePath() + currentDatabase->getBottomDatabaseName();
+			if (boost::filesystem::exists(completeNameDatabase)) {
+				boost::filesystem::remove(completeNameDatabase);
+			}
+		}
+		if (currentDatabase->isSelfDestructDatabase()) {
+			std::string completeNameDatabase = currentDatabase->getDatabasePath() + currentDatabase->getDatabaseName();
+			if (boost::filesystem::exists(completeNameDatabase)) {
+				boost::filesystem::remove(completeNameDatabase);
+			}
+		}
+	}
+}

@@ -11,6 +11,9 @@
 #include "phaseExtern/MarmitComputation.hpp"
 #include "containers/phaseModel/OpticalPropertyParameters.hpp"
 #include "database/model/LambertianDatabaseParameters.hpp"
+#include "PhaseUtils.hpp"
+
+#include <boost/filesystem.hpp>
 
 #include <boost/uuid/uuid.hpp>
 #include <boost/uuid/uuid_generators.hpp>
@@ -33,8 +36,10 @@ bool LambertianMaterialWriter::treat(	const phsdata::SurfaceFunction & sf,
 										std::ofstream & outCoeffSpecProperties) const {
 	const phsdata::LambertianMulti & lm = dynamic_cast<const phsdata::LambertianMulti &>(sf);
     OpticalPropertyParameters opticalProperty(LAMBERTIAN_PROPERTY, lm.indexFunction, lm.functionName);
-    if (!prepareDatabase(lm, genDTO, opticalProperty))
+    if (!prepareDatabase(lm, genDTO, opticalProperty)) {
+        PhaseUtils::destroySelfDestructDatabases(opticalProperty);
         return false;
+    }
 
     for (unsigned int i = 0; i < opticalProperty.getNbDatabaseForProperty(); ++i)
         PhaseProperty::readReflectanceParameters(useSpectralIrradianceForReflectance, opticalProperty.getDatabaseForProperty(i));
@@ -46,6 +51,7 @@ bool LambertianMaterialWriter::treat(	const phsdata::SurfaceFunction & sf,
 
     writeLuxCoreMaterial(lm, genDTO, properties, fluorescence, materialIndex);
     _fluorescenceService.writeSimulationProperties(fluorescence, pkmg, outCoeffSpecProperties);
+    PhaseUtils::destroySelfDestructDatabases(opticalProperty);
     return true;
 }
 
@@ -72,6 +78,10 @@ bool LambertianMaterialWriter::prepareDatabase(	const phsdata::LambertianMulti &
         MarmitComputation marmit(lm.marmit->smc, lm.marmit->d, lm.marmit->marmitModel, databaseName);
         if (!marmit.runMarmitDatabaseGeneration()) {
         	cerr << "Marmit run failed on lambertian phase function : " << lm.functionName << " using " << lm.marmit->marmitModel << ". Phase function skipped." << endl;
+            // remove the partially generated temporary database
+            std::string partialDatabase = DartEnv::getDatabasePath(databaseName);
+            if (boost::filesystem::exists(partialDatabase))
+                boost::filesystem::remove(partialDatabase);
             return false;
         }
         if (lm.marmit->keepOutputFile)

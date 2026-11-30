@@ -11,8 +11,9 @@
  * Builds the OpticalPropertyParameters (FOLIAR_PROPERTY) of one vegetation
  * model from its phsdata storage: the top/bottom database+model names (the
  * database name is the prospect-generated uuid when prepareProspect() ran),
- * with the temp output folder and self-destruct flag in that case. Shared by
- * createDatabasesReadingProperties() and VegetationMaterialWriter.
+ * with the temp output folder and self-destruct flag in that case. Used by
+ * VegetationMaterialWriter::treat(), which deletes the flagged temporary
+ * databases via PhaseUtils::destroySelfDestructDatabases() once done.
  */
 OpticalPropertyParameters buildFoliarOpticalPropertyParameters(const phsdata::UnderstoryMulti & understory, const unsigned int numberOfBands) {
 	const phsdata::UnderstoryModel * topModel = understory.getTopModel();

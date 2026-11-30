@@ -1739,33 +1739,6 @@ void execute_batchPhase(PhaseGeneralParametersDTO & genDTO,
 	/* Fermeture du fichier phase.properties.txt */
 	outCoeffSpecProperties.close();
 
-	// Databases self destruct procedure
-	vector<OpticalPropertyParameters> opticalPropertiesDatabases = createDatabasesReadingProperties(genDTO);
-	vector<OpticalPropertyParameters>::iterator selfDestructEndIterator = opticalPropertiesDatabases.end();
-	for (vector<OpticalPropertyParameters>::iterator selfDestructIterator = opticalPropertiesDatabases.begin(); selfDestructIterator < selfDestructEndIterator; ++selfDestructIterator) {
-		for (unsigned int numPropertyDatabase = 0; numPropertyDatabase < selfDestructIterator->getNbDatabaseForProperty(); ++numPropertyDatabase) {
-			if (selfDestructIterator->getDatabaseForProperty(numPropertyDatabase).get()->getDatabaseType() != WATER_NO_DATABASE_FILE
-					&& selfDestructIterator->getDatabaseForProperty(numPropertyDatabase).get()->getDatabaseType() != WATER_NO_DATABASE_USER_DEFINED_UP
-					&& selfDestructIterator->getDatabaseForProperty(numPropertyDatabase).get()->getDatabaseType() != WATER_NO_DATABASE_USER_DEFINED_DOWN) {
-				shared_ptr<PhaseDatabaseParameters> currentDatabase = selfDestructIterator->getDatabaseForProperty(numPropertyDatabase);
-
-				// Check & destruct bottom first
-				if (currentDatabase.get()->isSelfDestructBottomDatabase()) {
-					std::string completeNameDatabase = currentDatabase.get()->getBottomDatabasePath() + currentDatabase.get()->getBottomDatabaseName();
-					if (boost::filesystem::exists(completeNameDatabase)) {
-						boost::filesystem::remove(completeNameDatabase);
-					}
-				}
-
-				if (currentDatabase.get()->isSelfDestructDatabase()) {
-					std::string completeNameDatabase = currentDatabase.get()->getDatabasePath() + currentDatabase.get()->getDatabaseName();
-					if (boost::filesystem::exists(completeNameDatabase)) {
-						boost::filesystem::remove(completeNameDatabase);
-					}
-				}
-			}
-		}
-	}
 	time(&tEnd);
 	int processingTime = tEnd - tInit;
 	PhaseDAO::closePhase();
@@ -2412,49 +2385,6 @@ void writeAtmosphereNcWithDatabase(	const AtmosphereParameters& atmosphereParame
 }
 #endif // DART_WITH_NETCDF
 
-
-vector<OpticalPropertyParameters> createDatabasesReadingProperties(const PhaseGeneralParametersDTO & genDTO) {
-	vector<OpticalPropertyParameters> phaseOpticalProperties;
-
-	double deviation = 0, smc = 0, delta = 0;
-	string phaseName = "", modelName = "", niModelName = "", ntModelName = "", databaseName = "",databasePath="", temp = "";
-	string transmittanceModelName = "", transmittanceDatabaseName = "";
-	bool useRefraction = false, keepOutputFile = false;
-	int specularRadianceDistribution = 0, lambertianDefinition = 0, indexOrder=-1;
-
-	/* Specular */
-	for (unsigned int modelIndex = 0; modelIndex < PhaseProperty::getNumberOfSpecularModels(); modelIndex++) {
-
-		EXIT_IF(
-			!PhaseDAO::readCoeffDiffParametersForSpecular(modelIndex, phaseName, databaseName, niModelName, ntModelName), "");
-		OpticalPropertyParameters opticalProperty(SPECULAR_PROPERTY, modelIndex, phaseName, indexOrder);
-
-		EXIT_IF(!PhaseDAO::readDirectionalDirectTransmittanceForSpecular(modelIndex, opticalProperty._useDirectionalDirectTransmittance, opticalProperty._ddtFilePath, opticalProperty._angularStep), "");
-
-		shared_ptr<RefractiveIndexDatabaseParameters> refractiveIndexDatabaseParameters(
-			new RefractiveIndexDatabaseParameters(databaseName, DartEnv::getDatabasePath(databaseName), niModelName, genDTO.numberOfSpectralBands, true,
-				ntModelName));
-
-		opticalProperty.addDatabaseToProperty(refractiveIndexDatabaseParameters);
-
-		// I manually set the transmittanceDatabase
-		string transmittanceDatabaseName = "Lambertian_mineral.db";
-		string transmittanceModelName = "reflect_equal_1_trans_equal_0_0";
-		shared_ptr<PhaseTemperatureDatabaseParameters> temperatureDatabaseParameters(
-			new PhaseTemperatureDatabaseParameters(transmittanceDatabaseName, DartEnv::getDatabasePath(transmittanceDatabaseName),
-				transmittanceModelName, 1));
-		opticalProperty.addDatabaseToProperty(temperatureDatabaseParameters);
-		phaseOpticalProperties.push_back(opticalProperty);
-	}
-
-	/* Foliar*/
-	for (unsigned int modelIndex = 0; modelIndex < genDTO._volumesMaterials.understoryMultiFunctions.size(); ++modelIndex) {
-		const phsdata::UnderstoryMulti & understory = *genDTO._volumesMaterials.understoryMultiFunctions[modelIndex];
-		EXIT_IF(understory.getTopModel() == nullptr, "");
-		phaseOpticalProperties.push_back(buildFoliarOpticalPropertyParameters(understory, genDTO.numberOfSpectralBands));
-	}
-	return phaseOpticalProperties;
-}
 
 void writeSecondarySourcesOfLight(PhaseGeneralParametersDTO & genDTO, ofstream & outCoeffSpecProperties, const LightsContainer & lightsContainer) {
 	for (unsigned int lightIndex = 0; lightIndex < lightsContainer.getNbLights(); ++lightIndex) {
