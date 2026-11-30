@@ -592,24 +592,6 @@ bool PhaseDAO::readNumberOfOpticalPropertiesModelsXML() {
 	return true;
 }
 
-bool PhaseDAO::readCoeffDiffParametersForIsProspectUseLambertian(	const int & index,
-																	bool& useProspectGen,
-																	int& lambertianDefinition) {
-	useProspectGen = false;
-	try {
-		ostringstream oss;
-		oss << index;
-		string temp = "Coeff_diff.Surfaces.LambertianMultiFunctions.LambertianMulti[" + oss.str();
-		DartSAParameters::get(temp + "].lambertianDefinition", lambertianDefinition);
-		if (lambertianDefinition == 0) {
-			DartSAParameters::get(temp + "].Lambertian.ProspectExternalModule.useProspectExternalModule", useProspectGen);
-		}
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-	return true;
-}
 
 bool PhaseDAO::readCoeffDiffParametersForLambertian(const int & index,
 													string & phaseName,
@@ -718,27 +700,7 @@ bool PhaseDAO::readCoeffDiffParametersOpticalFactorsXML(const string & key,
 	return useOpticalFactor;
 }
 
-bool PhaseDAO::readCoeffDiffParametersForLambertianFluspect(const int & index,
-															FluorescenceParameters & fluorescenceParameters) {
-		ostringstream oss;
-		oss << index;
-		return readCoeffDiffParametersForFluspect("Coeff_diff.Surfaces.LambertianMultiFunctions.LambertianMulti[" + oss.str() + "].Lambertian.ProspectExternalModule.",
-			fluorescenceParameters);
-}
 
-bool PhaseDAO::readCoeffDiffParametersForFoliarFluspect(const int & index,
-														FluorescenceParameters & fluorescenceParameters,
-														bool & hasDifferentBottom,
-														bool bottom) {
-		ostringstream oss;
-		oss << index;
-
-		hasDifferentBottom = false;
-		string temp = "Coeff_diff.Volumes.UnderstoryMultiFunctions.UnderstoryMulti[" + oss.str();
-		DartSAParameters::get(temp + "].hasDifferentModelForBottom", hasDifferentBottom);
-		string modelKey = hasDifferentBottom ? (bottom ? "UnderstoryMultiBottomModel" : "UnderstoryMultiTopModel") : "UnderstoryMultiModel";
-		return readCoeffDiffParametersForFluspect(temp + "]." + modelKey + ".ProspectExternalModule.", fluorescenceParameters);
-}
 
 bool PhaseDAO::readCoeffDiffParametersForFluspect(	const std::string & key,
 													FluorescenceParameters & fluorescenceParameters) {
@@ -835,13 +797,6 @@ bool PhaseDAO::readCoeffDiffParametersForFluspect(	const std::string & key,
 	return true;
 }
 
-bool PhaseDAO::readCoeffDiffParametersForSpecularLambertian(const int & index,
-															string & modelName,
-															string & databaseName,
-															bool & useRefraction,
-															int & specularRadianceDistribution) {
-		return readCoeffDiffParametersForSpecularLambertianXML(index, modelName, databaseName, useRefraction, specularRadianceDistribution);
-}
 bool PhaseDAO::readCoeffDiffParametersForSpecularLambertianXML(	const int & index,
 																string & modelName,
 																string & databaseName,
@@ -862,10 +817,6 @@ bool PhaseDAO::readCoeffDiffParametersForSpecularLambertianXML(	const int & inde
 	return true;
 }
 
-bool PhaseDAO::readCoeffDiffParametersForRPVThetaMax(	const int & index,
-														double & theta_max) {
-		return readCoeffDiffParametersForRPVThetaMaxXML(index, theta_max);
-}
 
 bool PhaseDAO::readCoeffDiffParametersForRPVThetaMaxXML(	const int & index,
 															double & theta_max) {
@@ -881,13 +832,6 @@ bool PhaseDAO::readCoeffDiffParametersForRPVThetaMaxXML(	const int & index,
 	return true;
 }
 
-bool PhaseDAO::readCoeffDiffParametersForRPVSpecular(	const int & index,
-														string & modelName,
-														string & databaseName,
-														bool & useRefraction,
-														int & specularRadianceDistribution) {
-		return readCoeffDiffParametersForRPVSpecularXML(index, modelName, databaseName, useRefraction, specularRadianceDistribution);
-}
 
 bool PhaseDAO::readCoeffDiffParametersForRPVSpecularXML(const int & index,
 														string & modelName,
@@ -909,17 +853,6 @@ bool PhaseDAO::readCoeffDiffParametersForRPVSpecularXML(const int & index,
 	return true;
 }
 
-bool PhaseDAO::readCoeffDiffParametersForHapke(	const int & index,
-												string & phaseName,
-												string & modelName,
-												string & databaseName,
-												string & transmittanceModelName,
-												string & transmittanceDatabaseName,
-												bool& isSpecular,
-												int &indexOrder) {
-		return readCoeffDiffParametersForHapkeXML(index, phaseName, modelName, databaseName, transmittanceModelName, transmittanceDatabaseName,
-			isSpecular, indexOrder);
-}
 bool PhaseDAO::readCoeffDiffParametersForHapkeXML(	const int & index,
 													string & phaseName,
 													string & modelName,
@@ -945,15 +878,6 @@ bool PhaseDAO::readCoeffDiffParametersForHapkeXML(	const int & index,
 	return true;
 }
 
-bool PhaseDAO::readCoeffDiffParametersForHapkeSpecular(	const int & index,
-														string & modelName,
-														string & databaseName,
-														bool & useRefraction,
-														int & specularRadianceDistribution,
-														int &indexOrder) {
-
-		return readCoeffDiffParametersForHapkeSpecularXML(index, modelName, databaseName, useRefraction, specularRadianceDistribution, indexOrder);
-}
 bool PhaseDAO::readCoeffDiffParametersForHapkeSpecularXML(	const int & index,
 															string & modelName,
 															string & databaseName,
@@ -980,17 +904,6 @@ bool PhaseDAO::readCoeffDiffParametersForHapkeSpecularXML(	const int & index,
 /*
  * for hapke2012
  */
-bool PhaseDAO::readCoeffDiffParametersForHapke2(	const int & index,
-												string & phaseName,
-												string & modelName,
-												string & databaseName,
-												string & transmittanceModelName,
-												string & transmittanceDatabaseName,
-												bool& isSpecular,
-												int &indexOrder) {
-		return readCoeffDiffParametersForHapke2XML(index, phaseName, modelName, databaseName, transmittanceModelName, transmittanceDatabaseName,
-			isSpecular, indexOrder);
-}
 bool PhaseDAO::readCoeffDiffParametersForHapke2XML(	const int & index,
 													string & phaseName,
 													string & modelName,
@@ -1017,15 +930,6 @@ bool PhaseDAO::readCoeffDiffParametersForHapke2XML(	const int & index,
 	return true;
 }
 
-bool PhaseDAO::readCoeffDiffParametersForHapke2Specular(	const int & index,
-														string & modelName,
-														string & databaseName,
-														bool & useRefraction,
-														int & specularRadianceDistribution,
-														int &indexOrder) {
-	return readCoeffDiffParametersForHapke2SpecularXML(index, modelName, databaseName, useRefraction, specularRadianceDistribution, indexOrder);
-
-}
 bool PhaseDAO::readCoeffDiffParametersForHapke2SpecularXML(	const int & index,
 															string & modelName,
 															string & databaseName,
@@ -1051,13 +955,6 @@ bool PhaseDAO::readCoeffDiffParametersForHapke2SpecularXML(	const int & index,
 /* read parameters of specular scatteirng function
  *
  * */
-bool PhaseDAO::readCoeffDiffParametersForSpecular(	const int & index,
-											std::string & phaseName,
-											std::string & databaseName,
-											std::string & niModelName,
-											std::string & ntModelName){
-		return readCoeffDiffParametersForSpecularXML(index, phaseName, databaseName, niModelName, ntModelName);
-}
 bool PhaseDAO::readCoeffDiffParametersForSpecularXML(	const int & index,
 											std::string & phaseName,
 											std::string & databaseName,
@@ -1079,91 +976,9 @@ bool PhaseDAO::readCoeffDiffParametersForSpecularXML(	const int & index,
 	return true;
 }
 
-bool PhaseDAO::readCoeffDiffParametersForSpecularMaterial(const int & index, int & type, int & baseBSDF, int & baseBSDFindex){
-		return readCoeffDiffParametersForSpecularMaterialXML(index, type, baseBSDF, baseBSDFindex);
-}
-bool PhaseDAO::readCoeffDiffParametersForSpecularMaterialXML(const int & index, int & type, int & baseBSDF, int & baseBSDFindex){
-	try {
-		ostringstream oss;
-		oss << index;
-		string temp = "Coeff_diff.Surfaces.SpecularMultiFunctions.SpecularMulti[" + oss.str();
-		DartSAParameters::get(temp + "].materialCharacter", type);
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
 
-	if(type == 2){
-		try {
-			ostringstream oss;
-			oss << index;
-			string temp = "Coeff_diff.Surfaces.SpecularMultiFunctions.SpecularMulti[" + oss.str();
-			DartSAParameters::get(temp + "].OpticalPropertyLink.type", baseBSDF);
-		} catch (DartException &E) {
-			cerr << E.getOriginMessage() << endl;
-			return false;
-		}
 
-		try {
-			ostringstream oss;
-			oss << index;
-			string temp = "Coeff_diff.Surfaces.SpecularMultiFunctions.SpecularMulti[" + oss.str();
-			DartSAParameters::get(temp + "].OpticalPropertyLink.indexFctPhase", baseBSDFindex);
-		} catch (DartException &E) {
-			cerr << E.getOriginMessage() << endl;
-			return false;
-		}
-	}else{
-		baseBSDF = -1;
-		baseBSDFindex = -1;
-	}
 
-	return true;
-}
-
-bool PhaseDAO::readCoeffDiffParametersForSpecularRoughness(const int & index, double & roughness){
-		return readCoeffDiffParametersForSpecularRoughnessXML(index, roughness);
-}
-bool PhaseDAO::readCoeffDiffParametersForSpecularRoughnessXML(const int & index, double & roughness){
-	try {
-		ostringstream oss;
-		oss << index;
-		string temp = "Coeff_diff.Surfaces.SpecularMultiFunctions.SpecularMulti[" + oss.str();
-		DartSAParameters::get(temp + "].roughnessFactor", roughness);
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-	return true;
-}
-
-bool PhaseDAO::readCoeffDiffParametersForSpecularTau(const int & index, double & tau){
-		return readCoeffDiffParametersForSpecularTauXML(index, tau);
-}
-bool PhaseDAO::readCoeffDiffParametersForSpecularTauXML(const int & index, double & tau){
-	try {
-		ostringstream oss;
-		oss << index;
-		string temp = "Coeff_diff.Surfaces.SpecularMultiFunctions.SpecularMulti[" + oss.str();
-		DartSAParameters::get(temp + "].opticalDepth", tau);
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-	return true;
-}
-
-bool PhaseDAO::readCoeffDiffParametersForRPV(	const int & indice,
-												string & phaseName,
-												string & modelName,
-												string & databaseName,
-												bool& isSpecular,
-												string & transmittanceModelName,
-												string & transmittanceDatabaseName) {
-
-		return readCoeffDiffParametersForRPVXML(indice, phaseName, modelName, databaseName, isSpecular, transmittanceModelName,
-			transmittanceDatabaseName);
-}
 bool PhaseDAO::readCoeffDiffParametersForRPVXML(const int & indice,
 												string & phaseName,
 												string & modelName,
@@ -1190,555 +1005,16 @@ bool PhaseDAO::readCoeffDiffParametersForRPVXML(const int & indice,
 }
 
 
-bool PhaseDAO::readMultiplicativeFactorLambertien(const PhaseGeneralParametersDTO & genDTO) {
-	return readMultiplicativeFactorLambertienXML();
-}
-bool PhaseDAO::readMultiplicativeFactorLambertienXML() {
-	string temp;
-	int useMultiplicatorFactor;
-	unsigned int sameFactorForAll = 0;
-	double reflectanceFactor = 1;
-	double directTransmittanceFactor = 1;
-	double diffuseTransmittanceFactor = 1;
-	double specularIntensityFactor = 1;
-	double diffuseTransmittanceAcceleration = 0.;
-
-	try {
-		for (unsigned int modelIndex = 0; modelIndex < PhaseProperty::getNumberOfLambertianModels(); modelIndex++) {
-			// /!\ Initialisation à chaque boucles /!\ //
-			reflectanceFactor = 1;
-			directTransmittanceFactor = 1;
-			diffuseTransmittanceFactor = 1;
-			sameFactorForAll = 0;
-			specularIntensityFactor = 1;
-			useMultiplicatorFactor = 0;
-
-			ostringstream oss;
-			oss << modelIndex;
-			temp = "Coeff_diff.Surfaces.LambertianMultiFunctions.LambertianMulti[" + oss.str();
-
-			DartSAParameters::get(temp + "].useMultiplicativeFactorForLUT", useMultiplicatorFactor);
-			if (useMultiplicatorFactor == 1) {
-				DartSAParameters::get(temp + "].lambertianNodeMultiplicativeFactorForLUT.useSameFactorForAllBands", sameFactorForAll);
-			}
-			if (sameFactorForAll == 1) {
-				DartSAParameters::get(temp + "].lambertianNodeMultiplicativeFactorForLUT.reflectanceFactor", reflectanceFactor);
-				DartSAParameters::get(temp + "].lambertianNodeMultiplicativeFactorForLUT.directTransmittanceFactor", directTransmittanceFactor);
-				DartSAParameters::get(temp + "].lambertianNodeMultiplicativeFactorForLUT.diffuseTransmittanceFactor", diffuseTransmittanceFactor);
-				DartSAParameters::get(temp + "].lambertianNodeMultiplicativeFactorForLUT.specularIntensityFactor", specularIntensityFactor);
-			}
-			diffuseTransmittanceAcceleration = 0.;
-			if (DartSAParameters::exists(temp + "].lambertianNodeMultiplicativeFactorForLUT.diffuseTransmittanceAcceleration")) {
-				diffuseTransmittanceAcceleration = DartSAParameters::get<double>(
-					temp + "].lambertianNodeMultiplicativeFactorForLUT.diffuseTransmittanceAcceleration");
-			}
-			PhaseProperty::setDiffuseTransmittanceAccelerationForLambertian(modelIndex, diffuseTransmittanceAcceleration);
-
-			for (unsigned int spectralBandIndex = 0; spectralBandIndex < PhaseProperty::getNumberOfSpectralBands(); spectralBandIndex++) {
-				if (useMultiplicatorFactor == 1 && sameFactorForAll == 0) {
-					ostringstream oss2;
-					oss2 << spectralBandIndex;
-					DartSAParameters::get(
-						temp + "].lambertianNodeMultiplicativeFactorForLUT.lambertianMultiplicativeFactorForLUT[" + oss2.str()
-								+ "].reflectanceFactor", reflectanceFactor);
-					DartSAParameters::get(
-						temp + "].lambertianNodeMultiplicativeFactorForLUT.lambertianMultiplicativeFactorForLUT[" + oss2.str()
-								+ "].directTransmittanceFactor", directTransmittanceFactor);
-					DartSAParameters::get(
-						temp + "].lambertianNodeMultiplicativeFactorForLUT.lambertianMultiplicativeFactorForLUT[" + oss2.str()
-								+ "].diffuseTransmittanceFactor", diffuseTransmittanceFactor);
-					DartSAParameters::get(
-						temp + "].lambertianNodeMultiplicativeFactorForLUT.lambertianMultiplicativeFactorForLUT[" + oss2.str()
-								+ "].specularIntensityFactor", specularIntensityFactor);
-				}
-				PhaseProperty::setMultiplicativeFactorReflectanceForLambertian(modelIndex, spectralBandIndex, reflectanceFactor);
-				PhaseProperty::setMultiplicativeFactorDirectTransmittanceFactoForLambertian(modelIndex, spectralBandIndex, directTransmittanceFactor);
-				PhaseProperty::setMultiplicativeFactorDiffuseTransmittanceFactoForLambertian(modelIndex, spectralBandIndex,
-					diffuseTransmittanceFactor);
-				PhaseProperty::setMultiplicativeFactorSpecularIntensityForLambertian(modelIndex, spectralBandIndex, specularIntensityFactor);
-
-			}
-		}
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-	return true;
-}
 
 // read Specular multiplicative factor
-bool PhaseDAO::readMultiplicativeFactorSpecular(const PhaseGeneralParametersDTO & genDTO){
-		return readMultiplicativeFactorSpecularXML();
-}
-bool PhaseDAO::readMultiplicativeFactorSpecularXML(){
-	string temp;
-	int useMultiplicatorFactor;
-	unsigned int sameFactorForAll = 0;
-	double fni = 1;
-	double fki = 1;
-	double fnt = 1;
-	double fkt = 1;
-	double fR = 1;
-	double fT = 1;
-	double fTau = 1;
 
-	try {
-		for (unsigned int indice = 0; indice < PhaseProperty::getNumberOfSpecularModels(); indice++) {
-			// /!\ Initialisation à chaque boucles /!\ //
-			useMultiplicatorFactor = 0;
-			sameFactorForAll = 0;
-			fni = 1;
-			fnt = 1;
-			fR = 1;
-			fT = 1;
-			fTau = 1;
 
-			ostringstream oss;
-			oss << indice;
-			temp = "Coeff_diff.Surfaces.SpecularMultiFunctions.SpecularMulti[" + oss.str();
-			DartSAParameters::get(temp + "].useMultiplicativeFactorForLUT", useMultiplicatorFactor);
-			if (useMultiplicatorFactor == 1) {
-				DartSAParameters::get(temp + "].SpecularNodeMultiplicativeFactorForLUT.useSameFactorForAllBands", sameFactorForAll);
-			}
-			if (sameFactorForAll == 1) {
-				DartSAParameters::get(temp + "].SpecularNodeMultiplicativeFactorForLUT.niFactor", fni);
-				DartSAParameters::get(temp + "].SpecularNodeMultiplicativeFactorForLUT.ntFactor", fnt);
-				DartSAParameters::get(temp + "].SpecularNodeMultiplicativeFactorForLUT.reflectionIntensityFactor", fR);
-				DartSAParameters::get(temp + "].SpecularNodeMultiplicativeFactorForLUT.transmissionIntensityFactor", fT);
-				DartSAParameters::get(temp + "].SpecularNodeMultiplicativeFactorForLUT.opticalDepthFactor", fTau);
-			}
-			for (unsigned int i = 0; i < PhaseProperty::getNumberOfSpectralBands(); i++) {
-				if (useMultiplicatorFactor == 1 && sameFactorForAll == 0) {
-					ostringstream oss2;
-					oss2 << i;
-					DartSAParameters::get(
-						temp + "].SpecularNodeMultiplicativeFactorForLUT.SpecularMultiplicativeFactorForLUT[" + oss2.str() + "].niFactor", fni);
-					DartSAParameters::get(
-						temp + "].SpecularNodeMultiplicativeFactorForLUT.SpecularMultiplicativeFactorForLUT[" + oss2.str() + "].ntFactor", fnt);
-					DartSAParameters::get(
-						temp + "].SpecularNodeMultiplicativeFactorForLUT.SpecularMultiplicativeFactorForLUT[" + oss2.str() + "].reflectionIntensityFactor", fR);
-					DartSAParameters::get(
-						temp + "].SpecularNodeMultiplicativeFactorForLUT.SpecularMultiplicativeFactorForLUT[" + oss2.str() + "].transmissionIntensityFactor", fT);
-					DartSAParameters::get(
-						temp + "].SpecularNodeMultiplicativeFactorForLUT.SpecularMultiplicativeFactorForLUT[" + oss2.str() + "].opticalDepthFactor", fTau);
-				}
 
-				PhaseProperty::setMultiplicativeFactorNiForSpecular(indice, i, fni);
-				PhaseProperty::setMultiplicativeFactorNtForSpecular(indice, i, fnt);
-				PhaseProperty::setMultiplicativeFactorTauForSpecular(indice, i, fTau);
-				PhaseProperty::setMultiplicativeFactorReflectionForSpecular(indice, i, fR);
-				PhaseProperty::setMultiplicativeFactorTransmissionForSpecular(indice, i, fT);
-			}
-		}
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
 
-	return true;
-}
 
-bool PhaseDAO::readMultiplicativeFactorHapke(const PhaseGeneralParametersDTO & genDTO) {
-		return readMultiplicativeFactorHapkeXML();
-}
-bool PhaseDAO::readMultiplicativeFactorHapkeXML() {
-	string temp;
-	int useMultiplicatorFactor;
-	unsigned int sameFactorForAll = 0;
-	double directTransmittanceFactor = 1, diffuseTransmittanceFactor = 1;
-	double specularIntensityFactor = 1;
-	double W = 1.0, C1 = 1.0, C2 = 1.0, C3 = 1.0, C4 = 1.0, H1 = 1.0, H2 = 1.0;
-	try {
-		for (unsigned int indice = 0; indice < PhaseProperty::getNumberOfHapkeModels(); indice++) {
-			// /!\ Initialisation à chaque boucles /!\ //
-			specularIntensityFactor = 1;
-			useMultiplicatorFactor = 0;
-			sameFactorForAll = 0;
-			W = 1.0;
-			C1 = 1.0;
-			C2 = 1.0;
-			C3 = 1.0;
-			C4 = 1.0;
-			H1 = 1.0;
-			H2 = 1.0;
-			directTransmittanceFactor = 1;
-			diffuseTransmittanceFactor = 1;
-			specularIntensityFactor = 1;
 
-			ostringstream oss;
-			oss << indice;
-			temp = "Coeff_diff.Surfaces.HapkeSpecularMultiFunctions.HapkeSpecularMulti[" + oss.str();
 
-			DartSAParameters::get(temp + "].useMultiplicativeFactorForLUT", useMultiplicatorFactor);
-			if (useMultiplicatorFactor == 1) {
-				DartSAParameters::get(temp + "].hapkeNodeMultiplicativeFactorForLUT.useSameFactorForAllBands", sameFactorForAll);
-			}
-			if (sameFactorForAll == 1) {
-				DartSAParameters::get(temp + "].hapkeNodeMultiplicativeFactorForLUT.directTransmittanceFactor", directTransmittanceFactor);
-				DartSAParameters::get(temp + "].hapkeNodeMultiplicativeFactorForLUT.diffuseTransmittanceFactor", diffuseTransmittanceFactor);
-				DartSAParameters::get(temp + "].hapkeNodeMultiplicativeFactorForLUT.specularIntensityFactor", specularIntensityFactor);
-				DartSAParameters::get(temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeParameterW", W);
-				DartSAParameters::get(temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeParameterC1", C1);
-				DartSAParameters::get(temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeParameterC2", C2);
-				DartSAParameters::get(temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeParameterC3", C3);
-				DartSAParameters::get(temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeParameterC4", C4);
-				DartSAParameters::get(temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeParameterH1", H1);
-				DartSAParameters::get(temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeParameterH2", H2);
-			}
-			for (unsigned int i = 0; i < PhaseProperty::getNumberOfSpectralBands(); i++) {
-				if (useMultiplicatorFactor == 1 && sameFactorForAll == 0) {
-					ostringstream oss2;
-					oss2 << i;
-					DartSAParameters::get(
-						temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeMultiplicativeFactorForLUT[" + oss2.str() + "].directTransmittanceFactor",
-						directTransmittanceFactor);
-					DartSAParameters::get(
-						temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeMultiplicativeFactorForLUT[" + oss2.str() + "].diffuseTransmittanceFactor",
-						diffuseTransmittanceFactor);
-					DartSAParameters::get(
-						temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeMultiplicativeFactorForLUT[" + oss2.str() + "].specularIntensityFactor",
-						specularIntensityFactor);
-					DartSAParameters::get(
-						temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeMultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterW", W);
-					DartSAParameters::get(
-						temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeMultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterC1", C1);
-					DartSAParameters::get(
-						temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeMultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterC2", C2);
-					DartSAParameters::get(
-						temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeMultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterC3", C3);
-					DartSAParameters::get(
-						temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeMultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterC4", C4);
-					DartSAParameters::get(
-						temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeMultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterH1", H1);
-					DartSAParameters::get(
-						temp + "].hapkeNodeMultiplicativeFactorForLUT.hapkeMultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterH2", H2);
-				}
-				PhaseProperty::setMultiplicativeFactorDirectTransmittanceFactorForHapke(indice, i, directTransmittanceFactor);
-				PhaseProperty::setMultiplicativeFactorDiffuseTransmittanceFactorForHapke(indice, i, diffuseTransmittanceFactor);
-				PhaseProperty::setMultiplicativeFactorSpecularIntensityForHapke(indice, i, specularIntensityFactor);
-				PhaseProperty::setMultiplicativeFactorWForHapke(indice, i, W);
-				PhaseProperty::setMultiplicativeFactorC1ForHapke(indice, i, C1);
-				PhaseProperty::setMultiplicativeFactorC2ForHapke(indice, i, C2);
-				PhaseProperty::setMultiplicativeFactorC3ForHapke(indice, i, C3);
-				PhaseProperty::setMultiplicativeFactorC4ForHapke(indice, i, C4);
-				PhaseProperty::setMultiplicativeFactorH1ForHapke(indice, i, H1);
-				PhaseProperty::setMultiplicativeFactorH2ForHapke(indice, i, H2);
-			}
-		}
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
 
-	return true;
-}
-
-bool PhaseDAO::readMultiplicativeFactorHapke2(const PhaseGeneralParametersDTO & genDTO) {
-		return readMultiplicativeFactorHapke2XML();
-}
-bool PhaseDAO::readMultiplicativeFactorHapke2XML() {
-	string temp;
-	int useMultiplicatorFactor;
-	unsigned int sameFactorForAll = 0;
-	double directTransmittanceFactor = 1, diffuseTransmittanceFactor = 1;
-	double specularIntensityFactor = 1;
-	double W = 1.0, C = 1.0, B = 1.0, H = 1.0, B0 = 1.0, Th = 1.0;
-	try {
-		for (unsigned int indice = 0; indice < PhaseProperty::getNumberOfHapke2Models(); indice++) {
-			// /!\ Initialisation à chaque boucles /!\ //
-			specularIntensityFactor = 1;
-			useMultiplicatorFactor = 0;
-			sameFactorForAll = 0;
-			W = 1.0;
-			C = 1.0;
-			B = 1.0;
-			H = 1.0;
-			B0 = 1.0;
-			Th = 1.0;
-			directTransmittanceFactor = 1;
-			diffuseTransmittanceFactor = 1;
-			specularIntensityFactor = 1;
-
-			ostringstream oss;
-			oss << indice;
-			temp = "Coeff_diff.Surfaces.HapkeSpecularMultiFunctions.HapkeSpecularMulti2[" + oss.str();
-
-			DartSAParameters::get(temp + "].useMultiplicativeFactorForLUT", useMultiplicatorFactor);
-			if (useMultiplicatorFactor == 1) {
-				DartSAParameters::get(temp + "].hapke2NodeMultiplicativeFactorForLUT.useSameFactorForAllBands", sameFactorForAll);
-			}
-			if (sameFactorForAll == 1) {
-				DartSAParameters::get(temp + "].hapke2NodeMultiplicativeFactorForLUT.directTransmittanceFactor", directTransmittanceFactor);
-				DartSAParameters::get(temp + "].hapke2NodeMultiplicativeFactorForLUT.diffuseTransmittanceFactor", diffuseTransmittanceFactor);
-				DartSAParameters::get(temp + "].hapke2NodeMultiplicativeFactorForLUT.specularIntensityFactor", specularIntensityFactor);
-				DartSAParameters::get(temp + "].hapke2NodeMultiplicativeFactorForLUT.hapkeParameterW", W);
-				DartSAParameters::get(temp + "].hapke2NodeMultiplicativeFactorForLUT.hapkeParameterC", C);
-				DartSAParameters::get(temp + "].hapke2NodeMultiplicativeFactorForLUT.hapkeParameterB", B);
-				DartSAParameters::get(temp + "].hapke2NodeMultiplicativeFactorForLUT.hapkeParameterH", H);
-				DartSAParameters::get(temp + "].hapke2NodeMultiplicativeFactorForLUT.hapkeParameterB0", B0);
-				DartSAParameters::get(temp + "].hapke2NodeMultiplicativeFactorForLUT.hapkeParameterTh", Th);
-			}
-			for (unsigned int i = 0; i < PhaseProperty::getNumberOfSpectralBands(); i++) {
-				if (useMultiplicatorFactor == 1 && sameFactorForAll == 0) {
-					ostringstream oss2;
-					oss2 << i;
-					DartSAParameters::get(
-						temp + "].hapke2NodeMultiplicativeFactorForLUT.hapke2MultiplicativeFactorForLUT[" + oss2.str() + "].directTransmittanceFactor",
-						directTransmittanceFactor);
-					DartSAParameters::get(
-						temp + "].hapke2NodeMultiplicativeFactorForLUT.hapke2MultiplicativeFactorForLUT[" + oss2.str() + "].diffuseTransmittanceFactor",
-						diffuseTransmittanceFactor);
-					DartSAParameters::get(
-						temp + "].hapke2NodeMultiplicativeFactorForLUT.hapke2MultiplicativeFactorForLUT[" + oss2.str() + "].specularIntensityFactor",
-						specularIntensityFactor);
-					DartSAParameters::get(
-						temp + "].hapke2NodeMultiplicativeFactorForLUT.hapke2MultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterW", W);
-					DartSAParameters::get(
-						temp + "].hapke2NodeMultiplicativeFactorForLUT.hapke2MultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterC", C);
-					DartSAParameters::get(
-						temp + "].hapke2NodeMultiplicativeFactorForLUT.hapke2MultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterB", B);
-					DartSAParameters::get(
-						temp + "].hapke2NodeMultiplicativeFactorForLUT.hapke2MultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterH", H);
-					DartSAParameters::get(
-						temp + "].hapke2NodeMultiplicativeFactorForLUT.hapke2MultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterB0", B0);
-					DartSAParameters::get(
-						temp + "].hapke2NodeMultiplicativeFactorForLUT.hapke2MultiplicativeFactorForLUT[" + oss2.str() + "].hapkeParameterTh", Th);
-				}
-				PhaseProperty::setMultiplicativeFactorDirectTransmittanceFactorForHapke2(indice, i, directTransmittanceFactor);
-				PhaseProperty::setMultiplicativeFactorDiffuseTransmittanceFactorForHapke2(indice, i, diffuseTransmittanceFactor);
-				PhaseProperty::setMultiplicativeFactorSpecularIntensityForHapke2(indice, i, specularIntensityFactor);
-				PhaseProperty::setMultiplicativeFactorWForHapke2(indice, i, W);
-				PhaseProperty::setMultiplicativeFactorCForHapke2(indice, i, C);
-				PhaseProperty::setMultiplicativeFactorBForHapke2(indice, i, B);
-				PhaseProperty::setMultiplicativeFactorHForHapke2(indice, i, H);
-				PhaseProperty::setMultiplicativeFactorB0ForHapke2(indice, i, B0);
-				PhaseProperty::setMultiplicativeFactorThForHapke2(indice, i, Th);
-			}
-		}
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-
-	return true;
-}
-
-bool PhaseDAO::readCoeffDiffWaterMode(	const unsigned int & modelIndex,
-										unsigned int & waterMode,
-										string & phaseName) {
-	string temp = "";
-	ostringstream oss;
-
-	oss << modelIndex;
-	temp = "Coeff_diff.WaterInterfaceMultiFunctions.WaterInterfaceFunction[" + oss.str();
-	try {
-		DartSAParameters::get(temp + "].ident", phaseName);
-		DartSAParameters::get(temp + "].givenPhaseFunction", waterMode);
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-
-	return true;
-}
-
-bool PhaseDAO::readCoeffDiffParametersWaterUserDefinedForBand(	const unsigned int & modelIndex,
-																const unsigned int & numBand,
-																double & upwardRefractionIndex,
-																double & downwardRefractionIndex) {
-	string temp = "";
-	ostringstream oss, oss2;
-	unsigned int sameFactorForAll = 0;
-
-	oss << modelIndex;
-	temp = "Coeff_diff.WaterInterfaceMultiFunctions.WaterInterfaceFunction[" + oss.str();
-	try {
-		// /!\ Initialisation à chaque boucles /!\ //
-		sameFactorForAll = 0;
-
-		DartSAParameters::get(temp + "].WaterInterfaceFunctionRefractionIndexNode.sameRefractionIndexForAllBands", sameFactorForAll);
-		if (sameFactorForAll == 1) {
-			DartSAParameters::get(
-				temp + "].WaterInterfaceFunctionRefractionIndexNode.WaterInterfaceFunctionRefractionIndex[0].downwardRefractionIndex",
-				downwardRefractionIndex);
-			DartSAParameters::get(temp + "].WaterInterfaceFunctionRefractionIndexNode.WaterInterfaceFunctionRefractionIndex[0].upwardRefractionIndex",
-				upwardRefractionIndex);
-		} else {
-			oss2 << numBand;
-			if (sameFactorForAll == 0) {
-				DartSAParameters::get(
-					temp + "].WaterInterfaceFunctionRefractionIndexNode.WaterInterfaceFunctionRefractionIndex[" + oss2.str()
-							+ "].downwardRefractionIndex", downwardRefractionIndex);
-				DartSAParameters::get(
-					temp + "].WaterInterfaceFunctionRefractionIndexNode.WaterInterfaceFunctionRefractionIndex[" + oss2.str()
-							+ "].upwardRefractionIndex", upwardRefractionIndex);
-			}
-		}
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-
-	return true;
-}
-
-bool PhaseDAO::readCoeffDiffParametersWaterFile(const unsigned int & modelIndex,
-												string & waterFile) {
-	string temp = "";
-	ostringstream oss;
-
-	oss << modelIndex;
-	temp = "Coeff_diff.WaterInterfaceMultiFunctions.WaterInterfaceFunction[" + oss.str();
-	try {
-		DartSAParameters::get(temp + "].WaterLinkToPhaseFunction.waterGivenPhaseFunction", waterFile);
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-
-	return true;
-}
-
-bool PhaseDAO::readCoeffDiffParametersWaterDatabases(	const unsigned int & modelIndex,
-														string & databaseNameUp,
-														string & databaseNameDown,
-														string & databaseModelUp,
-														string & databaseModelDown) {
-	string temp = "";
-	ostringstream oss;
-
-	oss << modelIndex;
-	temp = "Coeff_diff.WaterInterfaceMultiFunctions.WaterInterfaceFunction[" + oss.str();
-
-	try {
-		DartSAParameters::get(temp + "].WaterLinkToDbUp.databaseName", databaseNameUp);
-		DartSAParameters::get(temp + "].WaterLinkToDbUp.ModelName", databaseModelUp);
-
-		DartSAParameters::get(temp + "].WaterLinkToDbDown.databaseName", databaseNameDown);
-		DartSAParameters::get(temp + "].WaterLinkToDbDown.ModelName", databaseModelDown);
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-
-	return true;
-}
-
-bool PhaseDAO::readMultiplicativeFactorRPV(const PhaseGeneralParametersDTO & genDTO) {
-		return readMultiplicativeFactorRPVXML();
-}
-bool PhaseDAO::readMultiplicativeFactorRPVXML() {
-	string temp;
-	int useMultiplicatorFactor;
-	unsigned int sameFactorForAll = 0;
-	double rhoZero = 1;
-	double k = 1;
-	double diffuseTransmittanceFactor = 1;
-	double specularIntensityFactor = 1;
-	double directTransmittanceFactor = 1;
-	double h = 1;
-	double g = 1;
-
-	try {
-		for (unsigned int indice = 0; indice < PhaseProperty::getNumberOfRPVModels(); indice++) {
-			// /!\ Initialisation à chaque boucles /!\ //
-			useMultiplicatorFactor = 0;
-			sameFactorForAll = 0;
-			rhoZero = 1;
-			k = 1;
-			diffuseTransmittanceFactor = 1;
-			specularIntensityFactor = 1;
-			directTransmittanceFactor = 1;
-			h = 1;
-			g = 1;
-
-			ostringstream oss;
-			oss << indice;
-			temp = "Coeff_diff.Surfaces.RPVMultiFunctions.RPVMulti[" + oss.str();
-			DartSAParameters::get(temp + "].useMultiplicativeFactorForLUT", useMultiplicatorFactor);
-			if (useMultiplicatorFactor == 1) {
-				DartSAParameters::get(temp + "].RPVNodeMultiplicativeFactorForLUT.useSameFactorForAllBands", sameFactorForAll);
-			}
-			if (sameFactorForAll == 1) {
-				DartSAParameters::get(temp + "].RPVNodeMultiplicativeFactorForLUT.rhoZero_RPVMultiplicativeFactor", rhoZero);
-				DartSAParameters::get(temp + "].RPVNodeMultiplicativeFactorForLUT.k_RPVMultiplicativeFactor", k);
-				DartSAParameters::get(temp + "].RPVNodeMultiplicativeFactorForLUT.diffuseTransmittanceFactor", diffuseTransmittanceFactor);
-				DartSAParameters::get(temp + "].RPVNodeMultiplicativeFactorForLUT.specularIntensityFactor", specularIntensityFactor);
-				DartSAParameters::get(temp + "].RPVNodeMultiplicativeFactorForLUT.directTransmittanceFactor", directTransmittanceFactor);
-				DartSAParameters::get(temp + "].RPVNodeMultiplicativeFactorForLUT.h_RPVMultiplicativeFactor", h);
-				DartSAParameters::get(temp + "].RPVNodeMultiplicativeFactorForLUT.g_RPVMultiplicativeFactor", g);
-			}
-			for (unsigned int i = 0; i < PhaseProperty::getNumberOfSpectralBands(); i++) {
-				if (useMultiplicatorFactor == 1 && sameFactorForAll == 0) {
-					ostringstream oss2;
-					oss2 << i;
-					DartSAParameters::get(
-						temp + "].RPVNodeMultiplicativeFactorForLUT.RPVMultiplicativeFactorForLUT[" + oss2.str() + "].k_RPVMultiplicativeFactor", k);
-					DartSAParameters::get(
-						temp + "].RPVNodeMultiplicativeFactorForLUT.RPVMultiplicativeFactorForLUT[" + oss2.str()
-								+ "].rhoZero_RPVMultiplicativeFactor", rhoZero);
-					DartSAParameters::get(
-						temp + "].RPVNodeMultiplicativeFactorForLUT.RPVMultiplicativeFactorForLUT[" + oss2.str() + "].g_RPVMultiplicativeFactor", g);
-					DartSAParameters::get(
-						temp + "].RPVNodeMultiplicativeFactorForLUT.RPVMultiplicativeFactorForLUT[" + oss2.str() + "].h_RPVMultiplicativeFactor", h);
-					DartSAParameters::get(
-						temp + "].RPVNodeMultiplicativeFactorForLUT.RPVMultiplicativeFactorForLUT[" + oss2.str() + "].directTransmittanceFactor",
-						directTransmittanceFactor);
-					DartSAParameters::get(
-						temp + "].RPVNodeMultiplicativeFactorForLUT.RPVMultiplicativeFactorForLUT[" + oss2.str() + "].diffuseTransmittanceFactor",
-						diffuseTransmittanceFactor);
-					DartSAParameters::get(
-						temp + "].RPVNodeMultiplicativeFactorForLUT.RPVMultiplicativeFactorForLUT[" + oss2.str() + "].specularIntensityFactor",
-						specularIntensityFactor);
-				}
-
-				PhaseProperty::setMultiplicativeFactorRho0ForRPV(indice, i, rhoZero);
-				PhaseProperty::setMultiplicativeFactorKForRPV(indice, i, k);
-				PhaseProperty::setMultiplicativeFactorDiffuseTransmittanceForRPV(indice, i, diffuseTransmittanceFactor);
-				PhaseProperty::setMultiplicativeFactorSpecularIntensityForRPV(indice, i, specularIntensityFactor);
-				PhaseProperty::setMultiplicativeFactorDirectTransmittanceForRPV(indice, i, directTransmittanceFactor);
-				PhaseProperty::setMultiplicativeFactorHForRPV(indice, i, h);
-				PhaseProperty::setMultiplicativeFactorGForRPV(indice, i, g);
-			}
-		}
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-
-	return true;
-}
-
-bool PhaseDAO::readDirectionalDirectTransmittanceForLambertian(unsigned int modelIndex,
-																bool & useDirectionalDirectTransmittance,
-																std::string & filePath,
-																float & angularStep) {
-	return readDirectionalDirectTransmittance("Coeff_diff.Surfaces.LambertianMultiFunctions.LambertianMulti[" + std::to_string(modelIndex) + "]", useDirectionalDirectTransmittance, filePath, angularStep);
-}
-bool PhaseDAO::readDirectionalDirectTransmittanceForSpecular(unsigned int modelIndex,
-																bool & useDirectionalDirectTransmittance,
-																std::string & filePath,
-																float & angularStep) {
-	return readDirectionalDirectTransmittance("Coeff_diff.Surfaces.SpecularMultiFunctions.SpecularMulti[" + std::to_string(modelIndex) + "]", useDirectionalDirectTransmittance, filePath, angularStep);
-}
-bool PhaseDAO::readDirectionalDirectTransmittanceForHapke(unsigned int modelIndex,
-															bool & useDirectionalDirectTransmittance,
-															std::string & filePath,
-															float & angularStep) {
-	return readDirectionalDirectTransmittance("Coeff_diff.Surfaces.SpecularMultiFunctions.HapkeSpecularMulti[" + std::to_string(modelIndex) + "]", useDirectionalDirectTransmittance, filePath, angularStep);
-}
-bool PhaseDAO::readDirectionalDirectTransmittanceForHapke2(unsigned int modelIndex,
-															bool & useDirectionalDirectTransmittance,
-															std::string & filePath,
-															float & angularStep) {
-	return readDirectionalDirectTransmittance("Coeff_diff.Surfaces.SpecularMultiFunctions.HapkeSpecularMulti2[" + std::to_string(modelIndex) + "]", useDirectionalDirectTransmittance, filePath, angularStep);
-}
-bool PhaseDAO::readDirectionalDirectTransmittanceForRPV(unsigned int modelIndex,
-														bool & useDirectionalDirectTransmittance,
-														std::string & filePath,
-														float & angularStep) {
-	return readDirectionalDirectTransmittance("Coeff_diff.Surfaces.SpecularMultiFunctions.RPVMulti[" + std::to_string(modelIndex) + "]", useDirectionalDirectTransmittance, filePath, angularStep);
-}
 
 bool PhaseDAO::readDirectionalDirectTransmittance(const std::string & nodeXMLPath,
 													bool & useDirectionalDirectTransmittance,
@@ -1760,30 +1036,6 @@ bool PhaseDAO::readDirectionalDirectTransmittance(const std::string & nodeXMLPat
 	return true;
 }
 
-bool PhaseDAO::readParametersForTemperature(vector<int> &arviIdTemperature,
-											const int & avinb_leaf) {
-	try {
-		string tempMode;
-		tempMode = "Coeff_diff.Volumes.UnderstoryMultiFunctions.UnderstoryMulti[";
-		for (int i = 0; i < avinb_leaf; ++i) {
-			int idTemperature = 0;
-			ostringstream oss;
-			oss << i;
-			string temp = tempMode + oss.str();
-			DartSAParameters::get(temp + "].idTemperature", idTemperature);
-			/**
-			 * Vincent Sac : correction du remplissage des valeurs du vecteur =>
-			 * on ne peut pas faire un push_back car la taille du vecteur est deja initialisee,
-			 * il faut utiliser la syntaxe normale pour les tableaux
-			 */
-			arviIdTemperature[i] = idTemperature;
-		}
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-	return true;
-}
 
 void PhaseDAO::readTOABOAFromFile(	const string& preGeneratedBoaFile,
 									unsigned int& numberOfSpectralBands) {
@@ -2293,14 +1545,4 @@ bool PhaseDAO::skipBOM(std::istream & in) {
 }
 
 /* Read LiDAR parameters */
-bool PhaseDAO::readLiDARXML() {
-       string LiDARmodeKey = "Phase.DartInputParameters.Lidar.PulseDuration.pulse_energy";
-       double Epulse = 1.0;
-       if (DartSAParameters::exists(LiDARmodeKey)) {
-               DartSAParameters::get(LiDARmodeKey, Epulse);
-       }else
-               return false;
-       PhaseProperty::setLiDARpulseEnergy(Epulse/1000.0);
-       return true;
-}
 

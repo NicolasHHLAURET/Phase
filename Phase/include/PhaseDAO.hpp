@@ -119,9 +119,6 @@ public:
 														int& lambertianDefinition,
 														double & smc, double & delta,
 														bool & keepOutputFile);
-	static bool readCoeffDiffParametersForIsProspectUseLambertian(	const int & index,
-																	bool& useProspectGen,
-																	int& lambertianDefinition);
 	static bool readCoeffDiffParametersForLambertianOpticalFactors(const int & index,
 																OpticalFactorParameters & opticalFactorParameters);
 	static bool readCoeffDiffParametersForFluidOpticalFactors(const int & index,
@@ -132,32 +129,18 @@ public:
 	static bool readCoeffDiffParametersForFluspect(	const string & key,
 													FluorescenceParameters & fluorescenceParameters);
 
-	static bool readCoeffDiffParametersForLambertianFluspect(	const int & index,
-																FluorescenceParameters & fluorescenceParameters);
 
-	static bool readCoeffDiffParametersForSpecularLambertian(	const int & index,
-																std::string & modelName,
-																std::string & databaseName,
-																bool & useRefraction,
-																int & specularRadianceDistribution);
 	static bool readCoeffDiffParametersForSpecularLambertianXML(const int & index,
 																string & modelName,
 																string & databaseName,
 																bool & useRefraction,
 																int & specularRadianceDistribution);
 
-	static bool readCoeffDiffParametersForRPVThetaMax(const int & index,
-													  double & theta_max);
 
 	static bool readCoeffDiffParametersForRPVThetaMaxXML(const int & index,
 													     double & theta_max);
 
 
-	static bool readCoeffDiffParametersForRPVSpecular(	const int & index,
-														string & modelName,
-														string & databaseName,
-														bool & useRefraction,
-														int & specularRadianceDistribution);
 	static bool readCoeffDiffParametersForRPVSpecularXML(	const int & index,
 															string & modelName,
 															string & databaseName,
@@ -170,14 +153,6 @@ public:
 																bool & useRefraction,
 																int & specularRadianceDistribution);
 
-	static bool readCoeffDiffParametersForHapke(const int & index,
-												std::string & phaseName,
-												std::string & modelName,
-												std::string & databaseName,
-												std::string & transmittanceModelName,
-												std::string & transmittanceDatabaseName,
-												bool& isSpecular,
-												int & indexOrder);
 	static bool readCoeffDiffParametersForHapkeXML(	const int & index,
 													std::string & phaseName,
 													std::string & modelName,
@@ -187,12 +162,6 @@ public:
 													bool& isSpecular,
 													int & indexOrder);
 
-	static bool readCoeffDiffParametersForHapkeSpecular(const int & index,
-														std::string & modelName,
-														std::string & databaseName,
-														bool & useRefraction,
-														int & specularRadianceDistribution,
-														int & indexOrder);
 	static bool readCoeffDiffParametersForHapkeSpecularXML(	const int & index,
 															std::string & modelName,
 															std::string & databaseName,
@@ -201,17 +170,6 @@ public:
 															int & indexOrder);
 
 
-	/*
-	 * For hapke2
-	 */
-	static bool readCoeffDiffParametersForHapke2(const int & index,
-													std::string & phaseName,
-													std::string & modelName,
-													std::string & databaseName,
-													std::string & transmittanceModelName,
-													std::string & transmittanceDatabaseName,
-													bool& isSpecular,
-													int &indexOrder);
 	static bool readCoeffDiffParametersForHapke2XML(	const int & index,
 													std::string & phaseName,
 													std::string & modelName,
@@ -221,12 +179,6 @@ public:
 													bool& isSpecular,
 													int & indexOrder);
 
-	static bool readCoeffDiffParametersForHapke2Specular(const int & index,
-														std::string & modelName,
-														std::string & databaseName,
-														bool & useRefraction,
-														int & specularRadianceDistribution,
-														int & indexOrder);
 	static bool readCoeffDiffParametersForHapke2SpecularXML(	const int & index,
 															std::string & modelName,
 															std::string & databaseName,
@@ -237,33 +189,15 @@ public:
 	 * read parameters of specular scatteirng function
 	 * */
 
-	static bool readCoeffDiffParametersForSpecular(	const int & index,
-												std::string & phaseName,
-												std::string & databaseName,
-												std::string & niModelName,
-												std::string & ntModelName);
 	static bool readCoeffDiffParametersForSpecularXML(	const int & index,
 												std::string & phaseName,
 												std::string & databaseName,
 												std::string & niModelName,
 												std::string & ntModelName);
 
-	static bool readCoeffDiffParametersForSpecularMaterial(const int & index, int & type, int & baseBSDF, int & baseBSDFindex);
-	static bool readCoeffDiffParametersForSpecularMaterialXML(const int & index, int & type, int & baseBSDF, int & baseBSDFindex);
 
-	static bool readCoeffDiffParametersForSpecularRoughness(const int & index, double & roughness);
-	static bool readCoeffDiffParametersForSpecularRoughnessXML(const int & index, double & roughness);
 
-	static bool readCoeffDiffParametersForSpecularTau(const int & index, double & tau);
-	static bool readCoeffDiffParametersForSpecularTauXML(const int & index, double & tau);
 
-	static bool readCoeffDiffParametersForRPV(	const int & index,
-												std::string & phaseName,
-												std::string & modelName,
-												std::string & databaseName,
-												bool& isSpecular,
-												std::string & transmittanceModelName,
-												std::string & transmittanceDatabaseName);
 	static bool readCoeffDiffParametersForRPVXML(	const int & index,
 													std::string & phaseName,
 													std::string & modelName,
@@ -274,44 +208,13 @@ public:
 
 	// Mixed optical properties
 
-	static bool readCoeffDiffParametersForFoliarFluspect(	const int & index,
-															FluorescenceParameters & fluorescenceParameters,
-															bool & hasDifferentBottom,
-															bool bottom);
 
-	/* OUATEUR */
-	static bool readCoeffDiffWaterMode(	const unsigned int & modelIndex,
-										unsigned int & waterMode,
-										std::string & phaseName);
-	static bool readCoeffDiffParametersWaterUserDefinedForBand(	const unsigned int & modelIndex,
-																const unsigned int & numBand,
-																double & upwardRefractionIndex,
-																double & downwardRefractionIndex);
-	static bool readCoeffDiffParametersWaterFile(	const unsigned int & modelIndex,
-													std::string & waterFile);
-	static bool readCoeffDiffParametersWaterDatabases(	const unsigned int & modelIndex,
-														std::string & databaseNameUp,
-														std::string & databaseNameDown,
-														std::string & databaseModelUp,
-														std::string & databaseModelDown);
 
-	static bool readParametersForTemperature(	std::vector<int> &arviIdTemperature,
-												const int & avinb_leaf);
 
-	static bool readMultiplicativeFactorLambertien(const PhaseGeneralParametersDTO & genDTO);
-	static bool readMultiplicativeFactorLambertienXML();
 
-	static bool readMultiplicativeFactorHapke(const PhaseGeneralParametersDTO & genDTO);
-	static bool readMultiplicativeFactorHapkeXML();
 
-	static bool readMultiplicativeFactorHapke2(const PhaseGeneralParametersDTO & genDTO);
-	static bool readMultiplicativeFactorHapke2XML();
 
-	static bool readMultiplicativeFactorRPV(const PhaseGeneralParametersDTO & genDTO);
-	static bool readMultiplicativeFactorRPVXML();
 
-	static bool readMultiplicativeFactorSpecular(const PhaseGeneralParametersDTO & genDTO);
-	static bool readMultiplicativeFactorSpecularXML();
 
 	static bool readAndStoreDirections(PhaseGeneralParametersDTO & genDTO);
 
@@ -324,26 +227,6 @@ public:
 	static bool readSecondarySourcesOfLightXML(LightsContainer & lightsContainer);
 
 
-	static bool readDirectionalDirectTransmittanceForLambertian(unsigned int modelIndex,
-																bool & useDirectionalDirectTransmittance,
-																std::string & filePath,
-																float & angularStep);
-	static bool readDirectionalDirectTransmittanceForSpecular(	unsigned int modelIndex,
-																bool & useDirectionalDirectTransmittance,
-																std::string & filePath,
-																float & angularStep);
-	static bool readDirectionalDirectTransmittanceForHapke(	unsigned int modelIndex,
-															bool & useDirectionalDirectTransmittance,
-															std::string & filePath,
-															float & angularStep);
-	static bool readDirectionalDirectTransmittanceForHapke2(unsigned int modelIndex,
-															bool & useDirectionalDirectTransmittance,
-															std::string & filePath,
-															float & angularStep);
-	static bool readDirectionalDirectTransmittanceForRPV(unsigned int modelIndex,
-															bool & useDirectionalDirectTransmittance,
-															std::string & filePath,
-															float & angularStep);
 	static bool readDirectionalDirectTransmittance(	const std::string & nodeXMLPath,
 													bool & useDirectionalDirectTransmittance,
 													std::string & filePath,
@@ -357,7 +240,6 @@ public:
 	static bool skipBOM(std::istream & in);
 	static bool readPlotTxt(const std::string & fileName,
 							PhaseGeneralParametersDTO & genDTO);
-	static bool readLiDARXML();
 
 private:
 	static void parseOpticalMaterials(PhaseGeneralParametersDTO & genDTO);

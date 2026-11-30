@@ -490,6 +490,23 @@ Sandbox notes for rebuilding the prefix (no root available):
     treatHapke (PhaseSurfaces.cpp:10 + decl), PhaseDAO::readLiDARXML (now
     uncalled), PhaseProperty::getNumberOf*Models() statics (their last users
     were the two deleted print/write functions). TODOs updated below.
+37. Dead-code removal, PhaseDAO pass (this session, diagnostic approved by
+    owner): call-graph analysis over the 74 PhaseDAO:: definitions in
+    PhaseDAO.cpp (live roots = callers outside PhaseDAO.cpp) gave 39 dead
+    methods, all legacy v5 XML readers: prospect/fluorescence flags
+    (ForIsProspectUseLambertian, ForLambertianFluspect, ForFoliarFluspect),
+    coeff-diff readers + XML twins (SpecularLambertian, RPVThetaMax,
+    RPVSpecular, Hapke, HapkeSpecular, Hapke2, Hapke2Specular, Specular,
+    SpecularMaterial/Roughness/Tau + XML, RPV), multiplicative factors
+    (Lambertien/Specular/Hapke/Hapke2/RPV + XML), water readers
+    (WaterMode/WaterUserDefinedForBand/WaterFile/WaterDatabases -- water
+    materials superseded by Specular, cf. treatWater removal), directional
+    direct transmittance readers (Lambertian/Specular/Hapke/Hapke2/RPV),
+    readParametersForTemperature, readLiDARXML. Deleted all 39 definitions
+    (PhaseDAO.cpp 2306 -> ~1550 lines) and their PhaseDAO.hpp declarations.
+    Live DAO surface afterwards: the v6 inputs (Phase/src/inputs/*), the
+    Phase.cpp entry calls, and PhaseSurfaces.cpp:116 (Lambertian optical
+    factors). No behavior change (v5 sections replaced by phsdata loaders).
 
 ## Known TODOs / open points (next sessions)
 
@@ -557,20 +574,21 @@ Sandbox notes for rebuilding the prefix (no root available):
   FoliarComputation::writeFoliar() are read by any consumer anymore (owner,
   2026-11-30) -- verify against the LuxCore consumer, then remove in a later
   pass.
-- REMAINING PhaseDAO CALL SITES to port into phsdata / remove:
-  readMultiplicativeFactorFoliar DONE (item 22; the last foliar DAO read);
-  readCoeffDiffParametersForPhaseExtern{,XML} DONE (item 33);
-  PhaseSurfaces.cpp:116 and Phase.cpp:1195 call
+- REMAINING PhaseDAO CALL SITES to port into phsdata / remove (item 37
+  deleted the 39 dead v5 readers): only TWO remain --
+  PhaseSurfaces.cpp:116 calls
   readCoeffDiffParametersForLambertianOpticalFactors with the HAPKE /
   SPECULAR model index -- same pattern as the line-387 bug fixed in item 20;
   verify against the v5/v6 templates whether specular/hapke own an optical
   factor subtree in v6 or intentionally reuse the lambertian one;
-  Phase.cpp:1768 readCoeffDiffParametersForFluidOpticalFactors
-  (atmosphere / fluid path).
+  and the fluid path (treatFluid) calls
+  readCoeffDiffParametersForFluidOpticalFactors (atmosphere / fluid path).
 - PHASEPROPERTY GLOBAL STATICS CLEANUP (end of v6 modernization): counts and
-  flags still read from PhaseProperty statics (e.g.
-  getNumberOfPhaseExternModels() in writePhasePropertiesNumberOfModels) must
-  come from the phsdata DTOs (genDTO._surfaceMaterials etc.) instead.
+  flags still read from PhaseProperty statics must come from the phsdata
+  DTOs (genDTO._surfaceMaterials etc.) instead. Note: item 36 deleted
+  writePhasePropertiesNumberOfModels / printNumberOfFoliarModels; remaining
+  getNumberOf*Models() users are in PhaseProperty.hpp itself, Phase.cpp:851/911
+  and VegetationMaterialWriter.cpp:111 (all foliar/extern counts).
 - v6.1: addPhaseExternToDatabase / AddPhaseExtern (populate the .db from a
   text file) is currently done by an external program; doing it inside Phase
   is future work (deferred, not needed for the v6/C++17 modernization).
