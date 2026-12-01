@@ -5,7 +5,6 @@ add_executable(phase
 	src/PhaseProperty.cpp
 	src/PhaseThermal.cpp
 	src/PhaseUtils.cpp
-	src/PhaseVegetation.cpp
 	src/containers/NearestDirections.cpp
 	src/containers/air/AirLaw.cpp
 	src/containers/air/AirPhaseFunction.cpp

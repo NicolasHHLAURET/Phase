@@ -28,8 +28,8 @@ namespace phase {
  * weighted by the sun spectral irradiance (PhaseOld rule minus the LiDAR
  * term; same as SurfaceMaterialProcessor::computeUseSpectralIrradiance).
  */
-static void VegetationMaterialWriter::testIfUseSun(	const PhaseGeneralParametersDTO & genDTO,
-													std::vector<bool> & useSpectralIrradianceForReflectance) {
+void VegetationMaterialWriter::testIfUseSun(	const PhaseGeneralParametersDTO & genDTO,
+												std::vector<bool> & useSpectralIrradianceForReflectance) {
 	useSpectralIrradianceForReflectance.assign(genDTO.numberOfSpectralBands, false);
 	for (unsigned int bandIndex = 0; bandIndex < genDTO.numberOfSpectralBands; ++bandIndex) {
 		useSpectralIrradianceForReflectance[bandIndex] = PhaseProperty::getWeightingOfReflectanceParameters() && PhaseProperty::getIrradianceFromDatabaseComputationMethod() == 0;
@@ -40,8 +40,8 @@ static void VegetationMaterialWriter::testIfUseSun(	const PhaseGeneralParameters
  * Direction set used by one vegetation model: its own DirectionSetLink when
  * valid, else the first direction set.
  */
-static unsigned int VegetationMaterialWriter::getUnderstoryDirectionSetIndex(	const PhaseGeneralParametersDTO & genDTO,
-																				const unsigned int modelPosition) {
+unsigned int VegetationMaterialWriter::getUnderstoryDirectionSetIndex(	const PhaseGeneralParametersDTO & genDTO,
+																			const unsigned int modelPosition) {
 	const unsigned int indexDirectionSetLink = genDTO._volumesMaterials.understoryMultiFunctions[modelPosition]->directionSetLink.indexDirectionSetLink;
 	if (indexDirectionSetLink < genDTO._directionSet.size()) {
 		return indexDirectionSetLink;
@@ -49,10 +49,73 @@ static unsigned int VegetationMaterialWriter::getUnderstoryDirectionSetIndex(	co
 	return 0;
 }
 
-static void VegetationMaterialWriter::fillFoliarModelFaceMultiplicativeFactors(	FoliarModel & foliarModel,
-																				const phsdata::UnderstoryModel * model,
-																				const bool isBottomFace,
-																				const unsigned int numberOfBands) {
+/**
+ * Builds the OpticalPropertyParameters (FOLIAR_PROPERTY) of one vegetation
+ * model from its phsdata storage: the top/bottom database+model names (the
+ * database name is the prospect-generated uuid when prepareProspect() ran),
+ * with the temp output folder and self-destruct flag in that case. Used by
+ * VegetationMaterialWriter::treat(), which deletes the flagged temporary
+ * databases via PhaseUtils::destroySelfDestructDatabases() once done.
+ */
+OpticalPropertyParameters VegetationMaterialWriter::buildFoliarOpticalPropertyParameters(	const phsdata::UnderstoryMulti & understory,
+																							const unsigned int numberOfBands) {
+	const phsdata::UnderstoryModel * topModel = understory.getTopModel();
+	const phsdata::UnderstoryModel * bottomModel = understory.getBottomModel();
+
+	OpticalPropertyParameters opticalProperty(FOLIAR_PROPERTY, understory.indexFunction, understory.functionName, -1);
+
+	bool useProspectGen = (topModel->prospectExternalModule.useProspectExternalModule
+			|| topModel->prospectExternalModule.isFluorescent)
+			&& topModel->prospectExternalModule.externParameters.is_initialized();
+	std::string databaseName = topModel->databaseName;
+	std::string modelName = topModel->modelName;
+	std::string databasePath;
+	if (useProspectGen) {
+		databasePath = DartEnv::getOutputTempDatabasePath(true);
+		// Maybe change the model name in the future, but this modelName are not findable by the user.
+		// Spaces and special caracters are not allowed in modelName so ...
+		modelName = "Model";
+	} else {
+		databasePath = DartEnv::getDatabasePath(databaseName);
+	}
+
+	// Bottom foliar model
+	std::string bottomDatabaseName;
+	std::string bottomDatabasePath;
+	std::string bottomModelName;
+	bool bottomProspectGen = false;
+	if (bottomModel != nullptr) {
+		bottomProspectGen = (bottomModel->prospectExternalModule.useProspectExternalModule
+				|| bottomModel->prospectExternalModule.isFluorescent)
+				&& bottomModel->prospectExternalModule.externParameters.is_initialized();
+		bottomDatabaseName = bottomModel->databaseName;
+		bottomModelName = bottomModel->modelName;
+		if (bottomProspectGen) {
+			bottomDatabasePath = DartEnv::getOutputTempDatabasePath(true);
+			bottomModelName = "Model";
+		} else {
+			bottomDatabasePath = DartEnv::getDatabasePath(bottomDatabaseName);
+		}
+	}
+
+	shared_ptr<FoliarDatabaseParameters> foliarDatabaseParameters(
+		new FoliarDatabaseParameters(databaseName, databasePath, modelName, numberOfBands, understory.hasDifferentModelForBottom,
+				bottomDatabaseName, bottomDatabasePath, bottomModelName));
+	if (useProspectGen) {
+		foliarDatabaseParameters.get()->setSelfDestructDatabase(true);
+	}
+	if (bottomProspectGen) {
+		foliarDatabaseParameters.get()->setSelfDestructBottomDatabase(true);
+	}
+	opticalProperty.addDatabaseToProperty(foliarDatabaseParameters);
+
+	return opticalProperty;
+}
+
+void VegetationMaterialWriter::fillFoliarModelFaceMultiplicativeFactors(	FoliarModel & foliarModel,
+																			const phsdata::UnderstoryModel * model,
+																			const bool isBottomFace,
+																			const unsigned int numberOfBands) {
 	if (model == nullptr || !model->useMultiplicativeFactorForLUT || !model->nodeMultiplicativeFactor.is_initialized())
 		return;
 	const phsdata::MultiplicativeFactorList & mfl = *model->nodeMultiplicativeFactor;
@@ -66,8 +129,8 @@ static void VegetationMaterialWriter::fillFoliarModelFaceMultiplicativeFactors(	
 	}
 }
 
-static void VegetationMaterialWriter::fillFoliarModelMultiplicativeFactors(	const phsdata::UnderstoryMulti & understory,
-																			FoliarModel & foliarModel) {
+void VegetationMaterialWriter::fillFoliarModelMultiplicativeFactors(	const phsdata::UnderstoryMulti & understory,
+																		FoliarModel & foliarModel) {
 	const unsigned int numberOfBands = PhaseProperty::getNumberOfSpectralBands();
 	const phsdata::UnderstoryModel * topModel = understory.getTopModel();
 	const phsdata::UnderstoryModel * bottomModel = understory.getBottomModel();
@@ -83,11 +146,11 @@ static void VegetationMaterialWriter::fillFoliarModelMultiplicativeFactors(	cons
  * whenever the direction set changes between models (the per-model data is
  * reset by initFoliarModel, so it is recomputed in treat(), per model).
  */
-static void VegetationMaterialWriter::prepareVegetationDirectionSet(PhaseGeneralParametersDTO & genDTO,
-																	FoliarModel & foliarModel,
-																	FoliarComputation & foliarComputation,
-																	FTFoliar & fTFoliar,
-																	const unsigned int directionSetIndex) {
+void VegetationMaterialWriter::prepareVegetationDirectionSet(	PhaseGeneralParametersDTO & genDTO,
+																FoliarModel & foliarModel,
+																FoliarComputation & foliarComputation,
+																FTFoliar & fTFoliar,
+																const unsigned int directionSetIndex) {
 	const vector<DirectionCartesienne> & listDirections = genDTO._directionSet[directionSetIndex]._directions;
 
 	foliarModel.initFoliarModel(PhaseProperty::_numberOfSpectralBands, listDirections.size());
@@ -123,11 +186,11 @@ static void VegetationMaterialWriter::prepareVegetationDirectionSet(PhaseGeneral
  * outputModelIndex (XML indexFunction) is only used to name the optional LAD
  * output file.
  */
-static void VegetationMaterialWriter::computeLadDataForModel(	const PhaseGeneralParametersDTO & genDTO,
-																LADComputation & ladComputation,
-																FoliarModel & foliarModel,
-																const phsdata::UnderstoryMulti & understory,
-																const unsigned int & outputModelIndex) {
+void VegetationMaterialWriter::computeLadDataForModel(	const PhaseGeneralParametersDTO & genDTO,
+														LADComputation & ladComputation,
+														FoliarModel & foliarModel,
+														const phsdata::UnderstoryMulti & understory,
+														const unsigned int & outputModelIndex) {
 	ofstream writeOutputLeafAngleDistribution;
 	ofstream writeOutputElliptical;
 
@@ -187,10 +250,10 @@ static void VegetationMaterialWriter::computeLadDataForModel(	const PhaseGeneral
 	}
 }
 
-static void VegetationMaterialWriter::readBioClimaticFile(	string bcFilePath,
-															vector<double> & bioClimaticThetaValues,
-															vector<double> & bioClimaticPhiValues,
-															vector<vector<vector<double> > > & bioClimaticProfileEta) {
+void VegetationMaterialWriter::readBioClimaticFile(	string bcFilePath,
+													vector<double> & bioClimaticThetaValues,
+													vector<double> & bioClimaticPhiValues,
+													vector<vector<vector<double> > > & bioClimaticProfileEta) {
 	bioClimaticThetaValues.clear();
 	bioClimaticPhiValues.clear();
 	bool binary = boost::algorithm::ends_with(bcFilePath, ".bin");
@@ -248,11 +311,11 @@ static void VegetationMaterialWriter::readBioClimaticFile(	string bcFilePath,
 	}
 }
 
-static void VegetationMaterialWriter::computeAndWriteAverageBioClimaticProfile(	const FoliarComputation & foliarComputer,
-																				const vector<double> & centralBioClimaticThetaValues,
-																				const vector<double> & centralBioClimaticPhiValues,
-																				const vector<vector<vector<double> > > & bioClimaticProfileEta,
-																				ofstream & ofstreamAverageEta) {
+void VegetationMaterialWriter::computeAndWriteAverageBioClimaticProfile(const FoliarComputation & foliarComputer,
+																		const vector<double> & centralBioClimaticThetaValues,
+																		const vector<double> & centralBioClimaticPhiValues,
+																		const vector<vector<vector<double> > > & bioClimaticProfileEta,
+																		ofstream & ofstreamAverageEta) {
 	vector<double> averageBioClimaticProfileEta;
 	unsigned int nbLayers = bioClimaticProfileEta.size(), nbTheta = centralBioClimaticThetaValues.size(), nbPhi = centralBioClimaticPhiValues.size();
 	nbTheta = max(1, nbTheta);

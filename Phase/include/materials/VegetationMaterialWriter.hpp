@@ -72,6 +72,8 @@ private:
 								std::vector<bool> & useSpectralIrradianceForReflectance);
 	static unsigned int getUnderstoryDirectionSetIndex(	const PhaseGeneralParametersDTO & genDTO,
 														const unsigned int modelPosition);
+	static OpticalPropertyParameters buildFoliarOpticalPropertyParameters(	const phsdata::UnderstoryMulti & understory,
+																			const unsigned int numberOfBands);
 	static void fillFoliarModelFaceMultiplicativeFactors(	FoliarModel & foliarModel,
 															const phsdata::UnderstoryModel * model,
 															const bool isBottomFace,
