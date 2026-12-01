@@ -577,14 +577,8 @@ bool PhaseDAO::readNumberOfOpticalPropertiesModels() {
 bool PhaseDAO::readNumberOfOpticalPropertiesModelsXML() {
 	try {
 		PhaseProperty::setNumberOfLambertianModels(DartSAParameters::getNbOf("Coeff_diff.Surfaces.LambertianMultiFunctions.LambertianMulti"));
-		PhaseProperty::setNumberOfSpecularModels(DartSAParameters::getNbOf("Coeff_diff.Surfaces.SpecularMultiFunctions.SpecularMulti"));
-		PhaseProperty::setNumberOfHapkeModels(DartSAParameters::getNbOf("Coeff_diff.Surfaces.HapkeSpecularMultiFunctions.HapkeSpecularMulti"));
-		PhaseProperty::setNumberOfHapke2Models(DartSAParameters::getNbOf("Coeff_diff.Surfaces.HapkeSpecularMultiFunctions.HapkeSpecularMulti2"));
 		PhaseProperty::setNumberOfFoliarModels(DartSAParameters::getNbOf("Coeff_diff.Volumes.UnderstoryMultiFunctions.UnderstoryMulti"));
-		PhaseProperty::setNumberOfRPVModels(DartSAParameters::getNbOf("Coeff_diff.Surfaces.RPVMultiFunctions.RPVMulti"));
-		PhaseProperty::setNumberOfWaterInterfaceModels(DartSAParameters::getNbOf("Coeff_diff.WaterInterfaceMultiFunctions.WaterInterfaceFunction"));
 		PhaseProperty::setNumberOfPhaseExternModels(DartSAParameters::getNbOf("Coeff_diff.Surfaces.PhaseExternMultiFunctions.PhaseExtern"));
-		PhaseProperty::setNumberOfMixedMaterialModels(DartSAParameters::getNbOf("Coeff_diff.Surfaces.MixedMultiFunctions.MixedMulti"));
 	} catch (DartException &E) {
 		cerr << E.getOriginMessage() << endl;
 		return false;

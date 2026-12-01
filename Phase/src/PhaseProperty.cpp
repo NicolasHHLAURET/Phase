@@ -33,13 +33,10 @@ string PhaseProperty::_solarConstantDatabaseName;
 int PhaseProperty::_computationMethodeOfToaToBoa;
 string PhaseProperty::_completeNameDatabase;
 
-vector<MultiplicativeFactorForRpv> PhaseProperty::_multiplicativeFactorForRpv;
-vector<MultiplicativeFactorForWaterInterface> PhaseProperty::_multiplicativeFactorForWaterInterface;
-vector<MultiplicativeFactorForLambertien> PhaseProperty::_multiplicativeFactorForLambertien;
-vector<MultiplicativeFactorForSpecular> PhaseProperty::_multiplicativeFactorForSpecular;
-vector<MultiplicativeFactorForHapke> PhaseProperty::_multiplicativeFactorForHapke;
-vector<MultiplicativeFactorForHapke2> PhaseProperty::_multiplicativeFactorForHapke2;
-ReflectanceModelsParameters PhaseProperty::_reflectanceModelsParameters;
+unsigned int PhaseProperty::_numberOfLambertianModels = 0;
+unsigned int PhaseProperty::_numberOfEquivalentLambertianModels = 0;
+unsigned int PhaseProperty::_numberOfFoliarModels = 0;
+unsigned int PhaseProperty::_numberOfPhaseExternModels = 0;
 vector<unsigned int> PhaseProperty::_threadEnd;
 vector<vector<vector<vector<double> > > > PhaseProperty::_atmospherePhaseFunction;
 //int PhaseProperty::_numberOfDirections;

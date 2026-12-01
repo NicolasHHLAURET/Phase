@@ -528,6 +528,29 @@ Sandbox notes for rebuilding the prefix (no root available):
     Newly dead, left for the PhaseProperty-statics pass:
     PhaseProperty::computeSpecularAlbedo (inline, only caller was
     computeSpecular).
+39. Dead-code removal, PhaseProperty pass (this session, diagnostic approved
+    by owner as "Option A"): removed the 6 static
+    _multiplicativeFactorFor{Rpv,Specular,WaterInterface,Lambertien,Hapke,
+    Hapke2} vectors and the static _reflectanceModelsParameters struct from
+    PhaseProperty (hpp decls + PhaseProperty.cpp defs) together with all
+    their dead inline accessors (86 uncalled methods + dead reinit() +
+    dead setParametersForPrintingProgress() + dead resizeForMultiplicative-
+    FactorforLUT/resizePhaseParametersVectors; ~560 hpp lines gone) and the
+    7 legacy struct definitions in PhaseStructure.hpp (used nowhere else).
+    _reflectanceModelsParameters is replaced by 4 plain static counters
+    (_numberOfLambertianModels, _numberOfEquivalentLambertianModels,
+    _numberOfFoliarModels, _numberOfPhaseExternModels + cpp defs). Kept
+    live accessors: set/getNumberOf{Lambertian,Foliar,PhaseExtern}Models and
+    getNewEquivalentLambertianModelIndex (body rewritten to
+    "return _numberOfLambertianModels + _numberOfEquivalentLambertianModels++;",
+    still called twice from VegetationMaterialWriter for the equivalent-
+    lambertian indices). PhaseDAO::readNumberOfOpticalPropertiesModelsXML now
+    sets only the 3 kept counts (Lambertian/Foliar/PhaseExtern; the other 6
+    setNumberOf* calls deleted -- their values were read only by dead code).
+    Also removed the commented-out PhaseProperty::reinit() call in Phase.cpp
+    and the orphaned free-function decl buildFoliarOpticalPropertyParameters
+    in Phase.hpp (leftover of 9ce2d65). No behavior change: all deleted
+    accessors had zero call sites in Phase/ (PhaseOld/ is not built).
 
 ## Known TODOs / open points (next sessions)
 
@@ -585,10 +608,12 @@ Sandbox notes for rebuilding the prefix (no root available):
 - DEAD CODE REMOVAL: DONE for Phase.cpp (item 36), PhaseDAO.cpp (item 37),
   PhaseSurfaces.cpp (item 38, file deleted by owner as 3b5d00c; the file's
   whole treatHapke tree + computeSpecular + the Lambertian-OF DAO reader
-  removed in the completing commit). REMAINING: sweep the other Phase/src
-  files (PhaseThermal.cpp, PhaseVegetation.cpp, foliar/, materials/);
-  PhaseProperty::computeSpecularAlbedo is newly dead (item 38) and joins the
-  PhaseProperty::getNumberOf*Models() statics for a later dedicated pass.
+  removed in the completing commit), PhaseVegetation.cpp (deleted by owner
+  in 9ce2d65), PhaseProperty (item 39: _multiplicativeFactorFor* vectors,
+  _reflectanceModelsParameters, 93 dead methods). REMAINING: sweep the other
+  Phase/src files (PhaseThermal.cpp, foliar/, materials/);
+  PhaseProperty::computeSpecularAlbedo is still dead (item 38) -- delete with
+  the next PhaseProperty.hpp pass.
 - WRITEFOLIAR OUTPUT KEYS: none of the keys written by
   FoliarComputation::writeFoliar() are read by any consumer anymore (owner,
   2026-11-30) -- verify against the LuxCore consumer, then remove in a later
@@ -602,10 +627,17 @@ Sandbox notes for rebuilding the prefix (no root available):
   replace that old buggy call.
 - PHASEPROPERTY GLOBAL STATICS CLEANUP (end of v6 modernization): counts and
   flags still read from PhaseProperty statics must come from the phsdata
-  DTOs (genDTO._surfaceMaterials etc.) instead. Note: item 36 deleted
-  writePhasePropertiesNumberOfModels / printNumberOfFoliarModels; remaining
-  getNumberOf*Models() users are in PhaseProperty.hpp itself, Phase.cpp:851/911
-  and VegetationMaterialWriter.cpp:111 (all foliar/extern counts).
+  DTOs (genDTO._surfaceMaterials etc.) instead. Item 39 removed the
+  _multiplicativeFactorFor* vectors and _reflectanceModelsParameters; what
+  remains is 4 plain counters (_numberOfLambertianModels,
+  _numberOfEquivalentLambertianModels, _numberOfFoliarModels,
+  _numberOfPhaseExternModels) with set/getNumberOf{Lambertian,Foliar,
+  PhaseExtern}Models + getNewEquivalentLambertianModelIndex. Remaining users:
+  setters called from PhaseDAO::readNumberOfOpticalPropertiesModelsXML
+  (PhaseDAO.cpp, still reads v5 Coeff_diff.* keys -- port to phsdata in the
+  v6 pass); getters used in Phase.cpp (cleanAndCreateDirectory,
+  foliarPrecomputing) and VegetationMaterialWriter.cpp (getNumberOfFoliarModels,
+  getNewEquivalentLambertianModelIndex x2).
 - v6.1: addPhaseExternToDatabase / AddPhaseExtern (populate the .db from a
   text file) is currently done by an external program; doing it inside Phase
   is future work (deferred, not needed for the v6/C++17 modernization).
@@ -635,13 +667,13 @@ Sandbox notes for rebuilding the prefix (no root available):
 - PhaseOld/ (added in 9dc5a2f) = code of Phase before the factorization, kept
   for old-vs-new comparison and validation (bugs, unintended behavior
   changes, new behaviors to document).
-- MODULE PROGRESS REPORT: setParametersForPrintingProgress() /
-  checkProgress() (PhaseProperty.hpp:157/170) are a minimal cout-based
-  approximate percentage progress report (_tModulo/_tIteration/_tToPercent).
-  Currently UNCALLED (the only caller was removed from
-  prepareVegetationDirectionSet in c8ca7fd); _tModulo defaults to 1 (item 28)
-  so checkProgress() no longer divides by zero, but no progress is printed.
-  Rewrite properly LATER, after all the processes themselves are completed.
+- MODULE PROGRESS REPORT: setParametersForPrintingProgress() was DELETED in
+  item 39 (it was uncalled and read _reflectanceModelsParameters; owner wants
+  it rewritten from scratch). checkProgress() + _tInit/_tMiddle/_tModulo/
+  _tToPercent/_tIteration remain in PhaseProperty but are still UNCALLED
+  (_tModulo defaults to 1, item 28, so no division by zero). Rewrite the
+  progress report properly LATER, after all the processes themselves are
+  completed.
 
 ## Pitfalls encountered (do not rediscover)
 

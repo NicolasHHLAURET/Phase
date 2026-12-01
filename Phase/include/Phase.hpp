@@ -240,7 +240,6 @@ FTFoliar foliarPrecomputing(	const PhaseGeneralParametersDTO & genDTO,
 								const unsigned int & iterationStepTheta,
 								const unsigned int & iterationStepPhi,
 								const double & solidAnglesSum);
-OpticalPropertyParameters buildFoliarOpticalPropertyParameters(const phsdata::UnderstoryMulti & understory, const unsigned int numberOfBands);
 
 void writeSecondarySourcesOfLight(PhaseGeneralParametersDTO & genDTO, ofstream & outCoeffSpecProperties, const LightsContainer & lightsContainer);
 

@@ -335,7 +335,6 @@ void executePhase(	string const& fich,
 //		outputPhaseDir = outputDir + PhaseUtils::getOutputFolder();
 //		PhaseKeyMappingGenerator::useNodeSolarNoiseSimuSN();
 //		execute_batchPhase(genDTO, fileNameProperty);
-//		PhaseProperty::reinit();
 //		PhaseDAO::initPhase(fromStream); //????????????????????????????????????
 //		cout << "- LIDAR Phase Calculation: " << endl;
 //		genDTO.radiativeTransferMethod = PhaseGeneralParametersDTO::LIDAR;
