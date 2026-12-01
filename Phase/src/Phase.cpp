@@ -859,44 +859,6 @@ void cleanAndCreateDirectory(bool isAirFunctionEmpty) {
 	removeFile(cleanLib_phase);
 }
 
-void computeSpecular(	SpecularData & specularProperty,
-						const double & specularIntensity,
-						const unsigned int & spectralBandIndex,
-						shared_ptr<SpecularDatabaseParameters> & specularDatabaseParameters) {
-
-	if (specularProperty.isSpecular) {
-		specularProperty._useRefraction = specularDatabaseParameters->isUseRefraction();
-
-		specularProperty._specularRadianceDistribution = specularDatabaseParameters->getRadianceDistribution();
-
-		specularProperty.refraction_index_down = specularDatabaseParameters->getRefractionIndexDownForBand(spectralBandIndex);
-		specularProperty.refraction_index_up = specularDatabaseParameters->getRefractionIndexUpForBand(spectralBandIndex);
-
-		specularProperty.intensity_factor_down_to_up = specularDatabaseParameters->getIntensityFactorDownToUpForBand(spectralBandIndex)
-				* specularIntensity;
-		specularProperty.intensity_factor_up_to_down = specularDatabaseParameters->getIntensityFactorUpToDownForBand(spectralBandIndex)
-				* specularIntensity;
-
-		specularProperty.angular_divergence_down_to_up = specularDatabaseParameters->getAngularDivergenceDownToUpForBand(spectralBandIndex);
-		specularProperty.angular_divergence_up_to_down = specularDatabaseParameters->getAngularDivergenceUpToDownForBand(spectralBandIndex);
-
-		specularProperty.k_power_down_to_up = specularDatabaseParameters->getKPowerDownToUpForBand(spectralBandIndex);
-		specularProperty.k_power_up_to_down = specularDatabaseParameters->getKPowerUpToDownForBand(spectralBandIndex);
-
-		specularProperty.albedo_down_to_up = PhaseProperty::computeSpecularAlbedo(specularProperty.intensity_factor_down_to_up,
-			specularProperty.refraction_index_down, specularProperty.refraction_index_up, 100.0) * specularIntensity;
-		specularProperty.albedo_up_to_down = PhaseProperty::computeSpecularAlbedo(specularProperty.intensity_factor_up_to_down,
-			specularProperty.refraction_index_up, specularProperty.refraction_index_down, 100.0) * specularIntensity;
-
-		specularProperty.albedo_refraction_down_to_up = (1
-				- PhaseProperty::computeSpecularAlbedo(specularProperty.intensity_factor_down_to_up, specularProperty.refraction_index_down,
-					specularProperty.refraction_index_up, 100.0)) * specularIntensity;
-
-		specularProperty.albedo_refraction_up_to_down = (1
-				- PhaseProperty::computeSpecularAlbedo(specularProperty.intensity_factor_up_to_down, specularProperty.refraction_index_up,
-					specularProperty.refraction_index_down, 100.0)) * specularIntensity;
-	}
-}
 
 
 

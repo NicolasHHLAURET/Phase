@@ -226,91 +226,11 @@ unsigned int getLightIDFromType(PhaseGeneralParametersDTO & genDTO, unsigned int
 void prepareProspect(PhaseGeneralParametersDTO & genDTO);
 void processSurfaceMaterials(const PhaseGeneralParametersDTO & genDTO);
 
-/* Specular */
-void computeSpecular(	SpecularData & specularProperty,
-						const double & specularIntensity,
-						const unsigned int & spectralBandIndex,
-						shared_ptr<SpecularDatabaseParameters> & specularDatabaseParameters);
-
 void processSurfaceMaterials(PhaseGeneralParametersDTO & genDTO,  PhaseKeyMappingGenerator & pkmg, ofstream & outCoeffSpecProperties);
 
-void computeOpticalPropertiesLambertian(const unsigned int& spectralBandIndex,
-										OpticalPropertyParameters & lambertianPropertyParameters,
-										const std::vector<DirectionCartesienne> & listDirections,
-										PropertyLambertian & lambertianProperty,
-										double & dTauMoy,
-										double & albedo);
 
 
 
-/* Hapke */
-void treatHapke(OpticalPropertyParameters & hapkePropertyParameters,
-				unsigned int opIndex,
-				std::vector<int> & useSpectralIrradianceForReflectance,
-				PhaseKeyMappingGenerator & pkmg,
-				std::ofstream & outCoeffSpecProperties,
-				PhaseGeneralParametersDTO & genDTO,
-				const std::vector<DirectionCartesienne> & listDirections);
-void computeAlbedodTauMoyHapke(	const PropertyHapke & opticalProperties,
-								double & albedo,
-								double & dTauMoy,
-								const std::vector<DirectionCartesienne> & listDirections);
-void computeOpticalPropertiesHapke(	const unsigned int& spectralBandIndex,
-									OpticalPropertyParameters & hapkePropertyParameters,
-									const std::vector<DirectionCartesienne> & listDirections,
-									PropertyHapke & hapkeProperty);
-void testHapkeAlbedo(	const unsigned int& modelIndex,
-						PropertyHapke & opticalProperties);
-void writeTreatHapke(	std::ofstream & outCoeffSpecProperties,
-						PhaseKeyMappingGenerator & pkmg,
-						PropertyHapke & hapkeProperty,
-						const std::string & modelName,
-						const unsigned int & spectralBandIndex,
-						const unsigned int & modelIndex,
-						const double & albedo,
-						const double & dTauMoy);
-
-void computeAlbedodTauMoyHapke2(	const PropertyHapke2 & opticalProperties,
-								double & albedo,
-								double & dTauMoy,
-								const std::vector<DirectionCartesienne> & listDirections);
-void computeOpticalPropertiesHapke2(	const unsigned int& spectralBandIndex,
-									OpticalPropertyParameters & hapke2PropertyParameters,
-									const std::vector<DirectionCartesienne> & listDirections,
-									PropertyHapke2 & hapke2Property);
-void testHapke2Albedo(	const unsigned int& modelIndex,
-						PropertyHapke2 & opticalProperties);
-void writeTreatHapke2(	std::ofstream & outCoeffSpecProperties,
-						PhaseKeyMappingGenerator & pkmg,
-						PropertyHapke2 & hapkeProperty2,
-						const std::string & modelName,
-						const unsigned int & spectralBandIndex,
-						const unsigned int & modelIndex,
-						const double & albedo,
-						const double & dTauMoy);
-
-/* RPV */
-void treatRPV(	OpticalPropertyParameters & rpvPropertyParameters,
-				unsigned int opIndex,
-				std::vector<int> & useSpectralIrradianceForReflectance,
-				PhaseKeyMappingGenerator & pkmg,
-				std::ofstream & outCoeffSpecProperties,
-				PhaseGeneralParametersDTO & genDTO,
-				const std::vector<DirectionCartesienne> & listDirections);
-void computeOpticalPropertiesRPV(	const unsigned int& spectralBandIndex,
-									OpticalPropertyParameters & rpvPropertyParameters,
-									const std::vector<DirectionCartesienne> & listDirections,
-									PropertyRpv & rpvProperty,
-									double & dTauMoy);
-void testRPVAlbedo(	const unsigned int& modelIndex,
-					PropertyRpv & opticalProperties);
-void writeRPV(	PhaseKeyMappingGenerator & pkmg,
-				std::ofstream & outCoeffSpecProperties,
-				PropertyRpv & rpvProperty,
-				const std::string & modelName,
-				const double & dTauMoy,
-				const unsigned int& modelIndex,
-				const unsigned int& spectralBandIndex);
 
 /* Foliar */
 double numberOfAngularSectors(	const vector<DirectionCartesienne> & listDirections,

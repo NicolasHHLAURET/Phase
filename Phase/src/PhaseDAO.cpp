@@ -645,16 +645,6 @@ bool PhaseDAO::readCoeffDiffParametersForLambertianXML(	const int & index,
 }
 
 /*
- *    LAMBERTIEN
- */
-bool PhaseDAO::readCoeffDiffParametersForLambertianOpticalFactors(const int & index,
-																  OpticalFactorParameters & opticalFactorParameters) {
-	ostringstream oss;
-	oss << index;
-	return readCoeffDiffParametersOpticalFactorsXML("Coeff_diff.Surfaces.LambertianMultiFunctions.LambertianMulti[" + oss.str() + "].lambertianNodeMultiplicativeFactorForLUT.", "lambertianMultiplicativeFactorForLUT", opticalFactorParameters);
-}
-
-/*
  * Foliar
  */
 

@@ -507,6 +507,27 @@ Sandbox notes for rebuilding the prefix (no root available):
     Live DAO surface afterwards: the v6 inputs (Phase/src/inputs/*), the
     Phase.cpp entry calls, and PhaseSurfaces.cpp:116 (Lambertian optical
     factors). No behavior change (v5 sections replaced by phsdata loaders).
+38. Dead-code removal, PhaseSurfaces pass (this session, diagnostic approved
+    by owner): PhaseSurfaces.cpp contained exactly 4 functions forming one
+    dead tree rooted at treatHapke (0 callers; Hapke1981MaterialWriter
+    replaced it) -- treatHapke, computeOpticalPropertiesHapke,
+    computeAlbedodTauMoyHapke, testHapkeAlbedo. Part 1 (delete
+    Phase/src/PhaseSurfaces.cpp + its CMakeLists.txt entry) was done and
+    pushed by the owner as 3b5d00c. This commit completes the item: deleted
+    computeSpecular (Phase.cpp, only caller was PhaseSurfaces.cpp:219) +
+    its Phase.hpp decl, deleted PhaseDAO::readCoeffDiffParametersForLambertian-
+    OpticalFactors (PhaseDAO.cpp, its last caller was the old treatHapke's
+    lambertian-OF-with-hapke-index block, PhaseSurfaces.cpp:116 -- superseded
+    by Hapke1981MaterialWriter's phsdata/OpticalFactorsTextureWriter path,
+    texture h1981<i>OF, v6 template has its own Hapke OF subtree) + its
+    PhaseDAO.hpp decl, and removed the 15 dead Phase.hpp decl blocks
+    (computeSpecular, computeOpticalPropertiesLambertian, the whole
+    /* Hapke */ and /* RPV */ sections). readCoeffDiffParametersOpticalFactors-
+    XML and readCoeffDiffParametersForFluidOpticalFactors STAY (fluid path
+    in treatFluid is the last remaining PhaseDAO call site).
+    Newly dead, left for the PhaseProperty-statics pass:
+    PhaseProperty::computeSpecularAlbedo (inline, only caller was
+    computeSpecular).
 
 ## Known TODOs / open points (next sessions)
 
@@ -561,28 +582,24 @@ Sandbox notes for rebuilding the prefix (no root available):
   / RPV writers): ALL DONE -- treatSpecular (item 29), treatMixedMaterial
   (item 31, MixedMaterialWriter), treatPhaseExtern (item 33,
   DiscreteBSDFMaterialWriter).
-- DEAD CODE REMOVAL: Phase.cpp pass DONE (item 36: removePreviousPhaseKeys,
-  printNumberOfFoliarModels, writePhasePropertiesNumberOfModels,
-  readMultiplicativeFactor, writeSpecular, readLiDAR, writeAtmosphereWith-
-  Database + dead decls free_var / computeLambdaEquivalent / treatHapke2).
-  REMAINING: treatHapke (definition PhaseSurfaces.cpp:10, declaration in
-  Phase.hpp) has NO callers -- Hapke1981MaterialWriter replaced it; delete it
-  in the PhaseSurfaces.cpp pass, then sweep the other Phase/src files. Also
-  now uncalled: PhaseDAO::readLiDARXML. PhaseProperty::getNumberOf*Models()
-  statics stay for a later dedicated pass.
+- DEAD CODE REMOVAL: DONE for Phase.cpp (item 36), PhaseDAO.cpp (item 37),
+  PhaseSurfaces.cpp (item 38, file deleted by owner as 3b5d00c; the file's
+  whole treatHapke tree + computeSpecular + the Lambertian-OF DAO reader
+  removed in the completing commit). REMAINING: sweep the other Phase/src
+  files (PhaseThermal.cpp, PhaseVegetation.cpp, foliar/, materials/);
+  PhaseProperty::computeSpecularAlbedo is newly dead (item 38) and joins the
+  PhaseProperty::getNumberOf*Models() statics for a later dedicated pass.
 - WRITEFOLIAR OUTPUT KEYS: none of the keys written by
   FoliarComputation::writeFoliar() are read by any consumer anymore (owner,
   2026-11-30) -- verify against the LuxCore consumer, then remove in a later
   pass.
-- REMAINING PhaseDAO CALL SITES to port into phsdata / remove (item 37
-  deleted the 39 dead v5 readers): only TWO remain --
-  PhaseSurfaces.cpp:116 calls
-  readCoeffDiffParametersForLambertianOpticalFactors with the HAPKE /
-  SPECULAR model index -- same pattern as the line-387 bug fixed in item 20;
-  verify against the v5/v6 templates whether specular/hapke own an optical
-  factor subtree in v6 or intentionally reuse the lambertian one;
-  and the fluid path (treatFluid) calls
+- REMAINING PhaseDAO CALL SITES to port into phsdata / remove: only ONE
+  remains -- the fluid path (treatFluid, Phase.cpp) calls
   readCoeffDiffParametersForFluidOpticalFactors (atmosphere / fluid path).
+  The Hapke/Specular Lambertian-OF call site is gone with PhaseSurfaces.cpp
+  (item 38); the v6 templates give Hapke its own OF subtree, and the v6
+  writers (OpticalFactorsTextureWriter, h1981<i>OF / lambertian textures)
+  replace that old buggy call.
 - PHASEPROPERTY GLOBAL STATICS CLEANUP (end of v6 modernization): counts and
   flags still read from PhaseProperty statics must come from the phsdata
   DTOs (genDTO._surfaceMaterials etc.) instead. Note: item 36 deleted
