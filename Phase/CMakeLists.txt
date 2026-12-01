@@ -3,7 +3,6 @@ add_executable(phase
 	src/PhaseDAO.cpp
 	src/PhaseDTOs.cpp
 	src/PhaseProperty.cpp
-	src/PhaseSurfaces.cpp
 	src/PhaseThermal.cpp
 	src/PhaseUtils.cpp
 	src/PhaseVegetation.cpp
