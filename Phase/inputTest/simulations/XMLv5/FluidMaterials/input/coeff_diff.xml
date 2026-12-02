@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DartFile build="v1473" version="5.11.0">
+    <Coeff_diff fluorescenceFile="0" fluorescenceProducts="0"
+        linkOpticalTemperatures="" useCombinedYield="0">
+        <Surfaces>
+            <LambertianMultiFunctions>
+                <LambertianMulti ident="Lambertian_Phase_Function_1"
+                    lambertianDefinition="0" roStDev="0.000"
+                    useDirectionalDirectTransmittance="0" useMultiplicativeFactorForLUT="1">
+                    <Lambertian
+                        ModelName="reflect_equal_1_trans_equal_0_0"
+                        databaseName="Lambertian_vegetation.db" useSpecular="0">
+                        <ProspectExternalModule isFluorescent="0" useProspectExternalModule="0"/>
+                    </Lambertian>
+                    <lambertianNodeMultiplicativeFactorForLUT
+                        diffuseTransmittanceAcceleration="0."
+                        diffuseTransmittanceFactor="1"
+                        directTransmittanceFactor="1"
+                        reflectanceFactor="1"
+                        specularIntensityFactor="1"
+                        useSameFactorForAllBands="1" useSameOpticalFactorMatrixForAllBands="0">
+                        <lambertianMultiplicativeFactorForLUT
+                            diffuseTransmittanceFactor="1"
+                            directTransmittanceFactor="1"
+                            reflectanceFactor="1"
+                            specularIntensityFactor="1" useOpticalFactorMatrix="0"/>
+                        <lambertianMultiplicativeFactorForLUT
+                            diffuseTransmittanceFactor="1"
+                            directTransmittanceFactor="1"
+                            reflectanceFactor="1"
+                            specularIntensityFactor="1" useOpticalFactorMatrix="0"/>
+                    </lambertianNodeMultiplicativeFactorForLUT>
+                </LambertianMulti>
+            </LambertianMultiFunctions>
+            <HapkeSpecularMultiFunctions/>
+            <RPVMultiFunctions/>
+            <PhaseExternMultiFunctions/>
+            <SpecularMultiFunctions/>
+            <MixedMultiFunctions/>
+        </Surfaces>
+        <Volumes>
+            <UnderstoryMultiFunctions integrationStepOnPhi="10"
+                integrationStepOnTheta="1" outputLADFile="0"/>
+            <AirMultiFunctions>
+                <AirFunction ModelName="rayleigh_gas"
+                    databaseName="Fluid.db" ident="Molecule" useMultiplicativeFactorForLUT="1">
+                    <AirFunctionNodeMultiplicativeFactorForLut
+                        albedo="1.0" multiplicativeFactor1="1.0"
+                        multiplicativeFactor2="1.0"
+                        multiplicativeFactor3="1.0" sigma="1.0"
+                        useSameFactorForAllBands="1" useSameOpticalFactorMatrixForAllBands="0">
+                        <AirFunctionMultiplicativeFactorForLut
+                            albedo="1.0" multiplicativeFactor1="1.0"
+                            multiplicativeFactor2="1.0"
+                            multiplicativeFactor3="1.0" sigma="1.0" useOpticalFactorMatrix="0"/>
+                        <AirFunctionMultiplicativeFactorForLut
+                            albedo="1.0" multiplicativeFactor1="1.0"
+                            multiplicativeFactor2="1.0"
+                            multiplicativeFactor3="1.0" sigma="1.0" useOpticalFactorMatrix="0"/>
+                    </AirFunctionNodeMultiplicativeFactorForLut>
+                </AirFunction>
+                <AirFunction ModelName="coastalocean"
+                    databaseName="Fluid.db" ident="Molecule_001" useMultiplicativeFactorForLUT="0"/>
+                <AirFunction ModelName="Cloud_cumulus_thin"
+                    databaseName="Fluid.db" ident="Molecule_002" useMultiplicativeFactorForLUT="1">
+                    <AirFunctionNodeMultiplicativeFactorForLut
+                        albedo="1.0" multiplicativeFactor1="1.0"
+                        multiplicativeFactor2="1.0"
+                        multiplicativeFactor3="1.0" sigma="1.0"
+                        useSameFactorForAllBands="0" useSameOpticalFactorMatrixForAllBands="0">
+                        <AirFunctionMultiplicativeFactorForLut
+                            albedo="1.0" multiplicativeFactor1="1.0"
+                            multiplicativeFactor2="1.0"
+                            multiplicativeFactor3="1.0" sigma="1.0" useOpticalFactorMatrix="1">
+                            <opticalFactorMatrix
+                                duplicateFirstMatrixLayer="0" opticalFactorMatrixFile="test.txt"/>
+                        </AirFunctionMultiplicativeFactorForLut>
+                        <AirFunctionMultiplicativeFactorForLut
+                            albedo="1.0" multiplicativeFactor1="1.0"
+                            multiplicativeFactor2="1.0"
+                            multiplicativeFactor3="1.0" sigma="1.0" useOpticalFactorMatrix="1">
+                            <opticalFactorMatrix
+                                duplicateFirstMatrixLayer="0" opticalFactorMatrixFile="test.txt"/>
+                        </AirFunctionMultiplicativeFactorForLut>
+                    </AirFunctionNodeMultiplicativeFactorForLut>
+                </AirFunction>
+            </AirMultiFunctions>
+        </Volumes>
+        <Temperatures>
+            <ThermalFunction deltaT="20.0"
+                idTemperature="Temperature_290_310" meanT="300.0"
+                override3DMatrix="0" singleTemperatureSurface="1"
+                useOpticalFactorMatrix="0" usePrecomputedIPARs="0"/>
+        </Temperatures>
+    </Coeff_diff>
+</DartFile>

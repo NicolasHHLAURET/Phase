@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DartFile build="v1500" version="6.0.0">
+    <Atmosphere indexTypeLink="20" transfer_TOAtoBOA="0">
+        <TemperatureAtmosphere atmosphericApparentTemperature="288.0"/>
+    </Atmosphere>
+</DartFile>

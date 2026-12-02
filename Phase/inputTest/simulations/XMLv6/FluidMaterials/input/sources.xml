@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DartFile build="v1500" version="6.0.0">
+    <Sources>
+        <PrimaryIlluminationSource disableSun="0" exactDate="2" indexTypeLink="21">
+            <SunViewingAngles dayOfTheYear="-1"
+                sunViewingAzimuthAngle="225.0" sunViewingZenithAngle="30.0"/>
+            <Penumbra mode="0"/>
+            <AzimuthalOffset directionalAzimuthalOffset="0.0" sunAzimuthalOffset="0.0"/>
+            <NodeIlluminationMode irradianceMode="0">
+                <IrradianceDatabaseNode databaseName="Solar_constant.db"
+                    irradianceColumn="irradiance"
+                    irradianceTable="TOASolar_THKUR"
+                    weightAtmosphereParameters="1" weightReflectanceParameters="1">
+                    <WeightingParameters sceneAverageTemperatureForPonderation="300.0"/>
+                </IrradianceDatabaseNode>
+                <SpectralIrradiance commonIrradianceCheckBox="1"
+                    commonSkylCheckBox="1" irraDef="1">
+                    <SpectralIrradianceValue bandNumber="0"
+                        irradiance="0" skyl="0.0"/>
+                    <SpectralIrradianceValue bandNumber="1"
+                        irradiance="0" skyl="0.0"/>
+                </SpectralIrradiance>
+            </NodeIlluminationMode>
+        </PrimaryIlluminationSource>
+        <SecondaryIlluminationSource indexTypeLink="24"
+            irradianceMode="0" type="0">
+            <InfiniteUnidirectionalIlluminationSource
+                directionDefinition="0" frameDefinition="1">
+                <CarthesianDirection directionX=".7" directionY="-0.2" directionZ="-0.8"/>
+            </InfiniteUnidirectionalIlluminationSource>
+            <SecondaryIrradianceDatabaseNode
+                databaseName="Solar_constant.db"
+                irradianceColumn="irradiance" irradianceTable="TOASolar_THKUR"/>
+            <SecondarySpectralIrradiance commonIrradianceCheckBox="1"
+                commonSkylCheckBox="1" irraDef="0">
+                <SecondarySpectralIrradianceValue irradiance="0" skyl="0"/>
+                <SecondarySpectralIrradianceValue irradiance="0" skyl="0"/>
+            </SecondarySpectralIrradiance>
+        </SecondaryIlluminationSource>
+    </Sources>
+</DartFile>

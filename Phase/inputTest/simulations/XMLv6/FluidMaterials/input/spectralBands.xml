@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DartFile build="v1500" version="6.0.0">
+    <SpectralBands>
+        <SpectralIntervals>
+            <SpectralIntervalsProperties bandNumber="0"
+                deltaLambda="0.02" meanLambda="0.56" spectralDartMode="0"/>
+            <SpectralIntervalsProperties bandNumber="1"
+                deltaLambda="0.02" meanLambda="0.65" spectralDartMode="0"/>
+        </SpectralIntervals>
+    </SpectralBands>
+</DartFile>

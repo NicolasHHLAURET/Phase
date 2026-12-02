@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DartFile build="v1500" version="6.0.0">
+    <Products>
+        <SensorProducts additionnalProduct="0">
+            <ImageSimulationProducts/>
+            <BRFCameraProducts>
+                <BRFCameraProduct brfResolution="1.0"
+                    generatePerTypeProduct="0" indexCameraLink="0"
+                    luminanceProducts="0" perLightSource="0"
+                    periodicSaveMethod="1"
+                    productName="IMPORT_DART6_GLOBAL_BRF_MAP"
+                    targetRayDensityPerDirection="50" writeBrf="1">
+                    <PeriodicSaveByTime periodicSaveTime="20"/>
+                    <BRFProduct indexDirectionSetLink="0"/>
+                </BRFCameraProduct>
+            </BRFCameraProducts>
+            <LidarProducts/>
+            <RadiativeBudgetProducts/>
+        </SensorProducts>
+        <MaketProducts areaMaketProducts="0" laiProducts="0" objectGeneration="0"/>
+        <FluorescenceProducts useFluorescenceProducts="0"/>
+        <FluxTrackingProducts sunlitPerCell="0"
+            sunlitPerTrianglePerCell="0" temperaturePerTrianglePerCell="0"/>
+        <LUTDatabaseGeneration genLUTSequence="0" genLUTSimulation="0">
+            <LUTProducts>
+                <LUTProductsType lutRadiance="0" lutReflectance="0"/>
+                <LUTProductsStored lutAtmosTOA="0" lutAtmosTOAOrder1="0"
+                    lutBOAAllIter="0" lutBOACoupl="0" lutBOANoCoupl="0"
+                    lutBOAOrder1="0" lutMOA="0" lutSunFluo="0" lutTOA="0"/>
+                <LUTProductsPerType lutPerType="0"/>
+                <LUTProductsDirectionsFilter indexDirectionSetLink="0"/>
+            </LUTProducts>
+        </LUTDatabaseGeneration>
+    </Products>
+</DartFile>

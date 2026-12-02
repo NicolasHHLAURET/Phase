@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DartFile build="v1500" version="6.0.0">
+    <Settings nbThreads="4" useExternalScripts="0">
+        <LuxCoreRenderEngineParameters maximumScatteringOrder="80">
+            <LuxCoreRenderExecutionParameters checkFrequency="1000"
+                lightPropagationThreshold="1.0E-5"
+                russianRouletteEnable="0" sampler="1" useLuxCoreRandomGenerationSeed="0">
+                <SamplerProperties adaptativeStrength="0.0"/>
+                <LuxCoreGenerationSeed generationSeed="0"/>
+            </LuxCoreRenderExecutionParameters>
+            <CellDimensions cellX="1.0" cellZ="1.0" roundToExact="0"/>
+        </LuxCoreRenderEngineParameters>
+    </Settings>
+</DartFile>

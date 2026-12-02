@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DartFile build="v1500" version="6.0.0">
+    <Materials useCombinedYield="0">
+        <Surfaces>
+            <LambertianMultiFunctions>
+                <LambertianMulti
+                    functionName="Lambertian_Phase_Function_1"
+                    indexFunction="0" lambertianDefinition="0" useMultiplicativeFactorForLUT="1">
+                    <Lambertian databaseName="Lambertian_vegetation.db" modelName="reflect_equal_1_trans_equal_0_0">
+                        <ProspectExternalModule isFluorescent="0" useProspectExternalModule="0"/>
+                    </Lambertian>
+                    <LambertianNodeMultiplicativeFactorForLUT
+                        diffuseTransmittanceFactor="1.0"
+                        directTransmittanceFactor="1.0"
+                        reflectanceFactor="1.0"
+                        useSameFactorForAllBands="1" useSameOpticalFactorMatrixForAllBands="0">
+                        <LambertianMultiplicativeFactorForLUT
+                            diffuseTransmittanceFactor="1.0"
+                            directTransmittanceFactor="1.0"
+                            reflectanceFactor="1.0" useOpticalFactorMatrix="0"/>
+                        <LambertianMultiplicativeFactorForLUT
+                            diffuseTransmittanceFactor="1.0"
+                            directTransmittanceFactor="1.0"
+                            reflectanceFactor="1.0" useOpticalFactorMatrix="0"/>
+                    </LambertianNodeMultiplicativeFactorForLUT>
+                </LambertianMulti>
+            </LambertianMultiFunctions>
+            <HapkeSpecularMultiFunctions/>
+            <RPVMultiFunctions/>
+            <PhaseExternMultiFunctions/>
+            <SpecularMultiFunctions/>
+            <MixedMultiFunctions/>
+        </Surfaces>
+        <Volumes>
+            <UnderstoryMultiFunctions integrationStepOnPhi="10"
+                integrationStepOnTheta="1" outputLADFile="0"/>
+            <AirMultiFunctions>
+                <AirFunction databaseName="Fluid.db"
+                    functionName="Molecule" indexFunction="0"
+                    modelName="rayleigh_gas" useMultiplicativeFactorForLUT="1">
+                    <AirFunctionNodeMultiplicativeFactorForLut
+                        albedo="1.0" multiplicativeFactor1="1.0"
+                        multiplicativeFactor2="1.0"
+                        multiplicativeFactor3="1.0" sigma="1.0"
+                        useSameFactorForAllBands="1" useSameOpticalFactorMatrixForAllBands="0">
+                        <AirFunctionMultiplicativeFactorForLut
+                            albedo="1.0" multiplicativeFactor1="1.0"
+                            multiplicativeFactor2="1.0"
+                            multiplicativeFactor3="1.0" sigma="1.0" useOpticalFactorMatrix="0"/>
+                        <AirFunctionMultiplicativeFactorForLut
+                            albedo="1.0" multiplicativeFactor1="1.0"
+                            multiplicativeFactor2="1.0"
+                            multiplicativeFactor3="1.0" sigma="1.0" useOpticalFactorMatrix="0"/>
+                    </AirFunctionNodeMultiplicativeFactorForLut>
+                </AirFunction>
+                <AirFunction databaseName="Fluid.db"
+                    functionName="Molecule_001" indexFunction="1"
+                    modelName="coastalocean" useMultiplicativeFactorForLUT="0"/>
+                <AirFunction databaseName="Fluid.db"
+                    functionName="Molecule_002" indexFunction="2"
+                    modelName="Cloud_cumulus_thin" useMultiplicativeFactorForLUT="1">
+                    <AirFunctionNodeMultiplicativeFactorForLut
+                        albedo="1.0" multiplicativeFactor1="1.0"
+                        multiplicativeFactor2="1.0"
+                        multiplicativeFactor3="1.0" sigma="1.0"
+                        useSameFactorForAllBands="0" useSameOpticalFactorMatrixForAllBands="0">
+                        <AirFunctionMultiplicativeFactorForLut
+                            albedo="1.0" multiplicativeFactor1="1.0"
+                            multiplicativeFactor2="1.0"
+                            multiplicativeFactor3="1.0" sigma="1.0" useOpticalFactorMatrix="1">
+                            <OpticalFactorMatrix
+                                opticalFactorMatrixFile="test.txt" useDifferentCellDimensions="0">
+                                <VoxelNumber numberX="40" numberY="40" numberZ="1"/>
+                            </OpticalFactorMatrix>
+                        </AirFunctionMultiplicativeFactorForLut>
+                        <AirFunctionMultiplicativeFactorForLut
+                            albedo="1.0" multiplicativeFactor1="1.0"
+                            multiplicativeFactor2="1.0"
+                            multiplicativeFactor3="1.0" sigma="1.0" useOpticalFactorMatrix="1">
+                            <OpticalFactorMatrix
+                                opticalFactorMatrixFile="test.txt" useDifferentCellDimensions="0">
+                                <VoxelNumber numberX="40" numberY="40" numberZ="1"/>
+                            </OpticalFactorMatrix>
+                        </AirFunctionMultiplicativeFactorForLut>
+                    </AirFunctionNodeMultiplicativeFactorForLut>
+                </AirFunction>
+            </AirMultiFunctions>
+        </Volumes>
+        <EmissionFunction skylForIlluminatioRatio="0.0">
+            <IlluminationRatio emissionName="Temperature_290_310"
+                emissionUnit="0" frontIlluminationOnly="0"
+                indexEmission="0" precomputed="1" profile="0">
+                <TemperatureRange maxK="320.0" minK="280.0"/>
+            </IlluminationRatio>
+        </EmissionFunction>
+        <Types>
+            <Type indexType="0" typeColor="255 255 255" typeName="Empty"/>
+            <Type indexType="1" typeColor="0 255 255" typeName="Air"/>
+            <Type indexType="2" typeColor="200 123 8" typeName="Soil"/>
+            <Type indexType="3" typeColor="0 0 255" typeName="Water"/>
+            <Type indexType="5" typeColor="0 255 0" typeName="Plot"/>
+            <Type indexType="6" typeColor="0 175 0" typeName="Canopy"/>
+            <Type indexType="10" typeColor="244 226 164" typeName="Wall"/>
+            <Type indexType="11" typeColor="71 55 25" typeName="Trunc"/>
+            <Type indexType="12" typeColor="255 107 0" typeName="Roof"/>
+            <Type indexType="15" typeColor="81 55 25" typeName="Twig"/>
+            <Type indexType="20" typeColor="0 255 255" typeName="Atmosphere"/>
+            <Type indexType="21" typeColor="255 255 0" typeName="Sun"/>
+            <Type indexType="23" typeColor="200 20 255" typeName="Lidar"/>
+            <Type indexType="24" typeColor="150 150 0" typeName="Other_light"/>
+            <Type indexType="101" typeColor="125 0 125" typeName="Default_Object"/>
+            <Type indexType="102" typeColor="0 175 0" typeName="Leaf"/>
+            <Type indexType="103" typeColor="71 55 25" typeName="Trunk"/>
+        </Types>
+    </Materials>
+</DartFile>

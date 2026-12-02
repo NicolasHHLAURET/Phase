@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DartParameterExceptions>
+    <DartParameterException>
+        <Origin>
+            <Name>Materials.Volumes.AirMultiFunctions.AirFunction.AirFunctionNodeMultiplicativeFactorForLut.AirFunctionMultiplicativeFactorForLut.OpticalFactorMatrix.opticalFactorMatrixFile</Name>
+            <Label>3D voxel file</Label>
+            <Description>3D factor matrix text file, organized from bottom to top altitude layers
+Ordered like the schematic view in simulation editor, origin top-left:
+columns (y) -&gt; lines (x) -&gt; altitudes (z)
+Accepted field separators: semi-column, space, tab</Description>
+        </Origin>
+        <Message>
+            <OriginMessage>The file ' choose ' doesn't exist !</OriginMessage>
+        </Message>
+    </DartParameterException>
+    <DartParameterException>
+        <Origin>
+            <Name>Materials.Volumes.AirMultiFunctions.AirFunction.AirFunctionNodeMultiplicativeFactorForLut.AirFunctionMultiplicativeFactorForLut.OpticalFactorMatrix.opticalFactorMatrixFile</Name>
+            <Label>3D voxel file</Label>
+            <Description>3D factor matrix text file, organized from bottom to top altitude layers
+Ordered like the schematic view in simulation editor, origin top-left:
+columns (y) -&gt; lines (x) -&gt; altitudes (z)
+Accepted field separators: semi-column, space, tab</Description>
+        </Origin>
+        <Message>
+            <OriginMessage>The file ' choose ' doesn't exist !</OriginMessage>
+        </Message>
+    </DartParameterException>
+</DartParameterExceptions>

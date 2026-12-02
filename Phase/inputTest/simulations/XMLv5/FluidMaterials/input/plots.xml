@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DartFile build="v1473" version="5.11.0">
+    <Plots addExtraPlotsTextFile="0" isVegetation="0">
+        <ImportationFichierRaster/>
+        <Plot form="1" hidden="0" hideRB="0" isDisplayed="1"
+            repeatedOnBorder="1" type="3">
+            <Rectangle2D centreX="15" centreY="15" coteX="10" coteY="10" intrinsicRotation="0"/>
+            <PlotAirProperties nbParticule="1" verticalFillMode="0">
+                <AirGeometry baseheight="0" height="1.0" stDev="0.0"/>
+                <AirOpticalProperties extinctionCoefficient="5E-16">
+                    <AirOpticalPropertyLink ident="Molecule" indexFctPhase="0"/>
+                </AirOpticalProperties>
+                <GroundThermalPropertyLink
+                    idTemperature="Temperature_290_310" indexTemperature="0"/>
+            </PlotAirProperties>
+        </Plot>
+    </Plots>
+</DartFile>

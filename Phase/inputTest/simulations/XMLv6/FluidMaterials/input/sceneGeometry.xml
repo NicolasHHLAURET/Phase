@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DartFile build="v1500" version="6.0.0">
+    <SceneGeometry exactlyPeriodicScene="1" nbSceneRepetition="1" useRandomGenerationSeed="0">
+        <SceneDimensions sceneX="40.0" sceneY="40.0"/>
+        <RandomGenerationParameters generationSeed="733426921"/>
+        <Soil groundEnabled="1" indexTypeLink="2">
+            <Topography indexEmissionLink="0" indexOpticalLink="0"
+                presenceOfTopography="0" typeOpticalLink="0"/>
+            <DEM_properties createTopography="0"/>
+        </Soil>
+        <LatLon altitude="0.0" latitude="0.0" longitude="0.0"/>
+        <Buildings/>
+        <Trees hidden="0" hideRB="0" isTrees="0" sceneModelCharacteristic="1"/>
+        <Plots addExtraPlotsTextFile="0" isVegetation="0">
+            <ImportationFichierRaster/>
+            <Plot hidden="0" hideRB="0" indexTypeLink="5"
+                isDisplayed="1" plotForm="1" plotType="3"
+                repeatedOnBorder="1" useDifferentCellDimensions="0">
+                <Rectangle2D centreX="15.0" centreY="15.0" coteX="10.0"
+                    coteY="10.0" intrinsicRotation="0.0"/>
+                <PlotAirProperties indexEmissionLink="0" nbParticule="1" verticalFillMode="0">
+                    <AirGeometry baseheight="0.0" height="1.0" stDev="0.0"/>
+                    <AirOpticalProperties extinctionCoefficient="5.0E-16" indexFluidLink="0"/>
+                </PlotAirProperties>
+            </Plot>
+        </Plots>
+    </SceneGeometry>
+</DartFile>
