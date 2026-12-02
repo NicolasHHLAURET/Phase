@@ -578,6 +578,24 @@ Sandbox notes for rebuilding the prefix (no root available):
     readReflectanceParameters from all material writers; setTimeInit at
     Phase.cpp) -- the earlier "UNCALLED" note in the MODULE PROGRESS REPORT
     TODO was wrong, corrected below.
+41. Fluid path, step 1 (this session, diagnostic owner-approved): new phsdata
+    storage for the v6 fluid format -- air/AirFunction.hpp (functionName,
+    indexFunction, databaseName, modelName, useMultiplicativeFactorForLUT,
+    optional AirFunctionNodeMultiplicativeFactorForLUT) and
+    air/AirMultiplicativeFactor.hpp (AirMultiplicativeFactor with
+    albedo/sigma/multiplicativeFactor1-3 on top of the shared
+    MultiplicativeFactor base; AirMultiplicativeFactorList), mirroring the
+    lambertian/understory factor pairs. VolumesMaterials gains
+    airMultiFunctions, loaded from Materials.Volumes.AirMultiFunctions, so
+    fluids land in genDTO._volumesMaterials.airMultiFunctions with no genDTO
+    change (parseOpticalMaterials already loads Materials.Volumes). v6 renames
+    vs v5: ident->functionName, ModelName->modelName, lowercase
+    opticalFactorMatrix+duplicateFirstMatrixLayer -> OpticalFactorMatrix with
+    VoxelNumber/CellDimensions (owner: duplicateFirstMatrixLayer is obsolete,
+    2D-vs-3D is now expressed by VoxelNumber, and the custom LuxCore has no
+    more inputsDuplication key). Steps 2-4 (populate from phsdata replacing
+    PhaseDAO::readAirPhaseFunctions + readCoeffDiffParametersForFluidOptical-
+    Factors, FluidMaterialWriter, uniformisation) still open.
 
 ## Known TODOs / open points (next sessions)
 
@@ -646,8 +664,19 @@ Sandbox notes for rebuilding the prefix (no root available):
   2026-11-30) -- verify against the LuxCore consumer, then remove in a later
   pass.
 - REMAINING PhaseDAO CALL SITES to port into phsdata / remove: only ONE
-  remains -- the fluid path (treatFluid, Phase.cpp) calls
-  readCoeffDiffParametersForFluidOpticalFactors (atmosphere / fluid path).
+  remains -- the fluid path. Step 1 DONE (item 41): phsdata::AirFunction /
+  AirMultiplicativeFactor{,List} storage, loaded into
+  genDTO._volumesMaterials.airMultiFunctions from
+  Materials.Volumes.AirMultiFunctions. Remaining: step 2 (populate
+  airPhaseFunctions from genDTO, deleting PhaseDAO::readAirPhaseFunctions{,XML}
+  and readCoeffDiffParametersForFluidOpticalFactors + the shared
+  readCoeffDiffParametersOpticalFactorsXML, its only-caller helper), step 3
+  (FluidMaterialWriter from treatFluid + AirPhaseFunction), step 4
+  (uniformise with the other MaterialWriters; NOTE owner 2026-12-02: v6 drops
+  duplicateFirstMatrixLayer -- 2D-vs-3D now via VoxelNumber, no more
+  inputsDuplication key in the custom LuxCore -- and the Fluo/Polarization
+  padding present in treatFluid's OF texture seems missing in
+  OpticalFactorsTextureWriter: sort out at step 3/4).
   The Hapke/Specular Lambertian-OF call site is gone with PhaseSurfaces.cpp
   (item 38); the v6 templates give Hapke its own OF subtree, and the v6
   writers (OpticalFactorsTextureWriter, h1981<i>OF / lambertian textures)

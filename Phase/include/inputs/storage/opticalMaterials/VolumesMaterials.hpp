@@ -14,11 +14,13 @@
 
 #include "DartSAParameters.h"
 #include "vegetation/UnderstoryMulti.hpp"
+#include "air/AirFunction.hpp"
 
 namespace phsdata {
 class VolumesMaterials {
 public:
 std::vector<std::shared_ptr<UnderstoryMulti> > understoryMultiFunctions;
+std::vector<std::shared_ptr<AirFunction> > airMultiFunctions;
 int integrationStepOnTheta = 1;
 int integrationStepOnPhi = 10;
 
@@ -54,6 +56,16 @@ void loadFromParameters(const std::string& prefix) {
 			auto func = std::shared_ptr<UnderstoryMulti>(new UnderstoryMulti());
 			func->loadFromParameters(understoryPrefix + ".UnderstoryMulti[" + std::to_string(i) + "]");
 			understoryMultiFunctions.push_back(func);
+		}
+	}
+	// Fluids (air phase functions)
+	if (DartSAParameters::exists(prefix + ".AirMultiFunctions")) {
+		const std::string airPrefix = prefix + ".AirMultiFunctions";
+		int count = DartSAParameters::getNbOf(airPrefix + ".AirFunction");
+		for (int i = 0; i < count; ++i) {
+			auto func = std::shared_ptr<AirFunction>(new AirFunction());
+			func->loadFromParameters(airPrefix + ".AirFunction[" + std::to_string(i) + "]");
+			airMultiFunctions.push_back(func);
 		}
 	}
 }
