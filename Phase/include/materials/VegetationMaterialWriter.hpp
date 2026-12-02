@@ -102,6 +102,7 @@ private:
 	const FluorescenceService & _fluorescenceService;
 	const OpticalFactorsTextureWriter & _opticalFactorsWriter;
 	std::unique_ptr<SphereDiscretizationMap> _sphereMap; // built once from fTFoliar.iterationStepPhi (direction-set independent)
+	unsigned int _nextEquivalentLambertianIndex = 0; // running counter, initialized in processAll() from the genDTO lambertian count
 };
 
 } // namespace phase

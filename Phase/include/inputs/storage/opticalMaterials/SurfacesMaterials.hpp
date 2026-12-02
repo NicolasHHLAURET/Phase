@@ -21,6 +21,13 @@ class SurfacesMaterials {
 public:
 std::vector<std::shared_ptr<SurfaceFunction> > surfaceOpticalFunctions;
 
+unsigned int countOfType(const SurfaceFunction::Type & type) const {
+	unsigned int count = 0;
+	for (const std::shared_ptr<SurfaceFunction> & f : surfaceOpticalFunctions)
+		if (f && f->getType() == type) ++count;
+	return count;
+}
+
 void loadFromParameters(const std::string& prefix) {
 	// Lambertians
 	if (DartSAParameters::exists(prefix + ".LambertianMultiFunctions")) {

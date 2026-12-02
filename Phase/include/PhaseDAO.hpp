@@ -96,9 +96,6 @@ public:
 											std::vector<double> & irradiance,
 											std::vector<double> & skyl);
 
-	static bool readNumberOfOpticalPropertiesModels();
-	static bool readNumberOfOpticalPropertiesModelsXML();
-
 	static bool readCoeffDiffParametersForLambertian(	const int & index,
 														std::string & phaseName,
 														std::string & modelName,

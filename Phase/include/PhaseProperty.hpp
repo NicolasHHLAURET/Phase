@@ -96,10 +96,6 @@ public:
 	static vector<UserSpectralBand> _userSpectralBands;
 
 	static unsigned int _numberOfThreads;
-	static unsigned int _numberOfLambertianModels;
-	static unsigned int _numberOfEquivalentLambertianModels;
-	static unsigned int _numberOfFoliarModels;
-	static unsigned int _numberOfPhaseExternModels;
 	static std::vector<unsigned int> _threadEnd;
 //	static int _numberOfDirections;
 //	static int _numberOfAngularSectors;
@@ -213,27 +209,6 @@ public:
 		return _numberOfThreads;
 	}
 
-	static void setNumberOfLambertianModels(const unsigned int& numberOfLambertianModels) {
-		_numberOfLambertianModels = numberOfLambertianModels;
-	}
-	static void setNumberOfPhaseExternModels(const unsigned int& numberOfPhaseExternModels) {
-		_numberOfPhaseExternModels = numberOfPhaseExternModels;
-	}
-	static void setNumberOfFoliarModels(const unsigned int& numberOfFoliarModels) {
-		_numberOfFoliarModels = numberOfFoliarModels;
-	}
-	static unsigned int getNewEquivalentLambertianModelIndex() {
-		return _numberOfLambertianModels + _numberOfEquivalentLambertianModels++;
-	}
-	static unsigned int getNumberOfLambertianModels() {
-		return _numberOfLambertianModels;
-	}
-	static unsigned int getNumberOfPhaseExternModels() {
-		return _numberOfPhaseExternModels;
-	}
-	static unsigned int getNumberOfFoliarModels() {
-		return _numberOfFoliarModels;
-	}
 	static std::string getSolarConstantDatabaseName() {
 		return _solarConstantDatabaseName;
 	}
@@ -316,7 +291,6 @@ public:
 		if (databaseManager.connectDatabase()) {
 			numberOfSpectralValues = 0;
 			for (unsigned int spectralBandIndex = 0; spectralBandIndex < _numberOfSpectralBands; spectralBandIndex++) {
-				// Id reinit
 				min = 0;
 				max = 0;
 
@@ -1956,49 +1930,6 @@ public:
 			return 0;
 		}
 		return sum * dTauDirect / (sumAngle);
-	}
-
-	static double computeSpecularAlbedo(const double & multiplicativeFactorForSpecularReflectance,
-										const double & medium1RefractiveIndex,
-										const double & medium2RefractiveIndex,
-										const unsigned int & numberOfSteps) {
-		double specularAlbedo = 0.0;
-		double thetaStep = M_PI05 / double(numberOfSteps);
-		double middleTheta = thetaStep / 2.0;
-		double criticalAngle = 0.0;
-		double perpendicularFresnelCoefficient = 0.0;
-		double parallelFresnelCoefficient = 0.0;
-
-		if (multiplicativeFactorForSpecularReflectance > 0) {
-			if (medium1RefractiveIndex > medium2RefractiveIndex) {
-				criticalAngle = asin(medium2RefractiveIndex / medium1RefractiveIndex);
-			}
-			for (unsigned int step = 0; step < numberOfSteps - 1; step++) {
-				middleTheta += thetaStep;
-
-				if (middleTheta <= EPSILON) {
-					perpendicularFresnelCoefficient = (medium1RefractiveIndex - medium2RefractiveIndex)
-							/ (medium1RefractiveIndex + medium2RefractiveIndex);
-					perpendicularFresnelCoefficient *= perpendicularFresnelCoefficient;
-					parallelFresnelCoefficient = perpendicularFresnelCoefficient;
-				} else if ((medium1RefractiveIndex < medium2RefractiveIndex)
-						|| ((medium1RefractiveIndex > medium2RefractiveIndex) && (middleTheta < criticalAngle))) {
-					perpendicularFresnelCoefficient = sin(middleTheta - asin(sin(middleTheta) * medium1RefractiveIndex / medium2RefractiveIndex))
-							/ sin(middleTheta + asin(sin(middleTheta) * medium1RefractiveIndex / medium2RefractiveIndex));
-					perpendicularFresnelCoefficient *= perpendicularFresnelCoefficient;
-					parallelFresnelCoefficient = tan(middleTheta - asin(sin(middleTheta) * medium1RefractiveIndex / medium2RefractiveIndex))
-							/ tan(middleTheta + asin(sin(middleTheta) * medium1RefractiveIndex / medium2RefractiveIndex));
-					parallelFresnelCoefficient *= parallelFresnelCoefficient;
-				} else if ((medium1RefractiveIndex > medium2RefractiveIndex) && (middleTheta >= criticalAngle)) {
-					perpendicularFresnelCoefficient = 1.0;
-					parallelFresnelCoefficient = 1.0;
-				}
-				specularAlbedo += 0.5 * (perpendicularFresnelCoefficient + parallelFresnelCoefficient) * cos(middleTheta) * sin(middleTheta)
-						* thetaStep;
-			}
-			specularAlbedo *= multiplicativeFactorForSpecularReflectance * 2;
-		}
-		return (specularAlbedo);
 	}
 
 	static void initializeHenyeyGreensteinParameters(	vector<vector<HenyeyGreensteinParameters> > & henyeyGreensteinParameters,

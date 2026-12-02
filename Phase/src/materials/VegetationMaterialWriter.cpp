@@ -171,7 +171,7 @@ void VegetationMaterialWriter::prepareVegetationDirectionSet(	PhaseGeneralParame
 
 	if (PhaseProperty::getFluorescence()) {
 		PhaseProperty::initYields();
-		if (PhaseProperty::getNumberOfFoliarModels() > 0) {
+		if (!genDTO._volumesMaterials.understoryMultiFunctions.empty()) {
 			foliarComputation.initFluorescenceMatrix();
 		}
 	}
@@ -386,6 +386,10 @@ void VegetationMaterialWriter::processAll(	PhaseGeneralParametersDTO & genDTO,
 	else
 		cout << "\tProcessing Vegetation models" << endl;
 
+	// Equivalent lambertians are numbered after the real lambertian materials
+	// (same base as the old PhaseProperty static counter, now from phsdata).
+	_nextEquivalentLambertianIndex = genDTO._surfaceMaterials.countOfType(phsdata::SurfaceFunction::Type::Lambertian);
+
 	// FoliarComputation and LADComputation hold references into foliarModel:
 	// foliarModel is declared first so that it is destroyed last.
 	FoliarModel foliarModel;
@@ -583,11 +587,11 @@ bool VegetationMaterialWriter::treat(	const phsdata::UnderstoryMulti & understor
 	}
 
 	if (genDTO.generateEquivalentLambertianPhaseFunctionsFromVegetation) {
-		foliarModel.setEquivalentFrontLambertianIndex(PhaseProperty::getNewEquivalentLambertianModelIndex());
+		foliarModel.setEquivalentFrontLambertianIndex(_nextEquivalentLambertianIndex++);
 		if (!hasDifferentBottom) {
 			foliarModel.setEquivalentBackLambertianIndex(foliarModel.getEquivalentFrontLambertianIndex());
 		} else {
-			foliarModel.setEquivalentBackLambertianIndex(PhaseProperty::getNewEquivalentLambertianModelIndex());
+			foliarModel.setEquivalentBackLambertianIndex(_nextEquivalentLambertianIndex++);
 		}
 
 		pkmg.setTypeFonctionDePhase(globalReferences::FOLIAIRE);

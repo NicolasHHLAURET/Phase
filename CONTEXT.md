@@ -551,6 +551,33 @@ Sandbox notes for rebuilding the prefix (no root available):
     and the orphaned free-function decl buildFoliarOpticalPropertyParameters
     in Phase.hpp (leftover of 9ce2d65). No behavior change: all deleted
     accessors had zero call sites in Phase/ (PhaseOld/ is not built).
+40. Model counts ported to phsdata + PhaseProperty statics finish (this
+    session; diagnostic re-verified by a fresh session before implementation,
+    owner-approved): new phsdata::SurfacesMaterials::countOfType(Type) helper
+    counts surfaceOpticalFunctions by SurfaceFunction::Type. The 3 model
+    counts now come from genDTO: foliar presence = !understoryMultiFunctions
+    .empty() at Phase.cpp (cleanAndCreateDirectory now takes genDTO,
+    foliarPrecomputing) and VegetationMaterialWriter::prepareVegetation-
+    DirectionSet; phase-extern count = countOfType(DiscreteBSDF) in
+    cleanAndCreateDirectory. Deleted PhaseDAO::readNumberOfOpticalProperties-
+    Models{,XML} (cpp + hpp decls) and the Phase.cpp call -- the last
+    Coeff_diff.* count reads; only the fluid OF reader remains in PhaseDAO.
+    The equivalent-lambertian counter moved out of PhaseProperty into
+    VegetationMaterialWriter (_nextEquivalentLambertianIndex member, init in
+    processAll() from countOfType(Lambertian), used in treat()) -- fixes the
+    v6 bug where equivalent lambertians were named lambertian0... and
+    overwrote real lambertians (base was 0 because the v5 count read returned
+    0 on absent Coeff_diff keys). Deleted the 4 counter statics + 7 accessors
+    from PhaseProperty (hpp+cpp), dead computeSpecularAlbedo (hpp decl-only,
+    zero callers), and the stale "// Id reinit" comment. Behavior changes
+    (validated by owner as intended, v6-only): equivalent-lambertian indices
+    now start at the true lambertian count; initFluorescenceMatrix() now runs
+    for v6 vegetation runs with fluorescence on; createOutputDirectory(
+    lib_phase) also triggers on vegetation presence. Note: checkProgress()/
+    _t* are LIVE (called from readReflectanceParametersPerThread, spawned by
+    readReflectanceParameters from all material writers; setTimeInit at
+    Phase.cpp) -- the earlier "UNCALLED" note in the MODULE PROGRESS REPORT
+    TODO was wrong, corrected below.
 
 ## Known TODOs / open points (next sessions)
 
@@ -610,10 +637,10 @@ Sandbox notes for rebuilding the prefix (no root available):
   whole treatHapke tree + computeSpecular + the Lambertian-OF DAO reader
   removed in the completing commit), PhaseVegetation.cpp (deleted by owner
   in 9ce2d65), PhaseProperty (item 39: _multiplicativeFactorFor* vectors,
-  _reflectanceModelsParameters, 93 dead methods). REMAINING: sweep the other
-  Phase/src files (PhaseThermal.cpp, foliar/, materials/);
-  PhaseProperty::computeSpecularAlbedo is still dead (item 38) -- delete with
-  the next PhaseProperty.hpp pass.
+  _reflectanceModelsParameters, 93 dead methods; item 40:
+  computeSpecularAlbedo + the 4 model-count statics and their accessors).
+  REMAINING: sweep the other Phase/src files (PhaseThermal.cpp, foliar/,
+  materials/).
 - WRITEFOLIAR OUTPUT KEYS: none of the keys written by
   FoliarComputation::writeFoliar() are read by any consumer anymore (owner,
   2026-11-30) -- verify against the LuxCore consumer, then remove in a later
@@ -627,17 +654,12 @@ Sandbox notes for rebuilding the prefix (no root available):
   replace that old buggy call.
 - PHASEPROPERTY GLOBAL STATICS CLEANUP (end of v6 modernization): counts and
   flags still read from PhaseProperty statics must come from the phsdata
-  DTOs (genDTO._surfaceMaterials etc.) instead. Item 39 removed the
-  _multiplicativeFactorFor* vectors and _reflectanceModelsParameters; what
-  remains is 4 plain counters (_numberOfLambertianModels,
-  _numberOfEquivalentLambertianModels, _numberOfFoliarModels,
-  _numberOfPhaseExternModels) with set/getNumberOf{Lambertian,Foliar,
-  PhaseExtern}Models + getNewEquivalentLambertianModelIndex. Remaining users:
-  setters called from PhaseDAO::readNumberOfOpticalPropertiesModelsXML
-  (PhaseDAO.cpp, still reads v5 Coeff_diff.* keys -- port to phsdata in the
-  v6 pass); getters used in Phase.cpp (cleanAndCreateDirectory,
-  foliarPrecomputing) and VegetationMaterialWriter.cpp (getNumberOfFoliarModels,
-  getNewEquivalentLambertianModelIndex x2).
+  DTOs (genDTO._surfaceMaterials etc.) instead. DONE for the model counts
+  (item 40): the 4 counters and their accessors are deleted; counts come from
+  genDTO (SurfacesMaterials::countOfType / understoryMultiFunctions) and the
+  equivalent-lambertian counter lives in VegetationMaterialWriter. REMAINING
+  (out of scope until end of modernization): the other statics
+  (_numberOfSpectralBands, _solarIrradianceValues, flags, ...).
 - v6.1: addPhaseExternToDatabase / AddPhaseExtern (populate the .db from a
   text file) is currently done by an external program; doing it inside Phase
   is future work (deferred, not needed for the v6/C++17 modernization).
@@ -670,10 +692,13 @@ Sandbox notes for rebuilding the prefix (no root available):
 - MODULE PROGRESS REPORT: setParametersForPrintingProgress() was DELETED in
   item 39 (it was uncalled and read _reflectanceModelsParameters; owner wants
   it rewritten from scratch). checkProgress() + _tInit/_tMiddle/_tModulo/
-  _tToPercent/_tIteration remain in PhaseProperty but are still UNCALLED
-  (_tModulo defaults to 1, item 28, so no division by zero). Rewrite the
-  progress report properly LATER, after all the processes themselves are
-  completed.
+  _tToPercent/_tIteration remain in PhaseProperty and are LIVE: checkProgress()
+  is called from readReflectanceParametersPerThread (PhaseProperty.hpp), which
+  readReflectanceParameters spawns per thread and which all 7 material
+  writers call; setTimeInit is called in Phase.cpp; _tModulo defaults to 1
+  (item 28, so no division by zero). (An earlier note called them UNCALLED --
+  wrong, corrected in item 40.) Rewrite the progress report properly LATER,
+  after all the processes themselves are completed.
 
 ## Pitfalls encountered (do not rediscover)
 

@@ -844,10 +844,11 @@ void printTimeAtmosphere(	time_t & tMiddle,
 	cout << " - End of Atmosphere processing" << endl;
 }
 
-void cleanAndCreateDirectory(bool isAirFunctionEmpty) {
+void cleanAndCreateDirectory(const PhaseGeneralParametersDTO & genDTO, bool isAirFunctionEmpty) {
 	/* The precomputation of the Fresnel coefficients for the specular reflection on facets could not be used */
 	bool isSpecular = false;
-	if (PhaseProperty::getNumberOfFoliarModels() > 0 || !isAirFunctionEmpty || isSpecular || PhaseProperty::getNumberOfPhaseExternModels() > 0) {
+	if (!genDTO._volumesMaterials.understoryMultiFunctions.empty() || !isAirFunctionEmpty || isSpecular
+			|| genDTO._surfaceMaterials.countOfType(phsdata::SurfaceFunction::Type::DiscreteBSDF) > 0) {
 		createOutputDirectory(DartEnv::getCurrentSimulationOutputPath() + PhaseUtils::getOutputFolder() + pathSeparator);
 	}
 	string cleanLib_phase = DartEnv::getCurrentSimulationOutputPath() + PhaseUtils::getOutputFolder() + pathSeparator + "LAD.txt";
@@ -869,7 +870,7 @@ FTFoliar foliarPrecomputing(const PhaseGeneralParametersDTO & genDTO,
 							const double & solidAnglesSum) {
 	FTFoliar fTFoliar;
 
-	if (PhaseProperty::getNumberOfFoliarModels() > 0) {
+	if (!genDTO._volumesMaterials.understoryMultiFunctions.empty()) {
 		cout << "	Pre-compute vegetation models ..." << std::endl;
 	}
 	fTFoliar.listDirectionsSize = listDirections.size();
@@ -1391,8 +1392,7 @@ void execute_batchPhase(PhaseGeneralParametersDTO & genDTO,
 
 	/* READ DATA */
 	outCoeffSpecProperties << pkmg.cleNombreBandesSpectrales() << genDTO.numberOfSpectralBands << endl;
-	EXIT_IF(!PhaseDAO::readNumberOfOpticalPropertiesModels(), "");
-	cleanAndCreateDirectory(airPhaseFunctions.empty());
+	cleanAndCreateDirectory(genDTO, airPhaseFunctions.empty());
 
 	prepareProspect(genDTO);
 	processSurfaceMaterials(genDTO, pkmg, outCoeffSpecProperties);

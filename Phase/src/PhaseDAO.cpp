@@ -558,35 +558,6 @@ bool PhaseDAO::readAtmosphereParametersXML(AtmosphereParameters& atmosphereParam
 	return true;
 }
 
-// -----------------------------------------------------------------------------
-/**!
- * Lecture du nombre de fonctions de phase dans coeff_diff (mode multispectral)
- *
- * @param int nb_lambertien 				: nombre de fonctions lambertiennes.
- * @param int nb_lambertien_specular 	: nombre de fonctions lambertienne-speculaires.
- * @param int nb_hapke_specular 			: nombre de fonctions hapke-speculaire.
- * @param int nb_phase 					: nombre de fonctions de phase.
- * @param int nb_leaf 					: nombre de fonctions pour les leafs.
- *
- * @return 1 si okay
- */
-bool PhaseDAO::readNumberOfOpticalPropertiesModels() {
-	return readNumberOfOpticalPropertiesModelsXML();
-}
-
-bool PhaseDAO::readNumberOfOpticalPropertiesModelsXML() {
-	try {
-		PhaseProperty::setNumberOfLambertianModels(DartSAParameters::getNbOf("Coeff_diff.Surfaces.LambertianMultiFunctions.LambertianMulti"));
-		PhaseProperty::setNumberOfFoliarModels(DartSAParameters::getNbOf("Coeff_diff.Volumes.UnderstoryMultiFunctions.UnderstoryMulti"));
-		PhaseProperty::setNumberOfPhaseExternModels(DartSAParameters::getNbOf("Coeff_diff.Surfaces.PhaseExternMultiFunctions.PhaseExtern"));
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-	return true;
-}
-
-
 bool PhaseDAO::readCoeffDiffParametersForLambertian(const int & index,
 													string & phaseName,
 													string & modelName,

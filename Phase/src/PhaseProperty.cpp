@@ -33,10 +33,6 @@ string PhaseProperty::_solarConstantDatabaseName;
 int PhaseProperty::_computationMethodeOfToaToBoa;
 string PhaseProperty::_completeNameDatabase;
 
-unsigned int PhaseProperty::_numberOfLambertianModels = 0;
-unsigned int PhaseProperty::_numberOfEquivalentLambertianModels = 0;
-unsigned int PhaseProperty::_numberOfFoliarModels = 0;
-unsigned int PhaseProperty::_numberOfPhaseExternModels = 0;
 vector<unsigned int> PhaseProperty::_threadEnd;
 vector<vector<vector<vector<double> > > > PhaseProperty::_atmospherePhaseFunction;
 //int PhaseProperty::_numberOfDirections;
