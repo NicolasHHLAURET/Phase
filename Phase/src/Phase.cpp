@@ -1143,7 +1143,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 			boaMoleculePhaseFunction.setIndex(nextAirFunctionIndex);
 			// Ajouter cles vers index de fonction phase d'air dans BOA
 			outCoeffSpecProperties << pkmg.cleFonctionPhaseAirMoleculesIndice() << nextAirFunctionIndex << endl;
-			fluidWriter.treat(genDTO, boaMoleculePhaseFunction);
+			fluidWriter.writeLuxCoreMaterial(genDTO, boaMoleculePhaseFunction);
 			++nextAirFunctionIndex;
 			genDTO.numberOfAtmosphereAirPhaseFunctions = 1;
 			//atmosphereParameters.numberOfAerosol
@@ -1151,7 +1151,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 				boaAerosolPhaseFunction[typeindex].setIndex(nextAirFunctionIndex);
 				// Ajouter cles vers index de fonction phase d'air dans BOA
 				outCoeffSpecProperties << pkmg.cleFonctionPhaseAirAerosolsIndice() << nextAirFunctionIndex << endl;
-				fluidWriter.treat(genDTO, boaAerosolPhaseFunction[typeindex]);
+				fluidWriter.writeLuxCoreMaterial(genDTO, boaAerosolPhaseFunction[typeindex]);
 				++nextAirFunctionIndex;
 				++genDTO.numberOfAtmosphereAirPhaseFunctions;
 			}

@@ -106,32 +106,31 @@ public:
 	void setAlbedoPerBand(const std::vector<double> & albedoPerBand) {
 		_albedoPerBand = albedoPerBand;
 	}
-	const vector<double> getalbedomf(){
+	const vector<double> getalbedomf() const {
 		return _albedoMultiplicativeFactorPerBand;
 	}
-	double getSigmaForBand(const unsigned int & sbIndex) {
+	double getSigmaForBand(const unsigned int & sbIndex) const {
 		return _sigmaPerBand[sbIndex];
 	}
-	double getAlbedoForBand(const unsigned int & sbIndex) {
+	double getAlbedoForBand(const unsigned int & sbIndex) const {
 		return _albedoPerBand[sbIndex];
 	}
-	double getSigmaMultiplicativeFactorForBand(const unsigned int & sbIndex) {
+	double getSigmaMultiplicativeFactorForBand(const unsigned int & sbIndex) const {
 		return _sigmaMultiplicativeFactorPerBand[sbIndex];
 	}
-	double getAlbedoMultiplicativeFactorForBand(const unsigned int & sbIndex) {
+	double getAlbedoMultiplicativeFactorForBand(const unsigned int & sbIndex) const {
 		return _albedoMultiplicativeFactorPerBand[sbIndex];
 	}
-	const std::string & getParametersFilePath() {
+	const std::string & getParametersFilePath() const {
 		return _parametersFilePath;
 	}
-	const std::string & getName() {
+	const std::string & getName() const {
 		return _name;
 	}
-	const std::string & getDatabase() {
+	const std::string & getDatabase() const {
 		return _database;
 	}
-	const unsigned int & getIndex
-	() {
+	unsigned int getIndex() const {
 		return _index;
 	}
 	const phsdata::AirFunction * getPhsdata() const {

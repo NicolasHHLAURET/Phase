@@ -18,6 +18,8 @@
 #include "PhaseDTOs.hpp"
 #include "../../librairieDart/include/mapping/PhaseKeyMappingGenerator.hpp"
 #include "opticalfactors/OpticalFactorsTextureWriter.hpp"
+#include "containers/air/AirRayleigh.hpp"
+#include "containers/air/AirHenleyGreenstein.hpp"
 
 class AirPhaseFunction;
 
@@ -36,8 +38,19 @@ public:
 	// Public so processingAtmosphere can treat the BOA air functions locally.
 	void treat(	PhaseGeneralParametersDTO & genDTO,
 				AirPhaseFunction & apf) const;
+	void writeLuxCoreMaterial(PhaseGeneralParametersDTO & genDTO, const AirPhaseFunction & apf) const;
+
 
 private:
+	void writeLuxCoreRayleighMaterial(	PhaseGeneralParametersDTO & genDTO,
+										const std::string & keyRootVol,
+										const AirPhaseFunction & apf,
+										const AirRayleigh & rayleighLaw) const;
+	void writeLuxCoreHenyeyGreensteinMaterial(	PhaseGeneralParametersDTO & genDTO,
+												const std::string & keyRootVol,
+												const AirPhaseFunction & apf,
+												const AirHenleyGreenstein & henyeyGreensteinLaw) const;
+
 	const OpticalFactorsTextureWriter & _opticalFactorsWriter;
 };
 
