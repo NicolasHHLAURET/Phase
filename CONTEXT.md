@@ -596,6 +596,23 @@ Sandbox notes for rebuilding the prefix (no root available):
     more inputsDuplication key). Steps 2-4 (populate from phsdata replacing
     PhaseDAO::readAirPhaseFunctions + readCoeffDiffParametersForFluidOptical-
     Factors, FluidMaterialWriter, uniformisation) still open.
+42. Fluid path, step 2 (this session, diagnostic owner-approved): the
+    airPhaseFunctions vector is now populated from phsdata instead of PhaseDAO.
+    New AirPhaseFunction::initFromPhsdata(const phsdata::AirFunction&) maps the
+    v6 storage (functionName/databaseName/modelName -> _name/_database/
+    _parametersFilePath, indexFunction -> _index, useMultiplicativeFactorForLUT,
+    and the per-band albedo/sigma/multiplicativeFactor1-3 from
+    nodeMultiplicativeFactor->factors one-to-one with the spectral bands,
+    vectors pre-sized to 1. by the constructor). execute_batchPhase
+    (Phase.cpp) loops genDTO._volumesMaterials.airMultiFunctions and calls it.
+    Deleted PhaseDAO::readAirPhaseFunctions{,XML} (cpp + hpp decls) -- the v5
+    Coeff_diff.Volumes.AirMultiFunctions reader. readFileData/treatFluid
+    unchanged. Not touched: readCoeffDiffParametersForFluidOpticalFactors (the
+    last PhaseDAO call site, Phase.cpp treatFluid) -- step 3. Open idea kept in
+    TODOs: validate/re-index indexFunction after all materials are read (the
+    v6 template default -1 is an upstream error placeholder; indices need only
+    be unique per type, not contiguous -- same strategy as
+    _nextEquivalentLambertianIndex).
 
 ## Known TODOs / open points (next sessions)
 
@@ -664,23 +681,27 @@ Sandbox notes for rebuilding the prefix (no root available):
   2026-11-30) -- verify against the LuxCore consumer, then remove in a later
   pass.
 - REMAINING PhaseDAO CALL SITES to port into phsdata / remove: only ONE
-  remains -- the fluid path. Step 1 DONE (item 41): phsdata::AirFunction /
-  AirMultiplicativeFactor{,List} storage, loaded into
-  genDTO._volumesMaterials.airMultiFunctions from
-  Materials.Volumes.AirMultiFunctions. Remaining: step 2 (populate
-  airPhaseFunctions from genDTO, deleting PhaseDAO::readAirPhaseFunctions{,XML}
-  and readCoeffDiffParametersForFluidOpticalFactors + the shared
-  readCoeffDiffParametersOpticalFactorsXML, its only-caller helper), step 3
-  (FluidMaterialWriter from treatFluid + AirPhaseFunction), step 4
-  (uniformise with the other MaterialWriters; NOTE owner 2026-12-02: v6 drops
-  duplicateFirstMatrixLayer -- 2D-vs-3D now via VoxelNumber, no more
-  inputsDuplication key in the custom LuxCore -- and the Fluo/Polarization
-  padding present in treatFluid's OF texture seems missing in
-  OpticalFactorsTextureWriter: sort out at step 3/4).
+  remains -- the fluid path. Steps 1-2 DONE (items 41-42): phsdata AirFunction
+  storage in genDTO._volumesMaterials.airMultiFunctions, and airPhaseFunctions
+  populated from it via AirPhaseFunction::initFromPhsdata (PhaseDAO::
+  readAirPhaseFunctions{,XML} deleted). Remaining: step 3
+  (FluidMaterialWriter from treatFluid + AirPhaseFunction, deleting
+  readCoeffDiffParametersForFluidOpticalFactors + the shared
+  readCoeffDiffParametersOpticalFactorsXML), step 4 (uniformise with the other
+  MaterialWriters; NOTE owner 2026-12-02: v6 drops duplicateFirstMatrixLayer --
+  2D-vs-3D now via VoxelNumber, no more inputsDuplication key in the custom
+  LuxCore -- and the Fluo/Polarization padding present in treatFluid's OF
+  texture seems missing in OpticalFactorsTextureWriter: sort out at step 3/4).
   The Hapke/Specular Lambertian-OF call site is gone with PhaseSurfaces.cpp
   (item 38); the v6 templates give Hapke its own OF subtree, and the v6
   writers (OpticalFactorsTextureWriter, h1981<i>OF / lambertian textures)
   replace that old buggy call.
+- INDEX VALIDATION (idea, owner 2026-12-02, from item 42): the v6 template
+  default indexFunction=-1 is an upstream error placeholder; after all
+  materials are read, validate that indexFunction values are unique per type
+  (not necessarily contiguous) and re-index anything inconsistent -- same
+  strategy as _nextEquivalentLambertianIndex. Apply when the Atmosphere/BOA
+  block is reworked (steps 3-4).
 - PHASEPROPERTY GLOBAL STATICS CLEANUP (end of v6 modernization): counts and
   flags still read from PhaseProperty statics must come from the phsdata
   DTOs (genDTO._surfaceMaterials etc.) instead. DONE for the model counts

@@ -9,6 +9,7 @@
 #include "AirPhaseFunctionFileLoader.hpp"
 #include "AirHenleyGreenstein.hpp"
 #include "AirRayleigh.hpp"
+#include "inputs/storage/opticalMaterials/air/AirFunction.hpp"
 #include "libDartBase.h"
 #include "../../../../librairieDart/include/mapping/PhaseKeyMappingGenerator.hpp"
 #include "PhaseProperty.hpp"
@@ -59,6 +60,11 @@ public:
 
 	void readFileData(	const std::vector<double> & lambmin,
 						const std::vector<double> & lambmax);
+
+	// Initializes the XML-derived state (name, database, parameters file, index,
+	// multiplicative-factor flag and per-band multiplicative factors) from the
+	// v6 phsdata storage instead of the v5 PhaseDAO readers.
+	void initFromPhsdata(const phsdata::AirFunction & airFunction);
 
 	void computeScatteringFunction(	const std::vector<double> & lambmin,
 									const std::vector<double> & lambmax,

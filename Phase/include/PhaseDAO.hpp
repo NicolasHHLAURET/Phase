@@ -213,11 +213,6 @@ public:
 
 	static bool readAndStoreDirections(PhaseGeneralParametersDTO & genDTO);
 
-	static bool readAirPhaseFunctions(	std::vector<AirPhaseFunction> & airPhaseFunctions,
-										const int & nb_spectral_bands);
-	static bool readAirPhaseFunctionsXML(	vector<AirPhaseFunction> & airPhaseFunctions,
-											const int & numberOfSpectralBands);
-
 	static bool readSecondarySourcesOfLight(LightsContainer & lightsContainer);
 	static bool readSecondarySourcesOfLightXML(LightsContainer & lightsContainer);
 

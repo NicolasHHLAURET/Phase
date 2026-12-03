@@ -1346,7 +1346,11 @@ void execute_batchPhase(PhaseGeneralParametersDTO & genDTO,
 	ofstream outCoeffSpecProperties; //Ce flux de sortie va ecrire toutes les donnees relatives aux fonctions de phases pour permettre une recherche par mots-cles
 
 	createOutputDirectory(DartEnv::getCurrentSimulationOutputPath());
-	PhaseDAO::readAirPhaseFunctions(airPhaseFunctions, genDTO.numberOfSpectralBands);
+	for (const std::shared_ptr<phsdata::AirFunction> & airFunction : genDTO._volumesMaterials.airMultiFunctions) {
+		AirPhaseFunction airPhaseFunction(genDTO.numberOfSpectralBands);
+		airPhaseFunction.initFromPhsdata(*airFunction);
+		airPhaseFunctions.push_back(airPhaseFunction);
+	}
 
 // Lecture des valeurs solaires
 	PhaseDAO::readAndStoreDirections(genDTO);

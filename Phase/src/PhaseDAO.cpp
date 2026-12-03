@@ -1207,58 +1207,6 @@ bool PhaseDAO::readIrradianceParametersXML(	PhaseGeneralParametersDTO & genDTO,
 	return true;
 }
 
-bool PhaseDAO::readAirPhaseFunctions(	vector<AirPhaseFunction> & airPhaseFunctions,
-										const int & numberOfSpectralBands) {
-		return readAirPhaseFunctionsXML(airPhaseFunctions, numberOfSpectralBands);
-}
-bool PhaseDAO::readAirPhaseFunctionsXML(vector<AirPhaseFunction> & airPhaseFunctions,
-										const int & numberOfSpectralBands) {
-	try {
-		string airFunctionRootNode = "Coeff_diff.Volumes.AirMultiFunctions.AirFunction";
-		unsigned int nbAirPhaseFunctions = DartSAParameters::getNbOf(airFunctionRootNode);
-		for (unsigned int numAPF = 0; numAPF < nbAirPhaseFunctions; ++numAPF) {
-			ostringstream airPFStream;
-			airPFStream << airFunctionRootNode << "[" << numAPF << "].";
-			string currentAPFString = airPFStream.str();
-			airPhaseFunctions.push_back(AirPhaseFunction(numberOfSpectralBands));
-			AirPhaseFunction & currentAPF = airPhaseFunctions.back();
-			currentAPF.setParametersFilePath(DartSAParameters::get<string>(currentAPFString + "ModelName"),
-				DartSAParameters::get<string>(currentAPFString + "databaseName"));
-			currentAPF.setName(DartSAParameters::get<string>(currentAPFString + "ident"));
-			currentAPF.setIndex(airPhaseFunctions.size() - 1);
-			bool useMultiplicativeFactor = DartSAParameters::get<bool>(currentAPFString + "useMultiplicativeFactorForLUT");
-			currentAPF.setUseMultiplicativeFactorForLut(useMultiplicativeFactor);
-			if (useMultiplicativeFactor) {
-				string multiplicativeFactorRootNode = currentAPFString
-						+ "AirFunctionNodeMultiplicativeFactorForLut.AirFunctionMultiplicativeFactorForLut";
-				unsigned int nbMultiplicativeFactor = DartSAParameters::getNbOf(multiplicativeFactorRootNode);
-				vector<double> albedoMFPerBand(nbMultiplicativeFactor, 1.);
-				vector<double> sigmaMFPerBand(nbMultiplicativeFactor, 1.);
-				vector<double> p1MFPerBand(nbMultiplicativeFactor, 1.);
-				vector<double> p2MFPerBand(nbMultiplicativeFactor, 1.);
-				vector<double> p3MFPerBand(nbMultiplicativeFactor, 1.);
-				for (unsigned int numMultiplicativeFactor = 0; numMultiplicativeFactor < nbMultiplicativeFactor; numMultiplicativeFactor++) {
-					ostringstream airMFStream;
-					airMFStream << multiplicativeFactorRootNode << "[" << numMultiplicativeFactor << "].";
-					string currentMFFString = airMFStream.str();
-					currentAPF.setAlbedoMultiplicativeFactor(DartSAParameters::get<double>(currentMFFString + "albedo"), numMultiplicativeFactor);
-					currentAPF.setSigmaMultiplicativeFactor(DartSAParameters::get<double>(currentMFFString + "sigma"), numMultiplicativeFactor);
-					currentAPF.setParameter1MultiplicativeFactor(DartSAParameters::get<double>(currentMFFString + "multiplicativeFactor1"),
-						numMultiplicativeFactor);
-					currentAPF.setParameter2MultiplicativeFactor(DartSAParameters::get<double>(currentMFFString + "multiplicativeFactor2"),
-						numMultiplicativeFactor);
-					currentAPF.setParameter3MultiplicativeFactor(DartSAParameters::get<double>(currentMFFString + "multiplicativeFactor3"),
-						numMultiplicativeFactor);
-				}
-			}
-		}
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-	return true;
-}
-
 bool PhaseDAO::readSecondarySourcesOfLight(LightsContainer & lightsContainer) {
 		return readSecondarySourcesOfLightXML(lightsContainer);
 }

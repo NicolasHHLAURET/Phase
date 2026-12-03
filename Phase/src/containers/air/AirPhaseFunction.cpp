@@ -7,6 +7,31 @@
 
 #include "../../../include/containers/air/AirPhaseFunction.hpp"
 
+void AirPhaseFunction::initFromPhsdata(const phsdata::AirFunction & airFunction) {
+	_name = airFunction.functionName;
+	if (airFunction.databaseName)
+		_database = *airFunction.databaseName;
+	if (airFunction.modelName)
+		_parametersFilePath = *airFunction.modelName;
+	_readingDone = false;
+	_useMultiplicativeFactorForLut = airFunction.useMultiplicativeFactorForLUT;
+	_index = airFunction.indexFunction;
+	if (airFunction.useMultiplicativeFactorForLUT && airFunction.nodeMultiplicativeFactor) {
+		// One factor per spectral band (producer guarantee, same convention as
+		// the lambertian/foliar multiplicative factors); vectors are pre-sized
+		// with 1. defaults by the constructor.
+		const std::vector<std::shared_ptr<phsdata::MultiplicativeFactor> > & factors = airFunction.nodeMultiplicativeFactor->factors;
+		for (unsigned int band = 0; band < _numberOfSpectralValues && band < factors.size(); ++band) {
+			const phsdata::AirMultiplicativeFactor & factor = static_cast<const phsdata::AirMultiplicativeFactor &>(*factors[band]);
+			_albedoMultiplicativeFactorPerBand[band] = factor.albedo;
+			_sigmaMultiplicativeFactorPerBand[band] = factor.sigma;
+			_parameter1MultiplicativeFactorPerBand[band] = factor.multiplicativeFactor1;
+			_parameter2MultiplicativeFactorPerBand[band] = factor.multiplicativeFactor2;
+			_parameter3MultiplicativeFactorPerBand[band] = factor.multiplicativeFactor3;
+		}
+	}
+}
+
 void AirPhaseFunction::readFileData(	const vector<double> & lambmin,
 					const vector<double> & lambmax) {
 	_numberOfSpectralValues = lambmin.size();
