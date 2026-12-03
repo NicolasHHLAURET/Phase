@@ -116,11 +116,6 @@ public:
 														int& lambertianDefinition,
 														double & smc, double & delta,
 														bool & keepOutputFile);
-	static bool readCoeffDiffParametersForFluidOpticalFactors(const int & index,
-																OpticalFactorParameters & opticalFactorParameters);
-	static bool readCoeffDiffParametersOpticalFactorsXML(	const string & key,
-															const string & subNodeKey,
-															OpticalFactorParameters & opticalFactorParameters);
 	static bool readCoeffDiffParametersForFluspect(	const string & key,
 													FluorescenceParameters & fluorescenceParameters);
 

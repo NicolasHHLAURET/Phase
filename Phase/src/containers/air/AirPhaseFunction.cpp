@@ -8,6 +8,7 @@
 #include "../../../include/containers/air/AirPhaseFunction.hpp"
 
 void AirPhaseFunction::initFromPhsdata(const phsdata::AirFunction & airFunction) {
+	_phsdata = &airFunction;
 	_name = airFunction.functionName;
 	if (airFunction.databaseName)
 		_database = *airFunction.databaseName;

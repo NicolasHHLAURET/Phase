@@ -224,12 +224,6 @@ struct AtmosphereAerosolParameters {
 	int nbColumnsChoice;
 };
 
-struct OpticalFactorParameters {
-	std::vector<bool> duplicateFirstLayer;
-	std::vector<std::string> fileNames;
-	bool sameOpticalFactorForAllBands;
-};
-
 struct FluorescenceParameters {
 	bool isFluorescent;
 	std::string databaseName;

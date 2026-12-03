@@ -609,54 +609,6 @@ bool PhaseDAO::readCoeffDiffParametersForLambertianXML(	const int & index,
 	return true;
 }
 
-/*
- * Foliar
- */
-
-bool PhaseDAO::readCoeffDiffParametersForFluidOpticalFactors(const int & index,
-																  OpticalFactorParameters & opticalFactorParameters) {
-		ostringstream oss;
-		oss << index;
-		return readCoeffDiffParametersOpticalFactorsXML("Coeff_diff.Volumes.AirMultiFunctions.AirFunction[" + oss.str() + "].AirFunctionNodeMultiplicativeFactorForLut.", "AirFunctionMultiplicativeFactorForLut", opticalFactorParameters);
-}
-
-
-bool PhaseDAO::readCoeffDiffParametersOpticalFactorsXML(const string & key,
-														const string & subNodeKey,
-															OpticalFactorParameters & opticalFactorParameters) {
-	bool useOpticalFactor = false;
-	opticalFactorParameters.duplicateFirstLayer.resize(0);
-	opticalFactorParameters.fileNames.resize(0);
-	if (DartSAParameters::exists(key + "useSameOpticalFactorMatrixForAllBands")) {
-		DartSAParameters::get(key + "useSameOpticalFactorMatrixForAllBands", opticalFactorParameters.sameOpticalFactorForAllBands);
-		if (opticalFactorParameters.sameOpticalFactorForAllBands) {
-			opticalFactorParameters.duplicateFirstLayer.resize(1);
-			opticalFactorParameters.fileNames.resize(1);
-
-			opticalFactorParameters.duplicateFirstLayer[0] = DartSAParameters::get<bool>(key + "opticalFactorMatrix.duplicateFirstMatrixLayer");
-			DartSAParameters::get(key + "opticalFactorMatrix.opticalFactorMatrixFile", opticalFactorParameters.fileNames[0]);
-
-			useOpticalFactor = true;
-		} else {
-			unsigned int nbMultiplicativeFactorNode = DartSAParameters::getNbOf(key + subNodeKey);
-			opticalFactorParameters.duplicateFirstLayer.resize(nbMultiplicativeFactorNode, false);
-			opticalFactorParameters.fileNames.resize(nbMultiplicativeFactorNode, "");
-			for (unsigned int mfNodeIndex = 0; mfNodeIndex < nbMultiplicativeFactorNode; ++mfNodeIndex) {
-				ostringstream oss;
-				oss << mfNodeIndex;
-				if (DartSAParameters::get<bool>(key + subNodeKey + "[" + oss.str() + "].useOpticalFactorMatrix")) {
-					opticalFactorParameters.duplicateFirstLayer[mfNodeIndex] = DartSAParameters::get<bool>(key + subNodeKey + "[" + oss.str() + "].opticalFactorMatrix.duplicateFirstMatrixLayer");
-					DartSAParameters::get(key + subNodeKey + "[" + oss.str() + "].opticalFactorMatrix.opticalFactorMatrixFile", opticalFactorParameters.fileNames[mfNodeIndex]);
-					useOpticalFactor = true;
-				}
-			}
-		}
-	}
-	return useOpticalFactor;
-}
-
-
-
 bool PhaseDAO::readCoeffDiffParametersForFluspect(	const std::string & key,
 													FluorescenceParameters & fluorescenceParameters) {
 	try {

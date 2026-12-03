@@ -42,6 +42,7 @@ private:
 
 	bool _readingDone;
 	bool _useMultiplicativeFactorForLut;
+	const phsdata::AirFunction * _phsdata = nullptr; // set by initFromPhsdata (nullptr for the BOA atmosphere functions)
 
 public:
 	AirPhaseFunction() :
@@ -132,6 +133,9 @@ public:
 	const unsigned int & getIndex
 	() {
 		return _index;
+	}
+	const phsdata::AirFunction * getPhsdata() const {
+		return _phsdata;
 	}
 
 	// Matrix per incident direction, per viewing direction per spectral band : SF[dirInc][dirView][SpectBand]

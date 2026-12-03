@@ -613,6 +613,27 @@ Sandbox notes for rebuilding the prefix (no root available):
     v6 template default -1 is an upstream error placeholder; indices need only
     be unique per type, not contiguous -- same strategy as
     _nextEquivalentLambertianIndex).
+43. Fluid path, step 3 (this session, diagnostic owner-approved): new
+    phase::FluidMaterialWriter (materials/FluidMaterialWriter.{hpp,cpp},
+    registered in CMakeLists.txt) -- the old treatFluid moved out of Phase.cpp:
+    processAll() writes the AIR_FP count key and loops the airPhaseFunctions,
+    private treat() holds the old loop body (scene.op.volumes.fluid_<i>.* keys,
+    readFileData, TTHG/Rayleigh coefficient streams with the pol/fluo padding).
+    The optical-factors texture block no longer reads PhaseDAO: it uses
+    AirPhaseFunction::getPhsdata() (new member _phsdata set by initFromPhsdata;
+    nullptr for the BOA atmosphere functions) and the shared
+    OpticalFactorsTextureWriter::writeTexture, same pattern as the lambertian
+    writer -- texture name f<index>OF. Deleted the last Coeff_diff.* readers:
+    PhaseDAO::readCoeffDiffParametersForFluidOpticalFactors and
+    readCoeffDiffParametersOpticalFactorsXML (cpp + hpp decls), plus the
+    now-unused struct OpticalFactorParameters (PhaseStructure.hpp). PhaseDAO
+    now has zero Coeff_diff.* readers left. Behavior changes (owner-confirmed direction): texture
+    type key is matrix3d (shared writer) instead of opticalFactors; no more
+    inputs/inputsDuplication keys (custom LuxCore dropped inputsDuplication;
+    2D-vs-3D via the OFM VoxelNumber keys written by writeVoxelKeys); the
+    pol/fluo padding of the OF inputs list is NOT reproduced (same gap as the
+    other writers -- step 4). Step 4 remains: uniformise FluidMaterialWriter
+    with the other MaterialWriters + Atmosphere/BOA block rework.
 
 ## Known TODOs / open points (next sessions)
 
@@ -680,18 +701,18 @@ Sandbox notes for rebuilding the prefix (no root available):
   FoliarComputation::writeFoliar() are read by any consumer anymore (owner,
   2026-11-30) -- verify against the LuxCore consumer, then remove in a later
   pass.
-- REMAINING PhaseDAO CALL SITES to port into phsdata / remove: only ONE
-  remains -- the fluid path. Steps 1-2 DONE (items 41-42): phsdata AirFunction
-  storage in genDTO._volumesMaterials.airMultiFunctions, and airPhaseFunctions
-  populated from it via AirPhaseFunction::initFromPhsdata (PhaseDAO::
-  readAirPhaseFunctions{,XML} deleted). Remaining: step 3
-  (FluidMaterialWriter from treatFluid + AirPhaseFunction, deleting
-  readCoeffDiffParametersForFluidOpticalFactors + the shared
-  readCoeffDiffParametersOpticalFactorsXML), step 4 (uniformise with the other
-  MaterialWriters; NOTE owner 2026-12-02: v6 drops duplicateFirstMatrixLayer --
-  2D-vs-3D now via VoxelNumber, no more inputsDuplication key in the custom
-  LuxCore -- and the Fluo/Polarization padding present in treatFluid's OF
-  texture seems missing in OpticalFactorsTextureWriter: sort out at step 3/4).
+- PhaseDAO Coeff_diff CALL SITES: ALL GONE (items 41-43, fluid path steps
+  1-3). phsdata AirFunction storage in genDTO._volumesMaterials.
+  airMultiFunctions; airPhaseFunctions populated via
+  AirPhaseFunction::initFromPhsdata; fluids written by
+  phase::FluidMaterialWriter (treatFluid moved out of Phase.cpp) using the
+  shared OpticalFactorsTextureWriter for the f<i>OF texture. PhaseDAO has zero
+  Coeff_diff.* readers left. Step 4 remains: uniformise FluidMaterialWriter
+  with the other MaterialWriters; NOTE owner 2026-12-02: v6 drops
+  duplicateFirstMatrixLayer -- 2D-vs-3D now via VoxelNumber, no more
+  inputsDuplication key in the custom LuxCore -- and the Fluo/Polarization
+  padding present in old treatFluid's OF texture is not reproduced by
+  OpticalFactorsTextureWriter (same gap as all writers): sort out at step 4.
   The Hapke/Specular Lambertian-OF call site is gone with PhaseSurfaces.cpp
   (item 38); the v6 templates give Hapke its own OF subtree, and the v6
   writers (OpticalFactorsTextureWriter, h1981<i>OF / lambertian textures)

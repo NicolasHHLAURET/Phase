@@ -26,6 +26,7 @@ add_executable(phase
 	src/materials/MixedMaterialWriter.cpp
 	src/materials/SurfaceMaterialProcessor.cpp
 	src/materials/VegetationMaterialWriter.cpp
+	src/materials/FluidMaterialWriter.cpp
 	src/opticalfactors/OpticalFactorsTextureWriter.cpp
 )
 
