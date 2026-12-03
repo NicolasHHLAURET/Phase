@@ -32,11 +32,12 @@ public:
 					std::ofstream & outCoeffSpecProperties,
 					std::vector<AirPhaseFunction> & airPhaseFunctions) const;
 
-private:
 	// LuxCore volume keys of one air phase function (old treatFluid loop body).
+	// Public so processingAtmosphere can treat the BOA air functions locally.
 	void treat(	PhaseGeneralParametersDTO & genDTO,
 				AirPhaseFunction & apf) const;
 
+private:
 	const OpticalFactorsTextureWriter & _opticalFactorsWriter;
 };
 

@@ -634,6 +634,24 @@ Sandbox notes for rebuilding the prefix (no root available):
     pol/fluo padding of the OF inputs list is NOT reproduced (same gap as the
     other writers -- step 4). Step 4 remains: uniformise FluidMaterialWriter
     with the other MaterialWriters + Atmosphere/BOA block rework.
+44. Atmosphere/BOA block rework (this session, diagnostic owner-approved): the
+    BOA air phase functions are now processed LOCALLY in processingAtmosphere
+    and never returned to execute_batchPhase -- the airPhaseFunctions vector
+    now carries only the XML fluids. processingAtmosphere no longer takes the
+    vector; inside the airInEarthSceneDefinedForRadiativeTransfer block it
+    builds a local FluidMaterialWriter and calls treat() for the molecule and
+    each aerosol, with indices from a local counter starting at
+    genDTO._volumesMaterials.airMultiFunctions.size() (same strategy as
+    _nextEquivalentLambertianIndex); the molecules/aerosols indice keys are
+    written there with those indices, and the new genDTO field
+    numberOfAtmosphereAirPhaseFunctions counts them. cleanAndCreateDirectory's
+    isAirFunctionEmpty is now airPhaseFunctions.empty() &&
+    numberOfAtmosphereAirPhaseFunctions == 0 (same semantics). BOA AirPhase-
+    Function ctors now use genDTO.numberOfSpectralBands (not the PhaseProperty
+    static). FluidMaterialWriter::treat() is now public; the
+    cleNombreFonctionDePhase count-key write in processAll() was REMOVED
+    (owner 2026-12-03: v6 consumers count uniquely-named material keys directly,
+    optionally split by .type -- more robust than a counter).
 
 ## Known TODOs / open points (next sessions)
 
@@ -770,6 +788,18 @@ Sandbox notes for rebuilding the prefix (no root available):
   (item 28, so no division by zero). (An earlier note called them UNCALLED --
   wrong, corrected in item 40.) Rewrite the progress report properly LATER,
   after all the processes themselves are completed.
+- BOA AEROSOLS INDICE KEY (weirdness noted by owner 2026-12-03, item 44):
+  processingAtmosphere writes pkmg.cleFonctionPhaseAirAerosolsIndice() once
+  PER aerosol with an increasing index -- the same key is appended multiple
+  times with different values in outCoeffSpecProperties. Check whether the
+  consumer expects a single (last?) value or a list, and whether the molecule
+  key should be written only when airInEarthSceneDefinedForRadiativeTransfer.
+- PKMG/OUTCOEFFSPECPROPERTIES GENERAL CHECK-UP (owner 2026-12-03, item 44):
+  most data now goes to the LuxCore SCN files; audit all remaining
+  pkmg/outCoeffSpecProperties uses to see what remains useful, what is
+  redundant, and what consumers (incl. LuxCore) still read. Linked to the
+  WRITEFOLIAR OUTPUT KEYS task. Note FluidMaterialWriter::processAll still
+  takes pkmg/outCoeffSpecProperties but no longer uses them.
 
 ## Pitfalls encountered (do not rediscover)
 

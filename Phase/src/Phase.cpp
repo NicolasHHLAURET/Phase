@@ -110,6 +110,8 @@ extern "C" int sqlite3_initialize(void);
 #include "materials/SpecularMaterialWriter.hpp"
 #include "materials/MixedMaterialWriter.hpp"
 #include "materials/VegetationMaterialWriter.hpp"
+#include "materials/FluidMaterialWriter.hpp"
+#include "opticalfactors/OpticalFactorsTextureWriter.hpp"
 
 //----------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------
@@ -966,7 +968,6 @@ void setDefaultAtmosphereParameters(AtmosphereParameters& atmosphereParameters) 
 void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 							PhaseKeyMappingGenerator & pkmg,
 							ofstream & outCoeffSpecProperties,
-							vector<AirPhaseFunction> & airPhaseFunctions,
 							int& dayOfTheYear) {
 	/* Traitement Eclairement  */
 	vector<double> irradianceVector;
@@ -1075,7 +1076,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 	}
 	/* Traitement Atmosphere  */
 	if (atmosphereParameters.isAtmosphereDefined == 1 || atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer) {
-		AirPhaseFunction boaMoleculePhaseFunction(PhaseProperty::getNumberOfSpectralBands());
+		AirPhaseFunction boaMoleculePhaseFunction(genDTO.numberOfSpectralBands);
 		vector<AirPhaseFunction> boaAerosolPhaseFunction;
 		cout << "   -> Loading atmosphere parameters.." << endl;
 		if (atmosphereParameters.isAtmosphereDatabase == 1) {
@@ -1104,7 +1105,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 			}
 		} else {
 			boaAerosolPhaseFunction.resize(1);
-			AirPhaseFunction temp(PhaseProperty::getNumberOfSpectralBands());
+			AirPhaseFunction temp(genDTO.numberOfSpectralBands);
 			boaAerosolPhaseFunction[0] = temp;
 			cout << "   -> without database" << endl;
 #ifdef DART_WITH_NETCDF
@@ -1131,19 +1132,28 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 				}
 			}
 		}
-		// If 'Atmosphere in the scene', 2 additionnal air phase functions are added
+		// If 'Atmosphere in the scene', the BOA air phase functions are processed
+		// locally (LuxCore volume keys written here) and NOT returned to the caller:
+		// indices continue after the XML fluids (same strategy as
+		// VegetationMaterialWriter::_nextEquivalentLambertianIndex).
 		if (atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer) {
-			boaMoleculePhaseFunction.setIndex(airPhaseFunctions.size());
+			phase::OpticalFactorsTextureWriter opticalFactorsWriter;
+			phase::FluidMaterialWriter fluidWriter(opticalFactorsWriter);
+			unsigned int nextAirFunctionIndex = genDTO._volumesMaterials.airMultiFunctions.size();
+			boaMoleculePhaseFunction.setIndex(nextAirFunctionIndex);
 			// Ajouter cles vers index de fonction phase d'air dans BOA
-			outCoeffSpecProperties << pkmg.cleFonctionPhaseAirMoleculesIndice() << airPhaseFunctions.size() << endl;
-			airPhaseFunctions.push_back(boaMoleculePhaseFunction);
+			outCoeffSpecProperties << pkmg.cleFonctionPhaseAirMoleculesIndice() << nextAirFunctionIndex << endl;
+			fluidWriter.treat(genDTO, boaMoleculePhaseFunction);
+			++nextAirFunctionIndex;
+			genDTO.numberOfAtmosphereAirPhaseFunctions = 1;
 			//atmosphereParameters.numberOfAerosol
 			for (unsigned int typeindex = 0; typeindex < boaAerosolPhaseFunction.size(); typeindex++) {
-				boaAerosolPhaseFunction[typeindex].setIndex(airPhaseFunctions.size());
+				boaAerosolPhaseFunction[typeindex].setIndex(nextAirFunctionIndex);
 				// Ajouter cles vers index de fonction phase d'air dans BOA
-				outCoeffSpecProperties << pkmg.cleFonctionPhaseAirAerosolsIndice() << airPhaseFunctions.size() << endl;
-				airPhaseFunctions.push_back(boaAerosolPhaseFunction[typeindex]);
-				// cout<<"boa pf: "<<boaAerosolPhaseFunction[typeindex].getalbedomf().at(0)<<endl;
+				outCoeffSpecProperties << pkmg.cleFonctionPhaseAirAerosolsIndice() << nextAirFunctionIndex << endl;
+				fluidWriter.treat(genDTO, boaAerosolPhaseFunction[typeindex]);
+				++nextAirFunctionIndex;
+				++genDTO.numberOfAtmosphereAirPhaseFunctions;
 			}
 		}
 
@@ -1216,12 +1226,12 @@ void execute_batchPhase(PhaseGeneralParametersDTO & genDTO,
 
 	/* ATMOSPHERE */
 	cout << endl << " - Atmosphere processing :" << endl;
-	processingAtmosphere(genDTO, pkmg, outCoeffSpecProperties, airPhaseFunctions, genDTO.dayOfTheYear);
+	processingAtmosphere(genDTO, pkmg, outCoeffSpecProperties, genDTO.dayOfTheYear);
 	printTimeAtmosphere(tMiddle, tInit);
 
 	/* READ DATA */
 	outCoeffSpecProperties << pkmg.cleNombreBandesSpectrales() << genDTO.numberOfSpectralBands << endl;
-	cleanAndCreateDirectory(genDTO, airPhaseFunctions.empty());
+	cleanAndCreateDirectory(genDTO, airPhaseFunctions.empty() && genDTO.numberOfAtmosphereAirPhaseFunctions == 0);
 
 	prepareProspect(genDTO);
 	processSurfaceMaterials(genDTO, pkmg, outCoeffSpecProperties);

@@ -27,7 +27,6 @@ void FluidMaterialWriter::processAll(	PhaseGeneralParametersDTO & genDTO,
 							std::ofstream & outCoeffSpecProperties,
 							std::vector<AirPhaseFunction> & airPhaseFunctions) const {
 	pkmg.setTypeFonctionDePhase(globalReferences::AIR_FP);
-	outCoeffSpecProperties << pkmg.cleNombreFonctionDePhase() << airPhaseFunctions.size() << endl;
 	if (!airPhaseFunctions.empty()) {
 		cout << " - Processing of Air Phase Functions" << endl;
 		for (AirPhaseFunction & apf : airPhaseFunctions) {

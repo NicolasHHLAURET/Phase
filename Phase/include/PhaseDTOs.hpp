@@ -60,6 +60,7 @@ struct PhaseGeneralParametersDTO {
 	 */
 
 	unsigned int numberOfSpectralBands = 1;
+	unsigned int numberOfAtmosphereAirPhaseFunctions = 0; // BOA air functions, processed locally in processingAtmosphere
 	std::vector<double> lowerBandWavelength;
 	std::vector<double> upperBandWavelength;
 	std::vector<int> spectralDomain;
