@@ -29,8 +29,10 @@ void FluidMaterialWriter::processAll(	PhaseGeneralParametersDTO & genDTO,
 	pkmg.setTypeFonctionDePhase(globalReferences::AIR_FP);
 	if (!airPhaseFunctions.empty()) {
 		cout << " - Processing of Air Phase Functions" << endl;
-		for (AirPhaseFunction & apf : airPhaseFunctions) {
-			treat(genDTO, apf);
+		for (unsigned int i = 0; i < airPhaseFunctions.size(); ++i) {
+			const phsdata::AirFunction * airFunction =
+					i < genDTO._volumesMaterials.airMultiFunctions.size() ? genDTO._volumesMaterials.airMultiFunctions[i].get() : nullptr;
+			treat(genDTO, airPhaseFunctions[i], airFunction);
 		}
 		cout << " - End of Processing of Air Phase Functions" << endl;
 	}
@@ -44,8 +46,8 @@ void FluidMaterialWriter::writeLuxCoreHenyeyGreensteinMaterial(PhaseGeneralParam
 		aCoeffStream << coefficients[sb].getCoefficientA() << " ";
 		g1CoeffStream << coefficients[sb].getCoefficientG1() << " ";
 		g2CoeffStream << -coefficients[sb].getCoefficientG2() << " ";
-		const double albedo = apf.getAlbedoForBand(sb) * apf.getAlbedoMultiplicativeFactorForBand(sb);
-		const double sigma = apf.getSigmaForBand(sb) * apf.getSigmaMultiplicativeFactorForBand(sb);
+		const double albedo = apf.getAlbedoForBand(sb);
+		const double sigma = apf.getSigmaForBand(sb);
 		absorptionStream << (1.0 - albedo) * sigma << " ";
 		scatteringStream << albedo * sigma << " ";
 	}
@@ -58,8 +60,8 @@ void FluidMaterialWriter::writeLuxCoreHenyeyGreensteinMaterial(PhaseGeneralParam
 				aCoeffStream << coefficients[sb].getCoefficientA() << " ";
 				g1CoeffStream << coefficients[sb].getCoefficientG1() << " ";
 				g2CoeffStream << -coefficients[sb].getCoefficientG2() << " ";
-				const double albedo = apf.getAlbedoForBand(sb) * apf.getAlbedoMultiplicativeFactorForBand(sb);
-				const double sigma = apf.getSigmaForBand(sb) * apf.getSigmaMultiplicativeFactorForBand(sb);
+				const double albedo = apf.getAlbedoForBand(sb);
+				const double sigma = apf.getSigmaForBand(sb);
 				absorptionStream << (1.0 - albedo) * sigma << " ";
 				scatteringStream << albedo * sigma << " ";
 			}
@@ -74,8 +76,8 @@ void FluidMaterialWriter::writeLuxCoreHenyeyGreensteinMaterial(PhaseGeneralParam
 				aCoeffStream << coefficients[sb].getCoefficientA() << " ";
 				g1CoeffStream << coefficients[sb].getCoefficientG1() << " ";
 				g2CoeffStream << -coefficients[sb].getCoefficientG2() << " ";
-				const double albedo = apf.getAlbedoForBand(sb) * apf.getAlbedoMultiplicativeFactorForBand(sb);
-				const double sigma = apf.getSigmaForBand(sb) * apf.getSigmaMultiplicativeFactorForBand(sb);
+				const double albedo = apf.getAlbedoForBand(sb);
+				const double sigma = apf.getSigmaForBand(sb);
 				absorptionStream << (1.0 - albedo) * sigma << " ";
 				scatteringStream << albedo * sigma << " ";
 			}
@@ -98,8 +100,8 @@ void FluidMaterialWriter::writeLuxCoreRayleighMaterial(PhaseGeneralParametersDTO
 	for (unsigned int sb = 0; sb < genDTO.numberOfSpectralBands; sb++) {
 		aCoeffStream << coefficients[sb].getCoefficientA() << " ";
 		cCoeffStream << coefficients[sb].getCoefficientC() << " ";
-		const double albedo = apf.getAlbedoForBand(sb) * apf.getAlbedoMultiplicativeFactorForBand(sb);
-		const double sigma = apf.getSigmaForBand(sb) * apf.getSigmaMultiplicativeFactorForBand(sb);
+		const double albedo = apf.getAlbedoForBand(sb);
+		const double sigma = apf.getSigmaForBand(sb);
 		absorptionStream << (1.0 - albedo) * sigma << " ";
 		scatteringStream << albedo * sigma << " ";
 	}
@@ -111,8 +113,8 @@ void FluidMaterialWriter::writeLuxCoreRayleighMaterial(PhaseGeneralParametersDTO
 			for (unsigned int sb = 0; sb < genDTO.numberOfSpectralBands; sb++) {
 				aCoeffStream << coefficients[sb].getCoefficientA() << " ";
 				cCoeffStream << coefficients[sb].getCoefficientC() << " ";
-				const double albedo = apf.getAlbedoForBand(sb) * apf.getAlbedoMultiplicativeFactorForBand(sb);
-				const double sigma = apf.getSigmaForBand(sb) * apf.getSigmaMultiplicativeFactorForBand(sb);
+				const double albedo = apf.getAlbedoForBand(sb);
+				const double sigma = apf.getSigmaForBand(sb);
 				absorptionStream << (1.0 - albedo) * sigma << " ";
 				scatteringStream << albedo * sigma << " ";
 			}
@@ -126,8 +128,8 @@ void FluidMaterialWriter::writeLuxCoreRayleighMaterial(PhaseGeneralParametersDTO
 			for (unsigned int sb = 0; sb < genDTO.numberOfSpectralBands; sb++) {
 				aCoeffStream << coefficients[sb].getCoefficientA() << " ";
 				cCoeffStream << coefficients[sb].getCoefficientC() << " ";
-				const double albedo = apf.getAlbedoForBand(sb) * apf.getAlbedoMultiplicativeFactorForBand(sb);
-				const double sigma = apf.getSigmaForBand(sb) * apf.getSigmaMultiplicativeFactorForBand(sb);
+				const double albedo = apf.getAlbedoForBand(sb);
+				const double sigma = apf.getSigmaForBand(sb);
 				absorptionStream << (1.0 - albedo) * sigma << " ";
 				scatteringStream << albedo * sigma << " ";
 			}
@@ -143,8 +145,9 @@ void FluidMaterialWriter::writeLuxCoreRayleighMaterial(PhaseGeneralParametersDTO
 }
 
 void FluidMaterialWriter::writeLuxCoreMaterial(	PhaseGeneralParametersDTO & genDTO,
-												const AirPhaseFunction & apf) const {
-	std::ostringstream keyRootVol, keyRootMat;
+							const AirPhaseFunction & apf,
+							const phsdata::AirFunction * airFunction) const {
+	std::ostringstream keyRootVol;
 	keyRootVol << "scene.op.volumes." << "fluid_" <<  apf.getIndex() << ".";
 	const shared_ptr<AirLaw> airLaw = apf.getAirLaw();
 		genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootVol.str() + "generator", "phase");
@@ -154,7 +157,6 @@ void FluidMaterialWriter::writeLuxCoreMaterial(	PhaseGeneralParametersDTO & genD
 			writeLuxCoreRayleighMaterial(genDTO, keyRootVol.str(), apf, *(std::dynamic_pointer_cast<AirRayleigh>(airLaw)));
 		}
 
-		const phsdata::AirFunction * airFunction = apf.getPhsdata();
 		if (airFunction != nullptr && airFunction->useMultiplicativeFactorForLUT && airFunction->nodeMultiplicativeFactor.is_initialized()) {
 			const phsdata::MultiplicativeFactorList & mfl = *airFunction->nodeMultiplicativeFactor;
 			bool useOpticalFactorMatrix = mfl.useSameOpticalFactorMatrixForAllBands && mfl.bandCommonOpticalFactors.is_initialized();
@@ -173,9 +175,10 @@ void FluidMaterialWriter::writeLuxCoreMaterial(	PhaseGeneralParametersDTO & genD
 }
 
 void FluidMaterialWriter::treat(PhaseGeneralParametersDTO & genDTO,
-								AirPhaseFunction & apf) const {
+							AirPhaseFunction & apf,
+							const phsdata::AirFunction * airFunction) const {
 	apf.readFileData(genDTO.lowerBandWavelength, genDTO.upperBandWavelength);
-	writeLuxCoreMaterial(genDTO, apf);
+	writeLuxCoreMaterial(genDTO, apf, airFunction);
 }
 
 } // namespace phase

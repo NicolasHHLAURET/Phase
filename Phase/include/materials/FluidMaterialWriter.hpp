@@ -22,6 +22,7 @@
 #include "containers/air/AirHenleyGreenstein.hpp"
 
 class AirPhaseFunction;
+namespace phsdata { class AirFunction; }
 
 namespace phase {
 
@@ -36,9 +37,14 @@ public:
 
 	// LuxCore volume keys of one air phase function (old treatFluid loop body).
 	// Public so processingAtmosphere can treat the BOA air functions locally.
+	// airFunction is the v6 phsdata storage of the XML fluid (nullptr for the
+	// BOA atmosphere functions, processed locally in processingAtmosphere).
 	void treat(	PhaseGeneralParametersDTO & genDTO,
-				AirPhaseFunction & apf) const;
-	void writeLuxCoreMaterial(PhaseGeneralParametersDTO & genDTO, const AirPhaseFunction & apf) const;
+				AirPhaseFunction & apf,
+				const phsdata::AirFunction * airFunction) const;
+	void writeLuxCoreMaterial(	PhaseGeneralParametersDTO & genDTO,
+								const AirPhaseFunction & apf,
+								const phsdata::AirFunction * airFunction) const;
 
 
 private:

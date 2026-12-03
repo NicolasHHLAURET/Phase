@@ -652,6 +652,22 @@ Sandbox notes for rebuilding the prefix (no root available):
     cleNombreFonctionDePhase count-key write in processAll() was REMOVED
     (owner 2026-12-03: v6 consumers count uniquely-named material keys directly,
     optionally split by .type -- more robust than a counter).
+45. Fluid path: _phsdata removed from AirPhaseFunction + albedo/sigma MF folded
+    in readFileData (this session, owner-approved after check): the only
+    consumers of getAlbedo/SigmaForBand * getAlbedo/SigmaMultiplicativeFactor-
+    ForBand were the 6 lines in FluidMaterialWriter's writeLuxCore*Material.
+    BOA atmosphere APFs always have MF=1 (ctor defaults, readFileData never
+    called for them), so folding the MF into _albedoPerBand/_sigmaPerBand at
+    the end of readFileData's per-band loop (same pattern as the parameter MF
+    applied when building the AirLaw) is a no-op for BOA and exact for XML
+    fluids (MF=1 when useMultiplicativeFactorForLUT=0). writeLuxCore*Material
+    now use plain getAlbedoForBand/getSigmaForBand. The raw _phsdata member and
+    getPhsdata() are gone: treat()/writeLuxCoreMaterial() take an explicit
+    const phsdata::AirFunction* (nullptr for BOA; processAll passes
+    genDTO._volumesMaterials.airMultiFunctions[i] by position; the Phase.cpp
+    BOA call sites pass nullptr). keyRootMat removed (was unused). Dead albedo/
+    sigma MF getters/vectors remain in AirPhaseFunction for the containers/air
+    dead-code sweep.
 
 ## Known TODOs / open points (next sessions)
 

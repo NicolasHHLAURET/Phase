@@ -8,7 +8,6 @@
 #include "../../../include/containers/air/AirPhaseFunction.hpp"
 
 void AirPhaseFunction::initFromPhsdata(const phsdata::AirFunction & airFunction) {
-	_phsdata = &airFunction;
 	_name = airFunction.functionName;
 	if (airFunction.databaseName)
 		_database = *airFunction.databaseName;
@@ -64,6 +63,10 @@ void AirPhaseFunction::readFileData(	const vector<double> & lambmin,
 					fileData.getNumberOfColumns(), fileData.getValuesPerBand(), interpolationTransferObject);
 				_sigmaPerBand[spectralBandIndex] = interpolationTransferObject[fileData.getNumberOfValues() + 1][1];
 				_albedoPerBand[spectralBandIndex] = interpolationTransferObject[fileData.getNumberOfValues() + 1][2];
+				// Fold the multiplicative factors into the per-band values (same
+				// as the parameter factors below when building the AirLaw).
+				_sigmaPerBand[spectralBandIndex] *= _sigmaMultiplicativeFactorPerBand[spectralBandIndex];
+				_albedoPerBand[spectralBandIndex] *= _albedoMultiplicativeFactorPerBand[spectralBandIndex];
 				for (unsigned int i = 0; i < interpolationTransferObject.back().size(); ++i) {
 					integratedValuesPerUserSpectralBand[spectralBandIndex][i] = interpolationTransferObject.back()[i];
 				}
