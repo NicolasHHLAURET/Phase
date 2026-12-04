@@ -195,9 +195,7 @@ int Initialisations(int &,
 void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 							PhaseKeyMappingGenerator & pkmg,
 							std::ofstream & outCoeffSpecProperties,
-							std::vector<AirPhaseFunction> & airPhaseFunctions,
-							int& dayOfTheYear,
-							const std::vector<DirectionCartesienne> & listDirections);
+							int& dayOfTheYear);
 void executeAtmosphereWithDatabase(	PhaseGeneralParametersDTO & genDTO,
 									AtmosphereParameters& atmosphereParameters,
 									AirPhaseFunction & moleculeAFP,

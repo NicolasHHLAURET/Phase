@@ -66,10 +66,9 @@
   pass.
 - PhaseDAO Coeff_diff CALL SITES: ALL GONE (items 41-43, fluid path steps
   1-3). phsdata AirFunction storage in genDTO._volumesMaterials.
-  airMultiFunctions; airPhaseFunctions populated via
-  AirPhaseFunction::initFromPhsdata; fluids written by
-  phase::FluidMaterialWriter (treatFluid moved out of Phase.cpp) using the
-  shared OpticalFactorsTextureWriter for the f<i>OF texture. PhaseDAO has zero
+  airMultiFunctions; fluids written by phase::FluidMaterialWriter (treatFluid
+  moved out of Phase.cpp) using the shared OpticalFactorsTextureWriter for the
+  f<i>OF texture; no more AirPhaseFunction vector (item 46). PhaseDAO has zero
   Coeff_diff.* readers left. Step 4 remains: uniformise FluidMaterialWriter
   with the other MaterialWriters; NOTE owner 2026-12-02: v6 drops
   duplicateFirstMatrixLayer -- 2D-vs-3D now via VoxelNumber, no more
@@ -143,6 +142,6 @@
   most data now goes to the LuxCore SCN files; audit all remaining
   pkmg/outCoeffSpecProperties uses to see what remains useful, what is
   redundant, and what consumers (incl. LuxCore) still read. Linked to the
-  WRITEFOLIAR OUTPUT KEYS task. Note FluidMaterialWriter::processAll still
-  takes pkmg/outCoeffSpecProperties but no longer uses them.
+  WRITEFOLIAR OUTPUT KEYS task. FluidMaterialWriter::processAll now takes only
+  genDTO (item 46).
 

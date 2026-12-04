@@ -1076,7 +1076,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 	}
 	/* Traitement Atmosphere  */
 	if (atmosphereParameters.isAtmosphereDefined == 1 || atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer) {
-		AirPhaseFunction boaMoleculePhaseFunction(genDTO.numberOfSpectralBands);
+		AirPhaseFunction boaMoleculePhaseFunction;
 		vector<AirPhaseFunction> boaAerosolPhaseFunction;
 		cout << "   -> Loading atmosphere parameters.." << endl;
 		if (atmosphereParameters.isAtmosphereDatabase == 1) {
@@ -1105,8 +1105,6 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 			}
 		} else {
 			boaAerosolPhaseFunction.resize(1);
-			AirPhaseFunction temp(genDTO.numberOfSpectralBands);
-			boaAerosolPhaseFunction[0] = temp;
 			cout << "   -> without database" << endl;
 #ifdef DART_WITH_NETCDF
 			executeAtmosphereNcWithoutDatabase(atmosphereParameters, boaMoleculePhaseFunction, boaAerosolPhaseFunction[0], listDirections, genDTO.solarDirection);
@@ -1140,18 +1138,16 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 			phase::OpticalFactorsTextureWriter opticalFactorsWriter;
 			phase::FluidMaterialWriter fluidWriter(opticalFactorsWriter);
 			unsigned int nextAirFunctionIndex = genDTO._volumesMaterials.airMultiFunctions.size();
-			boaMoleculePhaseFunction.setIndex(nextAirFunctionIndex);
 			// Ajouter cles vers index de fonction phase d'air dans BOA
 			outCoeffSpecProperties << pkmg.cleFonctionPhaseAirMoleculesIndice() << nextAirFunctionIndex << endl;
-			fluidWriter.writeLuxCoreMaterial(genDTO, boaMoleculePhaseFunction, nullptr);
+			fluidWriter.writeLuxCoreMaterial(genDTO, boaMoleculePhaseFunction, nextAirFunctionIndex, nullptr);
 			++nextAirFunctionIndex;
 			genDTO.numberOfAtmosphereAirPhaseFunctions = 1;
 			//atmosphereParameters.numberOfAerosol
 			for (unsigned int typeindex = 0; typeindex < boaAerosolPhaseFunction.size(); typeindex++) {
-				boaAerosolPhaseFunction[typeindex].setIndex(nextAirFunctionIndex);
 				// Ajouter cles vers index de fonction phase d'air dans BOA
 				outCoeffSpecProperties << pkmg.cleFonctionPhaseAirAerosolsIndice() << nextAirFunctionIndex << endl;
-				fluidWriter.writeLuxCoreMaterial(genDTO, boaAerosolPhaseFunction[typeindex], nullptr);
+				fluidWriter.writeLuxCoreMaterial(genDTO, boaAerosolPhaseFunction[typeindex], nextAirFunctionIndex, nullptr);
 				++nextAirFunctionIndex;
 				++genDTO.numberOfAtmosphereAirPhaseFunctions;
 			}
@@ -1177,15 +1173,9 @@ void execute_batchPhase(PhaseGeneralParametersDTO & genDTO,
 	time_t tMiddle;
 	time(&tInit);
 	PhaseProperty::setTimeInit(tInit);
-	vector<AirPhaseFunction> airPhaseFunctions;
 	ofstream outCoeffSpecProperties; //Ce flux de sortie va ecrire toutes les donnees relatives aux fonctions de phases pour permettre une recherche par mots-cles
 
 	createOutputDirectory(DartEnv::getCurrentSimulationOutputPath());
-	for (const std::shared_ptr<phsdata::AirFunction> & airFunction : genDTO._volumesMaterials.airMultiFunctions) {
-		AirPhaseFunction airPhaseFunction(genDTO.numberOfSpectralBands);
-		airPhaseFunction.initFromPhsdata(*airFunction);
-		airPhaseFunctions.push_back(airPhaseFunction);
-	}
 
 // Lecture des valeurs solaires
 	PhaseDAO::readAndStoreDirections(genDTO);
@@ -1231,7 +1221,7 @@ void execute_batchPhase(PhaseGeneralParametersDTO & genDTO,
 
 	/* READ DATA */
 	outCoeffSpecProperties << pkmg.cleNombreBandesSpectrales() << genDTO.numberOfSpectralBands << endl;
-	cleanAndCreateDirectory(genDTO, airPhaseFunctions.empty() && genDTO.numberOfAtmosphereAirPhaseFunctions == 0);
+	cleanAndCreateDirectory(genDTO, genDTO._volumesMaterials.airMultiFunctions.empty() && genDTO.numberOfAtmosphereAirPhaseFunctions == 0);
 
 	prepareProspect(genDTO);
 	processSurfaceMaterials(genDTO, pkmg, outCoeffSpecProperties);
@@ -1243,7 +1233,7 @@ void execute_batchPhase(PhaseGeneralParametersDTO & genDTO,
 
 	/* FLUID */
 	phase::FluidMaterialWriter fluidWriter(vegetationOpticalFactorsWriter);
-	fluidWriter.processAll(genDTO, pkmg, outCoeffSpecProperties, airPhaseFunctions);
+	fluidWriter.processAll(genDTO);
 
 	cout << " -> Writing LuxCoreRender configuration files" << endl;
 	genDTO.luxCoreRenderSceneProperties.writeFile(DartEnv::getCurrentSimulationOutputPath() + "phase.scn");
@@ -1378,7 +1368,7 @@ void executeAtmosphereWithDatabase(	PhaseGeneralParametersDTO & genDTO,
 	moleculeAFP.setSigmaPerBand(sigmas);
 
 	for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
-		AirPhaseFunction singleAerosolAFP(PhaseProperty::getNumberOfSpectralBands());
+		AirPhaseFunction singleAerosolAFP;
 		for (unsigned int k = 0; k < PhaseProperty::getNumberOfSpectralBands(); k++) {
 			/* Numbers are currently written in hard code. Possibility of reading them from the database ? */
 			aerosolAFPLaw.addCoefficient(

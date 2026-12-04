@@ -617,3 +617,21 @@
     sigma MF getters/vectors remain in AirPhaseFunction for the containers/air
     dead-code sweep.
 
+46. Fluid path, step 4a (this session, owner-approved diagnostic): the
+    std::vector<AirPhaseFunction> airPhaseFunctions is dropped entirely.
+    AirPhaseFunction keeps only _airLaw/_albedoPerBand/_sigmaPerBand and a
+    default ctor; readFileData(lambmin, lambmax, const phsdata::AirFunction&)
+    reads databaseName/modelName and folds the per-band multiplicative factors
+    from the phsdata storage (initFromPhsdata, writeData, computeScatteringFunction,
+    the name/database/index/MF members and accessors deleted). The output index
+    is now an explicit parameter of FluidMaterialWriter::writeLuxCoreMaterial
+    (airFunction->indexFunction for XML fluids, the BOA local counter for the
+    atmosphere functions -- owner-approved), so _index/setIndex/getIndex are
+    gone; treat() declares the AirPhaseFunction locally and processAll loops
+    genDTO._volumesMaterials.airMultiFunctions directly (pkmg/outCoeffSpecProperties
+    params dropped too, unused since item 44). Phase.cpp loses the vector, the
+    initFromPhsdata block and the PhaseProperty::getNumberOfSpectralBands() ctor
+    arg at the singleAerosolAFP site. Also deleted in the same pass: the 3 dead
+    fluid functions in PhasePolarization.hpp (they used the removed accessors)
+    and the stale 6-param processingAtmosphere declaration in Phase.hpp (the
+    definition/call use 4 params). Behavior unchanged: same keys, indices, order.

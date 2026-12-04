@@ -498,35 +498,6 @@ public:
 		correctMatrix(reducedRayleighMatrix);
 	}
 
-	static void computePolarizationMatrixFluid(	AirPhaseFunction & airPhaseFunction,
-												const std::vector<DirectionCartesienne> & listDirections,
-												const DirectionCartesienne & sunDirection,
-												const unsigned int & spectralBandIndex,
-												std::vector<std::vector<boost::numeric::ublas::matrix<double> > > & transferRayleighPolarizationMatrix) {
-		double scatteringAngle;
-		double polarizationRotationAngle1;
-		double polarizationRotationAngle2;
-		double solidAngleSum;
-		boost::numeric::ublas::matrix<double> polarizationRotationMatrix1(4, 4);
-		boost::numeric::ublas::matrix<double> polarizationRotationMatrix2(4, 4);
-		boost::numeric::ublas::matrix<double> reducedRayleighMatrix(4, 4);
-		boost::numeric::ublas::matrix<double> matrixProduct(4, 4);
-
-		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
-			const DirectionCartesienne & inDir = directionIn == listDirections.size() ? sunDirection: listDirections[directionIn];
-			for (int directionOut = 0; directionOut < listDirections.size(); directionOut++) {
-				initializeMatrix(transferRayleighPolarizationMatrix[directionIn][directionOut]);
-				precomputeRotations(polarizationRotationAngle1, polarizationRotationAngle2, scatteringAngle, polarizationRotationMatrix1,
-					polarizationRotationMatrix2, inDir.getDirectionCartesienne(),
-					listDirections[directionOut].getDirectionCartesienne());
-				computeReducedRayleighMatrix(scatteringAngle, reducedRayleighMatrix);
-				matrixProduct = boost::numeric::ublas::prod(reducedRayleighMatrix, polarizationRotationMatrix1);
-				transferRayleighPolarizationMatrix[directionIn][directionOut] =
-						airPhaseFunction.getScatteringFunctionInDirectionToOutDirection()[spectralBandIndex][directionIn][directionOut]
-								* boost::numeric::ublas::prod(polarizationRotationMatrix2, matrixProduct);
-			}
-		}
-	}
 
 	static void computeRayleighPolarizationMatrixAtmosphere(const std::vector<DirectionCartesienne> & listDirections,
 															const DirectionCartesienne & sunDirection,
@@ -702,60 +673,6 @@ public:
 		}
 		writeMatrixNotBinary(ofstreamFoliarSpecularFunctionMatrices, transferFoliarPolarizationMatrixPerAngularSector);
 		ofstreamFoliarSpecularFunctionMatrices.close();
-	}
-
-	static void computeAndWritePolarizationMatrixFluid(	AirPhaseFunction & airPhaseFunction,
-														const std::vector<DirectionCartesienne> & listDirections,
-														const DirectionCartesienne & sunDirection,
-														int spectralBandIndex) {
-
-		std::ostringstream val;
-		val << airPhaseFunction.getIndex();
-		std::string name;
-		name = val.str() + "." + airPhaseFunction.getParametersFilePath();
-		std::string pathRayleighFunctionMatrices = DartEnv::getCurrentSimulationOutputPath() + PhaseUtils::getOutputFolder() + pathSeparator + name
-				+ "_ScatteringFunctionMatrices";
-		std::fstream ofstreamRayleighFunctionMatrices;
-		ofstreamRayleighFunctionMatrices.open(pathRayleighFunctionMatrices.c_str(), std::fstream::out | std::fstream::binary);
-
-		std::vector<std::vector<boost::numeric::ublas::matrix<double> > > transferRayleighPolarizationMatrix;
-		transferRayleighPolarizationMatrix.resize(listDirections.size() + 1);
-
-		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
-			transferRayleighPolarizationMatrix[directionIn].resize(listDirections.size());
-			for (int directionOut = 0; directionOut < listDirections.size(); directionOut++) {
-				transferRayleighPolarizationMatrix[directionIn][directionOut].resize(4, 4);
-			}
-		}
-		computePolarizationMatrixFluid(airPhaseFunction, listDirections, sunDirection, spectralBandIndex, transferRayleighPolarizationMatrix);
-		ofstreamRayleighFunctionMatrices.close();
-	}
-
-	static void computeAndWritePolarizationMatrixFluidNotBinary(AirPhaseFunction & airPhaseFunction,
-																const std::vector<DirectionCartesienne> & listDirections,
-																const DirectionCartesienne & sunDirection,
-																const int & spectralBandIndex) {
-
-		std::ostringstream val;
-		val << airPhaseFunction.getIndex();
-		std::string name;
-		name = val.str() + "." + airPhaseFunction.getParametersFilePath();
-		std::string pathRayleighFunctionMatrices = DartEnv::getCurrentSimulationOutputPath() + PhaseUtils::getOutputFolder() + pathSeparator + name
-				+ "_ScatteringFunctionMatrices.txt";
-		std::fstream ofstreamRayleighFunctionMatrices;
-		ofstreamRayleighFunctionMatrices.open(pathRayleighFunctionMatrices.c_str(), std::fstream::out | std::fstream::binary);
-
-		std::vector<std::vector<boost::numeric::ublas::matrix<double> > > transferRayleighPolarizationMatrix;
-		transferRayleighPolarizationMatrix.resize(listDirections.size() + 1);
-
-		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
-			transferRayleighPolarizationMatrix[directionIn].resize(listDirections.size());
-			for (int directionOut = 0; directionOut < listDirections.size(); directionOut++) {
-				transferRayleighPolarizationMatrix[directionIn][directionOut].resize(4, 4);
-			}
-		}
-		computePolarizationMatrixFluid(airPhaseFunction, listDirections, sunDirection, spectralBandIndex, transferRayleighPolarizationMatrix);
-		ofstreamRayleighFunctionMatrices.close();
 	}
 
 	static void computeAndWritePolarizationMatrixAtmosphere(const std::vector<DirectionCartesienne> & listDirections,

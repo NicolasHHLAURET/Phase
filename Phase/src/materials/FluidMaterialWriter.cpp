@@ -22,17 +22,11 @@ namespace phase {
 FluidMaterialWriter::FluidMaterialWriter(	const OpticalFactorsTextureWriter & opticalFactorsWriter) :
 		_opticalFactorsWriter(opticalFactorsWriter) {}
 
-void FluidMaterialWriter::processAll(	PhaseGeneralParametersDTO & genDTO,
-							PhaseKeyMappingGenerator & pkmg,
-							std::ofstream & outCoeffSpecProperties,
-							std::vector<AirPhaseFunction> & airPhaseFunctions) const {
-	pkmg.setTypeFonctionDePhase(globalReferences::AIR_FP);
-	if (!airPhaseFunctions.empty()) {
+void FluidMaterialWriter::processAll(	PhaseGeneralParametersDTO & genDTO) const {
+	if (!genDTO._volumesMaterials.airMultiFunctions.empty()) {
 		cout << " - Processing of Air Phase Functions" << endl;
-		for (unsigned int i = 0; i < airPhaseFunctions.size(); ++i) {
-			const phsdata::AirFunction * airFunction =
-					i < genDTO._volumesMaterials.airMultiFunctions.size() ? genDTO._volumesMaterials.airMultiFunctions[i].get() : nullptr;
-			treat(genDTO, airPhaseFunctions[i], airFunction);
+		for (const std::shared_ptr<phsdata::AirFunction> & airFunction : genDTO._volumesMaterials.airMultiFunctions) {
+			treat(genDTO, *airFunction);
 		}
 		cout << " - End of Processing of Air Phase Functions" << endl;
 	}
@@ -146,9 +140,10 @@ void FluidMaterialWriter::writeLuxCoreRayleighMaterial(PhaseGeneralParametersDTO
 
 void FluidMaterialWriter::writeLuxCoreMaterial(	PhaseGeneralParametersDTO & genDTO,
 							const AirPhaseFunction & apf,
+								unsigned int index,
 							const phsdata::AirFunction * airFunction) const {
 	std::ostringstream keyRootVol;
-	keyRootVol << "scene.op.volumes." << "fluid_" <<  apf.getIndex() << ".";
+	keyRootVol << "scene.op.volumes." << "fluid_" <<  index << ".";
 	const shared_ptr<AirLaw> airLaw = apf.getAirLaw();
 		genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootVol.str() + "generator", "phase");
 		if (airLaw->getType() == 0) {
@@ -166,7 +161,7 @@ void FluidMaterialWriter::writeLuxCoreMaterial(	PhaseGeneralParametersDTO & genD
 					useOpticalFactorMatrix = mfl.factors[sbi]->useOpticalFactorMatrix && mfl.factors[sbi]->opticalFactorMatrix.is_initialized();
 			}
 			if (useOpticalFactorMatrix) {
-				const std::string textureName = "f" + std::to_string(apf.getIndex()) + "OF";
+				const std::string textureName = "f" + std::to_string(index) + "OF";
 				const boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
 				if (_opticalFactorsWriter.writeTexture(genDTO, textureName, mfl, outputDir.string()))
 					genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootVol.str() + "opticalFactors", textureName);
@@ -175,10 +170,10 @@ void FluidMaterialWriter::writeLuxCoreMaterial(	PhaseGeneralParametersDTO & genD
 }
 
 void FluidMaterialWriter::treat(PhaseGeneralParametersDTO & genDTO,
-							AirPhaseFunction & apf,
-							const phsdata::AirFunction * airFunction) const {
-	apf.readFileData(genDTO.lowerBandWavelength, genDTO.upperBandWavelength);
-	writeLuxCoreMaterial(genDTO, apf, airFunction);
+							const phsdata::AirFunction & airFunction) const {
+	AirPhaseFunction apf;
+	apf.readFileData(genDTO.lowerBandWavelength, genDTO.upperBandWavelength, airFunction);
+	writeLuxCoreMaterial(genDTO, apf, airFunction.indexFunction, &airFunction);
 }
 
 } // namespace phase
