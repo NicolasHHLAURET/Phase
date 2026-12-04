@@ -172,41 +172,32 @@ void Hapke1981MaterialWriter::writeLuxCoreMaterial(const phsdata::Hapke1981 & h,
 
     std::ostringstream valueW, valueC1, valueC2, valueC3, valueC4, valueH1, valueH2, valueKt, emissivity;
     valueW << setprecision(15);
-    valueW << wValue(0);
     luxcore::appendPerBandDuplicated(valueW, nbBands, wValue);
 
     valueC1 << setprecision(15);
-    valueC1 << c1Value(0);
     luxcore::appendPerBandDuplicated(valueC1, nbBands, c1Value);
 
     valueC2 << setprecision(15);
-    valueC2 << c2Value(0);
     luxcore::appendPerBandDuplicated(valueC2, nbBands, c2Value);
 
     valueC3 << setprecision(15);
-    valueC3 << c3Value(0);
     luxcore::appendPerBandDuplicated(valueC3, nbBands, c3Value);
 
     valueC4 << setprecision(15);
-    valueC4 << c4Value(0);
     luxcore::appendPerBandDuplicated(valueC4, nbBands, c4Value);
 
     valueH1 << setprecision(15);
-    valueH1 << h1Value(0);
     luxcore::appendPerBandDuplicated(valueH1, nbBands, h1Value);
 
     valueH2 << setprecision(15);
-    valueH2 << h2Value(0);
     luxcore::appendPerBandDuplicated(valueH2, nbBands, h2Value);
 
     valueKt << setprecision(15);
-    valueKt << ktValue(0);
     luxcore::appendPerBandDuplicated(valueKt, nbBands, ktValue);
 
     // Emissivity is forced to 1 (the real emissivity is computed in DART); it is zero
     // for the extra simulated bands (Q,U,V and PSI,PSII).
     emissivity << setprecision(15);
-    emissivity << 1.;
     luxcore::appendPerBandZeroPadded(emissivity, nbBands, [](unsigned int) { return 1.; });
 
     genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRoot + "w", valueW.str());

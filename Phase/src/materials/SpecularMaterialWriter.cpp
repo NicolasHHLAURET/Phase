@@ -129,28 +129,22 @@ void SpecularMaterialWriter::writeLuxCoreMaterial(const phsdata::Specular & s,
 
 	std::ostringstream valueNi, valueNt, valueR, valueT, valueTau, emissivity;
 	valueNi << setprecision(15);
-	valueNi << niValue(0);
 	luxcore::appendPerBandDuplicated(valueNi, nbBands, niValue);
 
 	valueNt << setprecision(15);
-	valueNt << ntValue(0);
 	luxcore::appendPerBandDuplicated(valueNt, nbBands, ntValue);
 
 	valueR << setprecision(15);
-	valueR << krValue(0);
 	luxcore::appendPerBandDuplicated(valueR, nbBands, krValue);
 
 	valueT << setprecision(15);
-	valueT << ktValue(0);
 	luxcore::appendPerBandDuplicated(valueT, nbBands, ktValue);
 
 	valueTau << setprecision(15);
-	valueTau << tauValue(0);
 	luxcore::appendPerBandDuplicated(valueTau, nbBands, tauValue);
 
 	// Emissivity is forced to 1 (the real emissivity is computed in DART); it is zero for the extra simulated bands (Q,U,V and PSI,PSII).
 	emissivity << setprecision(15);
-	emissivity << 1.;
 	luxcore::appendPerBandZeroPadded(emissivity, nbBands, [](unsigned int) { return 1.; });
 
 	genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRoot + "ni", valueNi.str());

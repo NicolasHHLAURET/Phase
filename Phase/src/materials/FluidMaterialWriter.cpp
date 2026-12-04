@@ -6,6 +6,8 @@
  */
 
 #include "materials/FluidMaterialWriter.hpp"
+#include "materials/LuxCoreMaterialOutput.hpp"
+#include <iomanip>
 
 #include <algorithm>
 #include <sstream>
@@ -35,48 +37,23 @@ void FluidMaterialWriter::processAll(	PhaseGeneralParametersDTO & genDTO) const 
 void FluidMaterialWriter::writeLuxCoreHenyeyGreensteinMaterial(PhaseGeneralParametersDTO & genDTO, const std::string & keyRootVol, const AirPhaseFunction & apf, const AirHenleyGreenstein & henyeyGreensteinLaw) const {
 	genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootVol + "type", "homogeneous_TTHG");
 	const vector<CoefficientHenleyGreenstein> coefficients = henyeyGreensteinLaw.getCoefficients();
+	const unsigned int nbBands = genDTO.numberOfSpectralBands;
+	auto aValue = [&coefficients](unsigned int sbi) { return coefficients[sbi].getCoefficientA(); };
+	auto g1Value = [&coefficients](unsigned int sbi) { return coefficients[sbi].getCoefficientG1(); };
+	auto g2Value = [&coefficients](unsigned int sbi) { return -coefficients[sbi].getCoefficientG2(); };
+	auto absorptionValue = [&apf](unsigned int sbi) { const double albedo = apf.getAlbedoForBand(sbi); return (1.0 - albedo) * apf.getSigmaForBand(sbi); };
+	auto scatteringValue = [&apf](unsigned int sbi) { return apf.getAlbedoForBand(sbi) * apf.getSigmaForBand(sbi); };
 	std::ostringstream aCoeffStream, g1CoeffStream, g2CoeffStream, absorptionStream, scatteringStream;
-	for (unsigned int sb = 0; sb < genDTO.numberOfSpectralBands; sb++) {
-		aCoeffStream << coefficients[sb].getCoefficientA() << " ";
-		g1CoeffStream << coefficients[sb].getCoefficientG1() << " ";
-		g2CoeffStream << -coefficients[sb].getCoefficientG2() << " ";
-		const double albedo = apf.getAlbedoForBand(sb);
-		const double sigma = apf.getSigmaForBand(sb);
-		absorptionStream << (1.0 - albedo) * sigma << " ";
-		scatteringStream << albedo * sigma << " ";
-	}
-
-	if (PhaseProperty::getPolarization()) {
-		// 3 * numberOfSpectralBands are added to simulate Q, U, V
-		// The optical properties are repeated in these bands
-		for (unsigned int stokesCompoent = 0; stokesCompoent < 3; ++stokesCompoent) {
-			for (unsigned int sb = 0; sb < genDTO.numberOfSpectralBands; sb++) {
-				aCoeffStream << coefficients[sb].getCoefficientA() << " ";
-				g1CoeffStream << coefficients[sb].getCoefficientG1() << " ";
-				g2CoeffStream << -coefficients[sb].getCoefficientG2() << " ";
-				const double albedo = apf.getAlbedoForBand(sb);
-				const double sigma = apf.getSigmaForBand(sb);
-				absorptionStream << (1.0 - albedo) * sigma << " ";
-				scatteringStream << albedo * sigma << " ";
-			}
-		}
-	}
-
-	if (PhaseProperty::getFluorescence()) {
-		// 2 * numberOfSpectralBands are added to simulate PSI and PSII
-		// The optical properties are repeated in these bands
-		for (unsigned int photoSystemIndex = 0; photoSystemIndex < 2; ++photoSystemIndex) {
-			for (unsigned int sb = 0; sb < genDTO.numberOfSpectralBands; sb++) {
-				aCoeffStream << coefficients[sb].getCoefficientA() << " ";
-				g1CoeffStream << coefficients[sb].getCoefficientG1() << " ";
-				g2CoeffStream << -coefficients[sb].getCoefficientG2() << " ";
-				const double albedo = apf.getAlbedoForBand(sb);
-				const double sigma = apf.getSigmaForBand(sb);
-				absorptionStream << (1.0 - albedo) * sigma << " ";
-				scatteringStream << albedo * sigma << " ";
-			}
-		}
-	}
+	aCoeffStream << setprecision(15);
+	luxcore::appendPerBandDuplicated(aCoeffStream, nbBands, aValue);
+	g1CoeffStream << setprecision(15);
+	luxcore::appendPerBandDuplicated(g1CoeffStream, nbBands, g1Value);
+	g2CoeffStream << setprecision(15);
+	luxcore::appendPerBandDuplicated(g2CoeffStream, nbBands, g2Value);
+	absorptionStream << setprecision(15);
+	luxcore::appendPerBandDuplicated(absorptionStream, nbBands, absorptionValue);
+	scatteringStream << setprecision(15);
+	luxcore::appendPerBandDuplicated(scatteringStream, nbBands, scatteringValue);
 
 	genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootVol + "asymmetry1", g1CoeffStream.str());
 	genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootVol + "asymmetry2", g2CoeffStream.str());
@@ -90,45 +67,20 @@ void FluidMaterialWriter::writeLuxCoreHenyeyGreensteinMaterial(PhaseGeneralParam
 void FluidMaterialWriter::writeLuxCoreRayleighMaterial(PhaseGeneralParametersDTO & genDTO, const std::string & keyRootVol, const AirPhaseFunction & apf, const AirRayleigh & rayleighLaw) const {
 	genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootVol + "type", "homogeneous_Rayleigh");
 	const vector<CoefficientRayleigh> coefficients = rayleighLaw.getCoefficients();
+	const unsigned int nbBands = genDTO.numberOfSpectralBands;
+	auto aValue = [&coefficients](unsigned int sbi) { return coefficients[sbi].getCoefficientA(); };
+	auto cValue = [&coefficients](unsigned int sbi) { return coefficients[sbi].getCoefficientC(); };
+	auto absorptionValue = [&apf](unsigned int sbi) { const double albedo = apf.getAlbedoForBand(sbi); return (1.0 - albedo) * apf.getSigmaForBand(sbi); };
+	auto scatteringValue = [&apf](unsigned int sbi) { return apf.getAlbedoForBand(sbi) * apf.getSigmaForBand(sbi); };
 	std::ostringstream aCoeffStream, cCoeffStream, absorptionStream, scatteringStream;
-	for (unsigned int sb = 0; sb < genDTO.numberOfSpectralBands; sb++) {
-		aCoeffStream << coefficients[sb].getCoefficientA() << " ";
-		cCoeffStream << coefficients[sb].getCoefficientC() << " ";
-		const double albedo = apf.getAlbedoForBand(sb);
-		const double sigma = apf.getSigmaForBand(sb);
-		absorptionStream << (1.0 - albedo) * sigma << " ";
-		scatteringStream << albedo * sigma << " ";
-	}
-
-	if (PhaseProperty::getPolarization()) {
-		// 3 * numberOfSpectralBands are added to simulate Q, U, V
-		// The optical properties are repeated in these bands
-		for (unsigned int stokesCompoent = 0; stokesCompoent < 3; ++stokesCompoent) {
-			for (unsigned int sb = 0; sb < genDTO.numberOfSpectralBands; sb++) {
-				aCoeffStream << coefficients[sb].getCoefficientA() << " ";
-				cCoeffStream << coefficients[sb].getCoefficientC() << " ";
-				const double albedo = apf.getAlbedoForBand(sb);
-				const double sigma = apf.getSigmaForBand(sb);
-				absorptionStream << (1.0 - albedo) * sigma << " ";
-				scatteringStream << albedo * sigma << " ";
-			}
-		}
-	}
-
-	if (PhaseProperty::getFluorescence()) {
-		// 2 * numberOfSpectralBands are added to simulate PSI and PSII
-		// The optical properties are repeated in these bands
-		for (unsigned int photoSystemIndex = 0; photoSystemIndex < 2; ++photoSystemIndex) {
-			for (unsigned int sb = 0; sb < genDTO.numberOfSpectralBands; sb++) {
-				aCoeffStream << coefficients[sb].getCoefficientA() << " ";
-				cCoeffStream << coefficients[sb].getCoefficientC() << " ";
-				const double albedo = apf.getAlbedoForBand(sb);
-				const double sigma = apf.getSigmaForBand(sb);
-				absorptionStream << (1.0 - albedo) * sigma << " ";
-				scatteringStream << albedo * sigma << " ";
-			}
-		}
-	}
+	aCoeffStream << setprecision(15);
+	luxcore::appendPerBandDuplicated(aCoeffStream, nbBands, aValue);
+	cCoeffStream << setprecision(15);
+	luxcore::appendPerBandDuplicated(cCoeffStream, nbBands, cValue);
+	absorptionStream << setprecision(15);
+	luxcore::appendPerBandDuplicated(absorptionStream, nbBands, absorptionValue);
+	scatteringStream << setprecision(15);
+	luxcore::appendPerBandDuplicated(scatteringStream, nbBands, scatteringValue);
 
 	genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootVol + "A", aCoeffStream.str());
 	genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootVol + "C", cCoeffStream.str());

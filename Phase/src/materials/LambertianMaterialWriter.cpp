@@ -218,7 +218,6 @@ void LambertianMaterialWriter::writeLuxCoreMaterial(	PhaseGeneralParametersDTO &
 	// Reflectance (kr or kd) and emissivity
 	std::ostringstream valueKr, valueKt, emissivity;
 	valueKr << setprecision(15);
-	valueKr << lambertianProperties[0].reflectance;
 	luxcore::appendPerBandDuplicated(valueKr, nbBands, [&lambertianProperties](unsigned int sbi) { return lambertianProperties[sbi].reflectance; });
 
 	emissivity << setprecision(15);
@@ -227,7 +226,6 @@ void LambertianMaterialWriter::writeLuxCoreMaterial(	PhaseGeneralParametersDTO &
 		const double e = 1 - lambertianProperties[sbi].reflectance - lambertianProperties[sbi].diffuseTransmittance;
 		return (std::abs(e) < 1e-15) ? 0.0 : e;
 	};
-	emissivity << emissivityValue(0);
 	// Emissivity is zero for the extra simulated bands (Q,U,V and PSI,PSII): they carry
 	// the optical properties, not thermal emission.
 	luxcore::appendPerBandZeroPadded(emissivity, nbBands, emissivityValue);
@@ -248,7 +246,6 @@ void LambertianMaterialWriter::writeLuxCoreMaterial(	PhaseGeneralParametersDTO &
 				return 0.;
 			return lambertianProperties[sbi].diffuseTransmittance / (1. - lambertianProperties[sbi].reflectance);
 		};
-		valueKt << ktValue(0);
 		luxcore::appendPerBandDuplicated(valueKt, nbBands, ktValue);
 		genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRoot + "kt", valueKt.str());
 	}

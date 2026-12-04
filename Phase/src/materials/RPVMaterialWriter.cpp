@@ -172,32 +172,25 @@ void RPVMaterialWriter::writeLuxCoreMaterial(const phsdata::RPVMulti & r,
 
     std::ostringstream valueR0, valueK, valueG, valueRc, valueKt, valueThetaMax, emissivity;
     valueR0 << setprecision(15);
-    valueR0 << r0Value(0);
     luxcore::appendPerBandDuplicated(valueR0, nbBands, r0Value);
 
     valueK << setprecision(15);
-    valueK << kValue(0);
     luxcore::appendPerBandDuplicated(valueK, nbBands, kValue);
 
     valueG << setprecision(15);
-    valueG << gValue(0);
     luxcore::appendPerBandDuplicated(valueG, nbBands, gValue);
 
     valueRc << setprecision(15);
-    valueRc << rcValue(0);
     luxcore::appendPerBandDuplicated(valueRc, nbBands, rcValue);
 
     valueKt << setprecision(15);
-    valueKt << ktValue(0);
     luxcore::appendPerBandDuplicated(valueKt, nbBands, ktValue);
 
     valueThetaMax << setprecision(15);
-    valueThetaMax << thetaMaxValue(0);
     luxcore::appendPerBandDuplicated(valueThetaMax, nbBands, thetaMaxValue);
 
     // Emissivity is forced to 1 (the real emissivity is computed in DART); it is zero for the extra simulated bands (Q,U,V and PSI,PSII).
     emissivity << setprecision(15);
-    emissivity << 1.;
     luxcore::appendPerBandZeroPadded(emissivity, nbBands, [](unsigned int) { return 1.; });
 
     genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRoot + "r0", valueR0.str());

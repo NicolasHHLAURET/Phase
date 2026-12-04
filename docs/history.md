@@ -635,3 +635,17 @@
     fluid functions in PhasePolarization.hpp (they used the removed accessors)
     and the stale 6-param processingAtmosphere declaration in Phase.hpp (the
     definition/call use 4 params). Behavior unchanged: same keys, indices, order.
+47. Fluid writers use the shared luxcore helpers + v0-duplication bug fix (this
+    session, owner-approved diagnostic): FluidMaterialWriter::writeLuxCoreHenyey-
+    GreensteinMaterial and ::writeLuxCoreRayleighMaterial now build their
+    coefficient/absorption/scattering streams with phase::luxcore::appendPerBand-
+    Duplicated (setprecision(15), per-band lambdas) instead of the hand-rolled
+    base loop + polarization/fluorescence repeat blocks -- same values, same
+    extra-band order, same output format as the surface writers. BUG FIX
+    (owner-found): the surface writers seeded each stream with `os << v(0);`
+    before appendPerBandDuplicated/ZeroPadded, which already loops over ALL
+    bands -- band 0 was emitted twice (emissivity: 1. twice). The 33 seed lines
+    removed from Lambertian (3), RPV (7), Hapke1981 (9), Hapke2012 (8),
+    Specular (6); the fluid writers never had the seed. Streams now start with
+    a leading space (" v0 v1 ..."), harmless for whitespace-tokenized LuxCore
+    properties. Output values otherwise unchanged.
