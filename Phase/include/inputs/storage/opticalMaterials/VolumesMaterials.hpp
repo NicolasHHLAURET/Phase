@@ -21,6 +21,17 @@ class VolumesMaterials {
 public:
 std::vector<std::shared_ptr<UnderstoryMulti> > understoryMultiFunctions;
 std::vector<std::shared_ptr<AirFunction> > airMultiFunctions;
+
+// Smallest index not used by any air function (0 if none): used to seed the
+// BOA atmosphere counter above the XML fluid indices (unique but not
+// necessarily contiguous).
+unsigned int nextFreeAirIndex() const {
+	unsigned int next = 0;
+	for (const std::shared_ptr<AirFunction> & f : airMultiFunctions)
+		if (f && f->indexFunction >= next)
+			next = f->indexFunction + 1;
+	return next;
+}
 int integrationStepOnTheta = 1;
 int integrationStepOnPhi = 10;
 

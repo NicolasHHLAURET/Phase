@@ -79,12 +79,12 @@
   (item 38); the v6 templates give Hapke its own OF subtree, and the v6
   writers (OpticalFactorsTextureWriter, h1981<i>OF / lambertian textures)
   replace that old buggy call.
-- INDEX VALIDATION (idea, owner 2026-12-02, from item 42): the v6 template
-  default indexFunction=-1 is an upstream error placeholder; after all
-  materials are read, validate that indexFunction values are unique per type
-  (not necessarily contiguous) and re-index anything inconsistent -- same
-  strategy as _nextEquivalentLambertianIndex. Apply when the Atmosphere/BOA
-  block is reworked (steps 3-4).
+- INDEX VALIDATION: DONE (item 49). PhaseDAO::validateMaterialIndices runs after
+  parseOpticalMaterials and reassigns invalid (XML -1 -> UINT_MAX) or duplicated
+  indexFunction values per material group (surface type / understory / air) to the
+  smallest unused index, with a cerr warning. The equivalent-lambertian and BOA
+  counters are seeded above the max real index (nextFreeIndexOfType /
+  nextFreeAirIndex), so sparse unique indices cannot collide.
 - PHASEPROPERTY GLOBAL STATICS CLEANUP (end of v6 modernization): counts and
   flags still read from PhaseProperty statics must come from the phsdata
   DTOs (genDTO._surfaceMaterials etc.) instead. DONE for the model counts

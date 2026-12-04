@@ -1137,7 +1137,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 		if (atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer) {
 			phase::OpticalFactorsTextureWriter opticalFactorsWriter;
 			phase::FluidMaterialWriter fluidWriter(opticalFactorsWriter);
-			unsigned int nextAirFunctionIndex = genDTO._volumesMaterials.airMultiFunctions.size();
+			unsigned int nextAirFunctionIndex = genDTO._volumesMaterials.nextFreeAirIndex();
 			// Ajouter cles vers index de fonction phase d'air dans BOA
 			outCoeffSpecProperties << pkmg.cleFonctionPhaseAirMoleculesIndice() << nextAirFunctionIndex << endl;
 			fluidWriter.writeLuxCoreMaterial(genDTO, boaMoleculePhaseFunction, nextAirFunctionIndex, nullptr);

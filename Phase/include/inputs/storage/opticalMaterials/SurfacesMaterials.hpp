@@ -28,6 +28,17 @@ unsigned int countOfType(const SurfaceFunction::Type & type) const {
 	return count;
 }
 
+// Smallest index not used by any function of the given type (0 if none):
+// used to seed running counters (e.g. equivalent-lambertian names) above the
+// real indices, which are unique per type but not necessarily contiguous.
+unsigned int nextFreeIndexOfType(const SurfaceFunction::Type & type) const {
+	unsigned int next = 0;
+	for (const std::shared_ptr<SurfaceFunction> & f : surfaceOpticalFunctions)
+		if (f && f->getType() == type && f->indexFunction >= next)
+			next = f->indexFunction + 1;
+	return next;
+}
+
 void loadFromParameters(const std::string& prefix) {
 	// Lambertians
 	if (DartSAParameters::exists(prefix + ".LambertianMultiFunctions")) {

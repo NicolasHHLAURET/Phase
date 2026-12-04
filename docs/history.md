@@ -660,3 +660,15 @@
     nbSpectralBands config key uses multiplicative modeFactor (pol x4, fluo x3)
     while the streams/OF use additive 1+3 / 1+2 -- pol and fluo are strictly
     exclusive in the custom LuxCore for now, quirk out of scope.
+49. INDEX VALIDATION fool's guard (this session, owner-approved diagnostic):
+    new PhaseDAO::validateMaterialIndices(genDTO), called in readMaterials()
+    right after parseOpticalMaterials (before any writer runs). Per material
+    group (each surface Type, UnderstoryMulti, AirFunction), any indexFunction
+    that is the XML -1 placeholder (parsed as UINT_MAX) or duplicated is
+    reassigned to the smallest unused index, with a cerr warning naming the
+    material and old->new index; the first occurrence of a duplicate keeps it.
+    Well-formed XML -> no change, no output. Related counter fixes (real
+    collision risk with sparse-but-unique indices): equivalent-lambertian
+    counter now seeded from SurfacesMaterials::nextFreeIndexOfType(Lambertian)
+    (max index + 1) instead of countOfType, and the BOA atmosphere counter from
+    VolumesMaterials::nextFreeAirIndex() instead of airMultiFunctions.size().

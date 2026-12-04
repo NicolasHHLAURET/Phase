@@ -388,7 +388,7 @@ void VegetationMaterialWriter::processAll(	PhaseGeneralParametersDTO & genDTO,
 
 	// Equivalent lambertians are numbered after the real lambertian materials
 	// (same base as the old PhaseProperty static counter, now from phsdata).
-	_nextEquivalentLambertianIndex = genDTO._surfaceMaterials.countOfType(phsdata::SurfaceFunction::Type::Lambertian);
+	_nextEquivalentLambertianIndex = genDTO._surfaceMaterials.nextFreeIndexOfType(phsdata::SurfaceFunction::Type::Lambertian);
 
 	// FoliarComputation and LADComputation hold references into foliarModel:
 	// foliarModel is declared first so that it is destroyed last.

@@ -228,6 +228,7 @@ public:
 
 private:
 	static void parseOpticalMaterials(PhaseGeneralParametersDTO & genDTO);
+	static void validateMaterialIndices(PhaseGeneralParametersDTO & genDTO);
 	static void parseEmissionMaterials(PhaseGeneralParametersDTO & genDTO);
 	static phsdata::DirectEmission parseDirectEmission(const string & header, int idx);
 	static phsdata::IlluminationRatio parseIlluminationRatio(const string & header, int idx);

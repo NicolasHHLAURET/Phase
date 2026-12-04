@@ -132,6 +132,7 @@ bool PhaseDAO::readPhaseParameters(PhaseGeneralParametersDTO & genDTO) {
 void PhaseDAO::readMaterials(PhaseGeneralParametersDTO & genDTO) {
 	DartSAParameters::openFile("materials.xml");
 	parseOpticalMaterials(genDTO);
+	validateMaterialIndices(genDTO);
 	parseEmissionMaterials(genDTO);
 	DartSAParameters::terminate();
 }
