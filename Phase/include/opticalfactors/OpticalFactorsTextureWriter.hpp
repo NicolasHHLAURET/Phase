@@ -27,7 +27,7 @@ private:
                         const phsdata::MultiplicativeFactorList & mfl,
                         const std::string & outputFolder) const;
     bool fillFromOpticalFactorFile(std::vector<float> & flatMatrix, const phsdata::OpticalFactorMatrix & ofm,
-                                  unsigned int nbBands, unsigned int bandOffset, bool replicate) const;
+                                  unsigned int nbRealBands, unsigned int bandStride, unsigned int bandOffset, bool replicate) const;
     const phsdata::OpticalFactorMatrix * referenceMatrix(const phsdata::MultiplicativeFactorList & mfl) const;
     unsigned int referenceNbVoxels(const phsdata::MultiplicativeFactorList & mfl) const;
     void writeVoxelKeys(PhaseGeneralParametersDTO & genDTO, const std::string & keyRoot,

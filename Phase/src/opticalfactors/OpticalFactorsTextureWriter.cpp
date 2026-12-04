@@ -7,6 +7,7 @@
 
 #include "libDartEnv.h"
 #include "opticalfactors/OpticalFactorsTextureWriter.hpp"
+#include "materials/LuxCoreMaterialOutput.hpp"
 
 namespace phase {
 bool OpticalFactorsTextureWriter::writeTexture(PhaseGeneralParametersDTO & genDTO,
@@ -38,11 +39,17 @@ bool OpticalFactorsTextureWriter::writeBinaryFile(PhaseGeneralParametersDTO & ge
 	if (nbVoxels == 0)
 		return false;
 
+	// The binary is padded like the other per-band LuxCore properties (see
+	// luxcore::appendPerBandDuplicated): the extra simulated bands (Q,U,V when
+	// polarization is on, PSI,PSII when fluorescence is on) duplicate the real bands.
+	const unsigned int nbExtra = luxcore::nbExtraSimulatedBands();
+	const unsigned int totalBands = nbBands * (1 + nbExtra);
+
 	// Layout: voxel-major, bands interleaved. Defaults to 1. (neutral factor).
-	std::vector<float> interleavedFlatMatrix(nbVoxels * nbBands, 1.f);
+	std::vector<float> interleavedFlatMatrix(nbVoxels * totalBands, 1.f);
 
 	if (mfl.useSameOpticalFactorMatrixForAllBands) {
-		if (!fillFromOpticalFactorFile(interleavedFlatMatrix, *mfl.bandCommonOpticalFactors, nbBands, 0, true))
+		if (!fillFromOpticalFactorFile(interleavedFlatMatrix, *mfl.bandCommonOpticalFactors, nbBands, totalBands, 0, true))
 			return false;
 	} else {
 		// The current XML organization mistakenly allows the user to define different voxelNumber and
@@ -51,10 +58,17 @@ bool OpticalFactorsTextureWriter::writeBinaryFile(PhaseGeneralParametersDTO & ge
 		for (unsigned int bandIndex = 0; bandIndex < nbBands && bandIndex < mfl.factors.size(); bandIndex++) {
 			const phsdata::MultiplicativeFactor & currentMF = *(mfl.factors[bandIndex]);
 			if (currentMF.useOpticalFactorMatrix && currentMF.opticalFactorMatrix.is_initialized())
-				if (!fillFromOpticalFactorFile(interleavedFlatMatrix, *currentMF.opticalFactorMatrix, nbBands, bandIndex, false))
+				if (!fillFromOpticalFactorFile(interleavedFlatMatrix, *currentMF.opticalFactorMatrix, nbBands, totalBands, bandIndex, false))
 					return false;
 		}
 	}
+
+	// Duplicate the real bands into each extra simulated band slot.
+	for (unsigned int repeat = 1; repeat <= nbExtra; ++repeat)
+		for (unsigned int voxelIndex = 0; voxelIndex < nbVoxels; ++voxelIndex)
+			for (unsigned int bandIndex = 0; bandIndex < nbBands; ++bandIndex)
+				interleavedFlatMatrix[voxelIndex * totalBands + repeat * nbBands + bandIndex] =
+						interleavedFlatMatrix[voxelIndex * totalBands + bandIndex];
 
 	createDirectory(outputFolder);
 	boost::filesystem::path outputPath(outputFolder);
@@ -64,11 +78,14 @@ bool OpticalFactorsTextureWriter::writeBinaryFile(PhaseGeneralParametersDTO & ge
 	return true;
 }
 
-// Reads one OFM's file into interleavedFlatMatrix (layout: voxel-major, bands interleaved).
-// bandMask: for the common matrix, all bands get the same value; otherwise only bandOffset's slot is filled.
+// Reads one OFM's file into interleavedFlatMatrix (layout: voxel-major, bands interleaved,
+// bandStride = total bands per voxel including the extra simulated bands). Only the real
+// band slots are filled: for the common matrix, all nbRealBands slots get the same value;
+// otherwise only bandOffset's slot is filled.
 bool OpticalFactorsTextureWriter::fillFromOpticalFactorFile(std::vector<float> & interleavedFlatMatrix,
 							   const phsdata::OpticalFactorMatrix & ofm,
-							   unsigned int numberOfSpectralBands,
+							   unsigned int nbRealBands,
+							   unsigned int bandStride,
 							   unsigned int bandOffset,
 							   bool replicateAcrossBands) const {
 	const std::string inputFilePath = DartEnv::getFilePathForRead(INPUT_DIR, ofm.opticalFactorMatrixFile);
@@ -80,14 +97,14 @@ bool OpticalFactorsTextureWriter::fillFromOpticalFactorFile(std::vector<float> &
 
 	float value;
 	unsigned int voxelIndex = 0;
-	const unsigned int nbVoxels = static_cast<unsigned int>(interleavedFlatMatrix.size()) / numberOfSpectralBands;
+	const unsigned int nbVoxels = static_cast<unsigned int>(interleavedFlatMatrix.size()) / bandStride;
 	// Ignore values from the file outside the matrix range.
 	while (voxelIndex < nbVoxels && influx >> value) {
 		if (replicateAcrossBands) {
-			for (unsigned int bandIndex = 0; bandIndex < numberOfSpectralBands; bandIndex++)
-				interleavedFlatMatrix[voxelIndex * numberOfSpectralBands + bandIndex] = value;
+			for (unsigned int bandIndex = 0; bandIndex < nbRealBands; bandIndex++)
+				interleavedFlatMatrix[voxelIndex * bandStride + bandIndex] = value;
 		} else {
-			interleavedFlatMatrix[voxelIndex * numberOfSpectralBands + bandOffset] = value;
+			interleavedFlatMatrix[voxelIndex * bandStride + bandOffset] = value;
 		}
 		++voxelIndex;
 	}

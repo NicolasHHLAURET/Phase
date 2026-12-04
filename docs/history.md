@@ -649,3 +649,14 @@
     Specular (6); the fluid writers never had the seed. Streams now start with
     a leading space (" v0 v1 ..."), harmless for whitespace-tokenized LuxCore
     properties. Output values otherwise unchanged.
+48. OF texture pol/fluo padding (this session, owner-approved diagnostic):
+    OpticalFactorsTextureWriter::writeBinaryFile now allocates
+    nbVoxels * nbBands * (1 + luxcore::nbExtraSimulatedBands()) floats and, after
+    filling the real band slots, duplicates the real bands into each extra
+    simulated band slot (voxel-major, bands interleaved; stride = totalBands).
+    fillFromOpticalFactorFile takes (nbRealBands, bandStride, bandOffset) and only
+    fills real-band slots. No pol/fluo -> binary byte-identical to before. Covers
+    all 7 material writers (single writeTexture path). Note (owner): the
+    nbSpectralBands config key uses multiplicative modeFactor (pol x4, fluo x3)
+    while the streams/OF use additive 1+3 / 1+2 -- pol and fluo are strictly
+    exclusive in the custom LuxCore for now, quirk out of scope.

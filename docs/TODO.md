@@ -119,6 +119,13 @@
   consistency (item 20). Open question: what are the Bottom OFs for?
   Compare with PhaseOld/ and the templates; decide whether bottom-face
   outputs must use the Bottom list.
+- AIRPHASEFUNCTION OWN DB LOADING (owner question, non-critical, after full v6
+  upgrade): why does AirPhaseFunction use its own database loading
+  (AirPhaseFunctionFileLoader + the DartEnv::getDatabasePath quirk in
+  readFileData) instead of the shared database path used by the other materials?
+- AIRPHASEFUNCTION OWN INTERPOLATION (owner question, non-critical, after full v6
+  upgrade): why does AirPhaseFunction have its own computeTrapezeInterpolation
+  instead of the shared interpolation used by the rest of the code?
 - PhaseOld/ (added in 9dc5a2f) = code of Phase before the factorization, kept
   for old-vs-new comparison and validation (bugs, unintended behavior
   changes, new behaviors to document).
