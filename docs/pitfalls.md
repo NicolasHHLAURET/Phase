@@ -1,7 +1,8 @@
-## Pitfalls encountered (do not rediscover)
+# Pitfalls encountered (do not rediscover)
 
-- Chat transfer of patches is lossy in TWO ways (see the "Patch transfer
-  protocol" section at the end of this file):
+- Chat transfer of patches is lossy in TWO ways (see the Patch transfer
+  protocol in the AICommunications repo,
+  [docs/transfer-protocol.md](https://github.com/NicolasHHLAURET/AICommunications/blob/main/docs/transfer-protocol.md)):
   (a) receiver-side whitespace mangling: tabs in pasted plain patches become
       spaces or a literal "\t" (observed on the test patch committed in
       b708ea6: git am "Corrupt patch at line 59", git apply "corrupt patch at
@@ -117,7 +118,8 @@
       re-sending") and let the owner decide. Iterative repair works
       (9 bad lines -> 2 -> 0).
 - Sessions cannot push to GitHub (connector disabled). Delivery = patches per
-  the protocol below; the owner pushes, sessions fetch anonymously.
+  the transfer protocol (AICommunications repo, docs/transfer-protocol.md);
+  the owner pushes, sessions fetch anonymously.
 - fresh CMake configure fails if find_package(Boost) has no COMPONENTS:
   Boost::filesystem etc. only exist when requested. Boost::lexical_cast does
   NOT exist as a target (header-only): use Boost::boost.

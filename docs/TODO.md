@@ -1,4 +1,4 @@
-## Known TODOs / open points (next sessions)
+# Known TODOs / open points (next sessions)
 
 - EQUIVALENT-LAMBERTIAN FROM VEGETATION: DONE (this session). treatFoliar now
   builds front/back PropertyLambertian vectors and calls the public
@@ -145,4 +145,4 @@
   redundant, and what consumers (incl. LuxCore) still read. Linked to the
   WRITEFOLIAR OUTPUT KEYS task. Note FluidMaterialWriter::processAll still
   takes pkmg/outCoeffSpecProperties but no longer uses them.
-  
+

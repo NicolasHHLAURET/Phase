@@ -1,4 +1,4 @@
-## History of the rework (what was done, in order)
+# History of the rework (what was done, in order)
 
 1. Modern top-level CMakeLists.txt (C++17, find_package, incremental module
    inclusion: modules without CMakeLists.txt are skipped with a message).

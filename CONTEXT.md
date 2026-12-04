@@ -3,6 +3,14 @@
 This file is the handoff between working sessions. Update it at the end of each
 session. Sections marked STATE reflect the last verified build.
 
+## Documents
+
+- [docs/TODO.md](docs/TODO.md) -- open points for the next sessions
+- [docs/history.md](docs/history.md) -- session log (what was done, in order)
+- [docs/pitfalls.md](docs/pitfalls.md) -- patch-transfer corruption modes (do not rediscover)
+- Patch transfer protocol: [docs/transfer-protocol.md](https://github.com/NicolasHHLAURET/AICommunications/blob/main/docs/transfer-protocol.md)
+  in the AICommunications repo
+
 ## Goal
 
 Refactor this old C/C++ DART module ("Phase", phase-function computation for
@@ -20,10 +28,10 @@ Decisions taken by the owner:
 - Libraries stay separate for now; dead-code removal comes last.
 - Patch-based delivery: sessions have no GitHub connector and cannot push
   (anonymous clone/fetch of this public repo works, push does not), so changes
-  are delivered as patches pasted in chat. Follow the "Patch transfer
-  protocol" section at the end of this file: small PLAIN-TEXT patches verified
-  by `git apply --check` + post-am tree hash, a push-back repair loop on any
-  mismatch, and chunked base64 only as a fallback.
+  are delivered as patches pasted in chat. Follow the Patch transfer protocol
+  in the AICommunications repo (see Documents above): small PLAIN-TEXT
+  patches verified by `git apply --check` + post-am tree hash, a push-back
+  repair loop on any mismatch, and chunked base64 only as a fallback.
 
 ## Build state (last verified)
 
@@ -53,8 +61,9 @@ Sandbox notes for rebuilding the prefix (no root available):
 ## Session handoff checklist (for AI agents)
 
 1. `git fetch origin` (anonymous fetch works; push does NOT -- no connector,
-   org/workspace policy blocks it). Read this file end-to-end, then
-   `git log --oneline -10`.
+   org/workspace policy blocks it). Read this file end-to-end plus
+   docs/TODO.md and docs/pitfalls.md (and the transfer protocol in the
+   AICommunications repo), then `git log --oneline -10`.
 2. Work in an anonymous clone of https://github.com/NicolasHHLAURET/Phase
    (e.g. /workspace/Phase). The GitHub connector cannot be enabled from a
    session; do not try ask_enable_connector (only pubmed is listed).
@@ -69,8 +78,10 @@ Sandbox notes for rebuilding the prefix (no root available):
    files in transfer/failed/ of the AICommunications repo (clone
    https://github.com/NicolasHHLAURET/AICommunications.git) and follow
    protocol point 3/5.
-5. Update this file at the end of each session (history item + TODOs +
-   pitfalls); it is the only handoff between sessions.
+5. Update the handoff docs at the end of each session (new item in
+   docs/history.md + open points in docs/TODO.md + new pitfalls in
+   docs/pitfalls.md); together with this file they are the only handoff
+   between sessions.
 6. Build only if needed: no DART_DEPS_PREFIX in a fresh sandbox; see "Build
    state" for rebuilding it (foreground single command, no background).
 7. DIAGNOSTIC FIRST (owner rule, 2026-11-26): for multi-step tasks, do the
