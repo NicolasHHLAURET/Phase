@@ -88,8 +88,9 @@ public:
 
 	static void parseAtmosphere(PhaseGeneralParametersDTO & genDTO);
 
-	static bool readAtmosphereParameters(PhaseGeneralParametersDTO & genDTO, AtmosphereParameters& atmosphereParameters);
-	static bool readAtmosphereParametersXML(PhaseGeneralParametersDTO & genDTO, AtmosphereParameters& atmosphereParameters);
+	// Phase-1 adapter: maps genDTO._atmosphere onto the legacy AtmosphereParameters
+	// for the callees not yet migrated (phase 2, see docs/TODO.md).
+	static void mapLegacyAtmosphereParameters(const PhaseGeneralParametersDTO & genDTO, AtmosphereParameters& atmosphereParameters);
 
 	static void parseSources(PhaseGeneralParametersDTO & genDTO);
 

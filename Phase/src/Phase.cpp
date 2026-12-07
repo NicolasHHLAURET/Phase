@@ -976,39 +976,44 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 	for (unsigned int spectralBandIndex = 0; spectralBandIndex < skylVector.size(); spectralBandIndex++) {
 		PhaseProperty::setMeanSKYL(spectralBandIndex, skylVector[spectralBandIndex]);
 	}
-	AtmosphereParameters atmosphereParameters;
-	setDefaultAtmosphereParameters(atmosphereParameters);
 	cout << "   -> Reading atmosphere.xml" << endl;
-	EXIT_IF(!PhaseDAO::readAtmosphereParameters(genDTO, atmosphereParameters), "");
+	phsdata::Atmosphere & atm = genDTO._atmosphere;
+	if (atm.transferTOAtoBOA == 2)
+		genDTO.atmosphereRTmode = atm.atmosphericRadiativeTransfer;
 
-	const vector<DirectionCartesienne> & listDirections = genDTO._directionSet[atmosphereParameters._directionSetIndex]._directions;
+	const vector<DirectionCartesienne> & listDirections = genDTO._directionSet[atm.directionSetLink.indexDirectionSetLink]._directions;
 
-	genDTO.computationMethodTOAtoBOA = atmosphereParameters.computationMethodTOAtoBOA; // transfer this parameter for dart lux atmos
+	genDTO.computationMethodTOAtoBOA = atm.transferTOAtoBOA; // transfer this parameter for dart lux atmos
 
 	const phsdata::NodeIlluminationMode & illuminationMode = genDTO._sources.primaryIlluminationSource.nodeIlluminationMode;
-	atmosphereParameters.fullyPrecomputed = (atmosphereParameters.computationMethodTOAtoBOA == 2 && illuminationMode.irradianceMode == 2
-			&& genDTO._atmosphere.hasImportedTransferFunctionsFile && !illuminationMode.illuminationFileName.empty() && illuminationMode.hasFtiFile);
+	atm.fullyPrecomputed = (atm.transferTOAtoBOA == 2 && illuminationMode.irradianceMode == 2
+			&& atm.hasImportedTransferFunctionsFile && !illuminationMode.illuminationFileName.empty() && illuminationMode.hasFtiFile);
 
-	if (genDTO.radiativeTransferMethod == PhaseGeneralParametersDTO::LIDAR && atmosphereParameters.fullyPrecomputed) {
+	if (genDTO.radiativeTransferMethod == PhaseGeneralParametersDTO::LIDAR && atm.fullyPrecomputed) {
 		cerr << "Error: LiDAR can not be simulated with precomputed atmospheric radiative transfer files." << endl;
 		cerr << "       Atmosphere simulation has been disabled" << endl;
-		atmosphereParameters.computationMethodTOAtoBOA = 0;
+		atm.transferTOAtoBOA = 0;
 	}
 
 	if (genDTO.radiativeTransferMethod == PhaseGeneralParametersDTO::LIDAR && genDTO.computationMethodTOAtoBOA == 2) {
 		// LiDAR atmosphere's simulation is only performed with Monte-Carlo mode.
 		genDTO.atmosphereRTmode = 1;
 	}
+	// Legacy adapter for the callees still on AtmosphereParameters (phase 2 migrates
+	// them to phsdata::Atmosphere, see docs/TODO.md).
+	AtmosphereParameters legacyAtmosphereParameters;
+	setDefaultAtmosphereParameters(legacyAtmosphereParameters);
+	PhaseDAO::mapLegacyAtmosphereParameters(genDTO, legacyAtmosphereParameters);
 	PhaseProperty::setIsComputedIrradianceBottomOfAtmosphereCheck(false);
 	bool isAtmosphereDatabaseCheck = false;
 
 	string irradianceDatabasePath = "";
 	string atmosphereDatabaseName = "";
 
-	if (PhaseProperty::getIrradianceFromDatabaseComputationMethod() == 0 || atmosphereParameters.isAtmosphereDatabase == 1) {
+	if (PhaseProperty::getIrradianceFromDatabaseComputationMethod() == 0 || atm.typeOfAtmosphere == 1) {
 
-		if (!atmosphereParameters.databaseName.empty()) {
-			atmosphereDatabaseName = atmosphereParameters.databaseName;
+		if (!atm.databaseName.empty()) {
+			atmosphereDatabaseName = atm.databaseName;
 			string atmosphereDatabasePath = DartEnv::getDatabasePath(atmosphereDatabaseName) + atmosphereDatabaseName;
 			PhaseProperty::setAtmosphericDatabasePath(atmosphereDatabasePath);
 			isAtmosphereDatabaseCheck = true;
@@ -1029,7 +1034,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 			PhaseProperty::getIdsInAtmosphericTablesMultiThread();
 		} else {
 			if (isAtmosphereDatabaseCheck) {
-				PhaseProperty::getIdsInAtmosphericTablesFromGasTable(atmosphereParameters);
+				PhaseProperty::getIdsInAtmosphericTablesFromGasTable(legacyAtmosphereParameters);
 			}
 		}
 	}
@@ -1079,23 +1084,23 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 		}
 	}
 	/* Traitement Atmosphere  */
-	if (atmosphereParameters.isAtmosphereDefined == 1 || atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer) {
+	if (atm.isAtmosphereDefined() || atm.isRadiativeTransfertInBottomAtmosphereDefined) {
 		AirPhaseFunction boaMoleculePhaseFunction;
 		vector<AirPhaseFunction> boaAerosolPhaseFunction;
 		cout << "   -> Loading atmosphere parameters.." << endl;
-		if (atmosphereParameters.isAtmosphereDatabase == 1) {
+		if (atm.typeOfAtmosphere == 1) {
 			if (isAtmosphereDatabaseCheck) {
 				cout << "   -> with database" << endl;
-				cout << "   -> number of aerosol  " << atmosphereParameters.numberOfAerosol << endl;
-				executeAtmosphereWithDatabase(genDTO, atmosphereParameters, boaMoleculePhaseFunction, boaAerosolPhaseFunction, listDirections);
+				cout << "   -> number of aerosol  " << atm.numberOfAerosol() << endl;
+				executeAtmosphereWithDatabase(genDTO, legacyAtmosphereParameters, boaMoleculePhaseFunction, boaAerosolPhaseFunction, listDirections);
 
-				if (!atmosphereParameters.fullyPrecomputed
-						&& ((PhaseProperty::getComputationMethodeOfToaToBoa() == 2) || atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer)) {
+				if (!atm.fullyPrecomputed
+						&& ((PhaseProperty::getComputationMethodeOfToaToBoa() == 2) || atm.isRadiativeTransfertInBottomAtmosphereDefined)) {
 					if (genDTO.atmosphereRTmode == 1)
 					{
 						// Disable atmosphere phase function computation
 					} else {
-						PhaseProperty::atmospherePhaseFunction(listDirections, genDTO.solarDirection, atmosphereParameters.minimumNumberOfDivisions);
+						PhaseProperty::atmospherePhaseFunction(listDirections, genDTO.solarDirection, atm.minNumberOfDivisions());
 						PhaseProperty::writeAtmospherePhaseFunction(listDirections);
 						if (PhaseProperty::getPolarization()) {
 							for (unsigned int spectralBandIndex = 0; spectralBandIndex < PhaseProperty::getNumberOfSpectralBands(); spectralBandIndex++) {
@@ -1111,18 +1116,18 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 			boaAerosolPhaseFunction.resize(1);
 			cout << "   -> without database" << endl;
 #ifdef DART_WITH_NETCDF
-			executeAtmosphereNcWithoutDatabase(atmosphereParameters, boaMoleculePhaseFunction, boaAerosolPhaseFunction[0], listDirections, genDTO.solarDirection);
+			executeAtmosphereNcWithoutDatabase(legacyAtmosphereParameters, boaMoleculePhaseFunction, boaAerosolPhaseFunction[0], listDirections, genDTO.solarDirection);
 #else
 			cerr << "Atmosphere without database requires a build with DART_WITH_NETCDF enabled" << endl;
 #endif
 
-			if (!atmosphereParameters.fullyPrecomputed
-					&& ((PhaseProperty::getComputationMethodeOfToaToBoa() == 2) || atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer)) {
+			if (!atm.fullyPrecomputed
+					&& ((PhaseProperty::getComputationMethodeOfToaToBoa() == 2) || atm.isRadiativeTransfertInBottomAtmosphereDefined)) {
 				if (genDTO.atmosphereRTmode == 1)
 				{
 					// Disable atmosphere phase function computation
 				} else {
-					PhaseProperty::atmospherePhaseFunction(listDirections, genDTO.solarDirection, atmosphereParameters.minimumNumberOfDivisions);
+					PhaseProperty::atmospherePhaseFunction(listDirections, genDTO.solarDirection, atm.minNumberOfDivisions());
 					PhaseProperty::writeAtmospherePhaseFunction(listDirections);
 					if (PhaseProperty::getPolarization()) {
 						for (unsigned int spectralBandIndex = 0; spectralBandIndex < PhaseProperty::getNumberOfSpectralBands(); spectralBandIndex++) {
@@ -1138,7 +1143,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 		// locally (LuxCore volume keys written here) and NOT returned to the caller:
 		// indices continue after the XML fluids (same strategy as
 		// VegetationMaterialWriter::_nextEquivalentLambertianIndex).
-		if (atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer) {
+		if (atm.isRadiativeTransfertInBottomAtmosphereDefined) {
 			phase::OpticalFactorsTextureWriter opticalFactorsWriter;
 			phase::FluidMaterialWriter fluidWriter(opticalFactorsWriter);
 			unsigned int nextAirFunctionIndex = genDTO._volumesMaterials.nextFreeAirIndex();

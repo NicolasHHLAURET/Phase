@@ -113,6 +113,34 @@ public:
 	double zHA = 0.0;
 	double hCFHA = 0.0;
 
+	// Runtime/derived values (not read from XML), filled by processingAtmosphere
+	// and the atmosphere writers. Kept here so the callees still on the legacy
+	// AtmosphereParameters can migrate to this struct incrementally (phase 2,
+	// see docs/TODO.md).
+	bool fullyPrecomputed = false;
+	int numberOfAbsorbingGas = 0;
+	double hgG1 = 0.0;
+	double hgG2 = 0.0;
+	double hgA = 0.0;
+	bool aerosolProfil = true;
+	double mus = 0.0;
+	double muPrimeGaz = 0.0;
+	double muPrimeAerosols = 0.0;
+	double mPrimeGaz = 0.0;
+	double mPrimeAerosols = 0.0;
+	std::vector<double> mPrimeGazPerDirection;
+	std::vector<double> mPrimeAerosolsPerDirection;
+
+	bool isAtmosphereDefined() const {
+		return transferTOAtoBOA != 0;
+	}
+	unsigned int numberOfAerosol() const {
+		return (unsigned int) aerosols.size();
+	}
+	unsigned int minNumberOfDivisions() const {
+		return aerosols.empty() ? 2u : aerosols[0].minimumNumberOfDivisions;
+	}
+
 	void loadFromParameters(const std::string & prefix) {
 		transferTOAtoBOA = DartSAParameters::get<int>(prefix + ".transfer_TOAtoBOA");
 		if (DartSAParameters::exists(prefix + ".indexTypeLink"))
@@ -144,6 +172,9 @@ public:
 				gasOpticalDepth = DartSAParameters::get<double>(propertyPrefix + ".gasOpticalDepth");
 				gasScaleFactor = DartSAParameters::get<double>(propertyPrefix + ".gasScaleFactor");
 				transmittanceOfGases = DartSAParameters::get<double>(propertyPrefix + ".transmittanceOfGases");
+				hgG1 = g1;
+				hgG2 = g2;
+				hgA = a_HG;
 				if (DartSAParameters::exists(propertyPrefix + ".courbureTerre"))
 					courbureTerre = DartSAParameters::get<bool>(propertyPrefix + ".courbureTerre");
 				if (DartSAParameters::exists(propertyPrefix + ".pointMilieu"))

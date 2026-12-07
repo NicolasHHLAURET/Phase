@@ -720,3 +720,22 @@
     hasIlluminationFile / hasFtiFile are removed; fullyPrecomputed in
     processingAtmosphere now reads genDTO._sources directly. genDTO.sceneAltitude
     staging remains (sceneGeometry reader is a later task).
+52. PHASE 1 OF AtmosphereParameters REMOVAL (this session, owner-approved
+    diagnostic): processingAtmosphere (Phase.cpp) no longer holds an
+    AtmosphereParameters for its own logic -- it uses genDTO._atmosphere
+    (phsdata::Atmosphere) directly: directionSetLink.indexDirectionSetLink,
+    transferTOAtoBOA, typeOfAtmosphere, databaseName, fullyPrecomputed (computed
+    here into atm.fullyPrecomputed), isAtmosphereDefined()/numberOfAerosol()/
+    minNumberOfDivisions() helpers, isRadiativeTransfertInBottomAtmosphereDefined,
+    and genDTO.atmosphereRTmode is set from the v6 atmosphericRadiativeTransfer
+    key here. phsdata::Atmosphere gained a runtime/derived section
+    (fullyPrecomputed, numberOfAbsorbingGas, hgG1/hgG2/hgA, aerosolProfil, mus,
+    muPrime*/mPrime*, mPrime*PerDirection) so callees can migrate in phase 2.
+    The old PhaseDAO::readAtmosphereParameters[XML] is replaced by the adapter
+    PhaseDAO::mapLegacyAtmosphereParameters (PhaseIOAtmosphere.cpp), used in
+    processingAtmosphere ONLY to feed the not-yet-migrated callees
+    (getIdsInAtmosphericTablesFromGasTable, executeAtmosphereWithDatabase,
+    executeAtmosphereNcWithoutDatabase), after the LiDAR disable so it sees the
+    zeroed transfer_TOAtoBOA like v5. PHASE 2 (see TODO): switch those callees
+    and the ~15 PhaseProperty functions to phsdata::Atmosphere, then delete the
+    adapter, setDefaultAtmosphereParameters and the AtmosphereParameters struct.

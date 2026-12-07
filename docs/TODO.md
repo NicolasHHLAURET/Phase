@@ -1,5 +1,15 @@
 # Known TODOs / open points (next sessions)
 
+- PHASE 2 OF AtmosphereParameters REMOVAL (item 52): switch the atmosphere
+  callees (PhaseProperty::getIdsInAtmosphericTablesFromGasTable,
+  executeAtmosphereWithDatabase, executeAtmosphereNcWithoutDatabase,
+  writeAtmosphereNcWithDatabase) and the ~15 PhaseProperty functions taking
+  AtmosphereParameters (findWaterColumn, treatWater, computeSpectralTransmittance,
+  computeMPrimeGasAndAerosolsForAnalyticalTemperature, save/readHenyeyGreensteinParameters,
+  readAndProcessGroundH2Oparameters, readAndWriteOzone, readAndWriteTemperature,
+  readAndWriteAtmosphereComponentAsNcdfGroup, AtmosphereComposition.hpp:116, ...)
+  to phsdata::Atmosphere (which now has the runtime/derived section), then delete
+  mapLegacyAtmosphereParameters, setDefaultAtmosphereParameters and the struct.
 - V6 ATMOSPHERE/SOURCES READERS (items 50-51): only genDTO.sceneAltitude still
   uses temporary staging in PhaseGeneralParametersDTO -- move it into a proper
   phsdata scene-geometry structure when the sceneGeometry.xml reader is written;
