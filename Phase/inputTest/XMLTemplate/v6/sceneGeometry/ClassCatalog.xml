@@ -1,0 +1,211 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartClassCatalog>
+	<Document>
+		<Nodes>
+			<Node name="Soil" isExposed="false" />
+			<Node name="DEM_properties" isExposed="false" />
+
+			<Node name="Wall" isExposed="true" />
+			<Node name="RoofNone" isExposed="true" />
+			<Node name="RoofClassic" isExposed="true" />
+			<Node name="RoofPlate" isExposed="true" />
+			<Node name="RoofComplex" isExposed="true" />
+
+			<Node name="WaterInterfaceFunctionRefractionIndex" isExposed="true" />
+			<Node name="GlobalParameters" isExposed="true" />
+			<Node name="Path2D" isExposed="true" />
+			<Node name="Point2D" isExposed="true" />
+			<Node name="Buildings" isExposed="true" />
+			<Node name="Building" isExposed="true" ihmClass="cesbio.dart.dartSimulationEditor.model.DartSimulationEditor.nodes.DartIhmNodeBuilding" />
+			<Node name="House" isExposed="true" />
+			<Node name="WallProperties" isExposed="true" />
+			<Node name="RoofProperties" isExposed="true" />
+
+			<Node name="Trees" isExposed="true" />
+			<Node name="Trees_1" isExposed="true" ihmClass="cesbio.dart.dartSimulationEditor.model.DartSimulationEditor.nodes.DartIhmNodeTreesZone" />
+			<Node name="Trees_2" isExposed="true" ihmClass="cesbio.dart.dartSimulationEditor.model.DartSimulationEditor.nodes.DartIhmNodeTreesZone" />
+			<Node name="Trees_3" isExposed="true" ihmClass="cesbio.dart.dartSimulationEditor.model.DartSimulationEditor.nodes.DartIhmNodeTreesZone" />
+			<Node name="Specie" isExposed="true" />
+			<Node name="Specie_2" isExposed="true" />
+			<Node name="Specie_3" isExposed="true" />
+			<Node name="CrownLevel" isExposed="true" />	
+		
+			<Node name="Plots" isExposed="true" />
+			<Node name="Plot" ihmClass="cesbio.dart.dartSimulationEditor.model.DartSimulationEditor.nodes.DartIhmNodePlot" />
+		</Nodes>
+		<Properties>
+			<Property name="a" type="double" arg="0.0;1.0" />
+			<Property name="addExtraPlotsTextFile" type="boolean" />
+			<Property name="alpha" type="double" arg="0.0;1.0" />
+			<Property name="altitude" type="double" unity="m" />
+			<Property name="aMoy" type="double" arg="0;nan" />
+			<Property name="amplitudeDEM" type="double" unity="m" arg="0;nan" />
+			<Property name="az_slope" type="double" unity="°" arg="0;360" />
+			<Property name="b" type="double" arg="0.0;1.0" />
+			<Property name="baseheight" type="double" unity="m" arg="0;nan" />
+			<Property name="baseLength" type="double" unity="m" arg="0;nan" />
+			<Property name="baseLengthStDev" type="double" unity="m" arg="0;nan" />
+			<Property name="baseRadius" type="double" unity="m" arg="0;nan" />
+			<Property name="baseRadiusStDev" type="double" unity="m" arg="0;nan" />
+			<Property name="baseWidth" type="double" unity="m" arg="0;nan" />
+			<Property name="baseWidthStDev" type="double" unity="m" arg="0;nan" />
+			<Property name="beta" type="double" arg="0.0;1.0" />
+			<Property name="bMoy" type="double" arg="0;nan" />
+			<Property name="branchesAndTwigsSimulation" type="boolean" />
+			<Property name="build" type="string" />
+			<Property name="caseDEM" type="enumerate" arg="1:Theorical DEM building;2:DART DEM scaling;3:ASCII DEM conversion;4:DART DEM rotation;5:Raster DEM importation" />
+			<Property name="cellX" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="cellZ" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="centreX" type="double" unity="m" arg="0;nan" />
+			<Property name="centreY" type="double" unity="m" arg="0;nan" />
+			<Property name="cMoy" type="double" arg="0;nan" />
+			<Property name="columnNbSubZone" type="integer" arg="0;nan" />
+			<Property name="columnOfTopLeftPixel" type="integer" arg="0;nan" />
+			<Property name="connectionPercentageX" type="double" unity="%" arg="0;100" />
+			<Property name="connectionPercentageY" type="double" unity="%" arg="0;100" />
+			<Property name="coteX" type="double" unity="m" arg="0;nan" />
+			<Property name="coteY" type="double" unity="m" arg="0;nan" />
+			<Property name="coverLandMapDescFileName" type="inputfile" arg="input" />
+			<Property name="coverLandMapFileName" type="inputfile" arg="input" />
+			<Property name="createTopography" type="booleanButton" />
+			<Property name="crownHeight" type="double" unity="m" arg="0;nan" />
+			<Property name="crownHeightStDev" type="double" unity="m" arg="0;nan" />
+			<Property name="crownShape" type="enumerate" arg="0:Ellipsoid;1:Ellipsoid composed;2:Truncated cone;3:Trapezoid;5:Conique composed" />
+			<Property name="curveShape" type="enumerate" arg="0:Horizontal DEM;1:Generalized valley;2:Concave profile;3:Gaussian bell;5:Bell + concave profile;6:Sine curve" />
+			<Property name="dataEncoding" type="enumerate" arg="0:Little Endian;1:Big Endian" />
+			<Property name="dataFormat" type="enumerate" arg="1:Byte;4:Float;8:Double" />
+			<Property name="densityDefinition" type="enumerate" arg="0:LAI;1:Ul" />
+			<Property name="deplacementX" type="double" unity="m" arg="0;nan" />
+			<Property name="deplacementY" type="double" unity="m" arg="0;nan" />
+			<Property name="distance1" type="double" unity="meter" arg="0;nan" />
+			<Property name="distance2" type="double" unity="meter" arg="0;nan" />
+			<Property name="distribution" type="enumerate" arg="0:No;1:Leaves;2:Holes;3:Leaves + holes" />
+			<Property name="distributionMode" type="enumerate" arg="0:Pure Random;1:Homogeneous Grid" />
+			<Property name="doubleFaceBuilding" type="boolean" />
+			<Property name="ellipseCenterX0" type="double" unity="m" arg="0;nan" />
+			<Property name="ellipseCenterY0" type="double" unity="m" arg="0;nan" />
+			<Property name="estimatedNumberOfTrees" type="integer" arg="0;nan" />
+			<Property name="exactlyPeriodicScene" type="enumerate" arg="1:Repetitive scene;2:Continuous slope" />
+			<Property name="extinctionCoefficient" type="double" unity="1/m3" arg="0;nan" />
+			<Property name="extraPlotsFileName" type="inputfile" arg="input" />
+			<Property name="fileName" type="inputfile" arg="input" />
+			<Property name="firstAxis" type="double" unity="m" arg="0;nan" />
+			<Property name="firstAxisStDev" type="double" unity="m" arg="0;nan" />
+			<Property name="gamma" type="double" arg="0.0;1.0" />
+			<Property name="generatePlotTxt" type="boolean" />
+			<Property name="generationSeed" type="seed" arg="0;2147483947" />
+			<Property name="geometryFileName" type="inputfile" arg="input" />
+			<Property name="groundEnabled" type="boolean" />
+			<Property name="height" type="double" unity="m" arg="0;nan" />
+			<Property name="heightDEM" type="double" arg="0;nan" />
+			<Property name="heightPlateau1" type="double" unity="meter" arg="0;nan" />
+			<Property name="heightPlateau2" type="double" unity="meter" arg="0;nan" />
+			<Property name="hidden" type="boolean" />
+			<Property name="hideRB" type="boolean" />
+			<Property name="indexEmissionLink" type="emissionLink" />	
+			<Property name="indexFluidLink" type="fluidLink" />					
+			<Property name="indexOpticalLink" type="opticalLink" />					
+			<Property name="indexTypeLink" type="typeLink" />
+			<Property name="indexVegetationLink" type="vegetationLink" />					
+			<Property name="instrinsicRotation" type="double" unity="deg" arg="0;360" />
+			<Property name="instrinsicRotationStDev" type="double" unity="deg" arg="0;360" />
+			<Property name="intermediateHeight" type="double" unity="m" arg="0;nan" />
+			<Property name="intermediateHeightStDev" type="double" unity="m" arg="0;nan" />
+			<Property name="intrinsicRotation" type="double" unity="°" arg="-180;180" />
+			<Property name="isDisplayed" type="boolean" />
+			<Property name="isTrees" type="boolean" />
+			<Property name="isVegetation" type="booleanButton" />
+			<Property name="kappa" type="double" arg="0.0;1.0" />
+			<Property name="lai" type="double" />
+			<Property name="laiConservation" type="boolean" />
+			<Property name="laiZone" type="enumerate" arg="0:Whole scene;1:Custom Area;2:Same as global sub-zone" />
+			<Property name="latitude" type="double" unity="-90° 90°" args="-90;90" />
+			<Property name="leafDefinition" type="enumerate" arg="0:Number of triangles;1:Leaf dimensions" />
+			<Property name="leafDefinition" type="enumerate" arg="0:Number of triangles;1:Leaf dimensions" />
+			<Property name="lineNbSubZone" type="integer" arg="0;nan" />
+			<Property name="lineOfTopLeftPixel" type="integer" arg="0;nan" />
+			<Property name="longitude" type="double" unity="0° 360°" />			
+			<Property name="meanTrunkDiameterBelowCrown" type="double" unity="m" arg="0;nan" />
+			<Property name="meanTrunkHeightBelowCrown" type="double" unity="m" arg="0;nan" />
+			<Property name="meshLeafDimension" type="double" unity="m2" arg="0.0;nan" />
+			<Property name="meshLeafDimension" type="double" unity="m2" arg="0.0;nan" />
+			<Property name="meshStrategy" type="enumerate" arg="0:To centroid;1:Alternate;2:Lowest difference;3:Largest difference;4:Random" />
+			<Property name="nbColCOS" type="integer" arg="1;nan" />
+			<Property name="nbLiCOS" type="integer" arg="1;nan" />
+			<Property name="nbParticule" type="integer" arg="1;nan" />
+			<Property name="nbSceneRepetition" type="integer" />
+			<Property name="nbTriangles" type="integer" arg="0;nan" />
+			<Property name="nbTrianglesPerTree" type="integer" arg="0;nan" />
+			<Property name="numberOfRotation" type="enumerate" arg="1:90°;2:180°;3:270°" />
+			<Property name="originX" type="double" unity="m" arg="0;nan" />
+			<Property name="originY" type="double" unity="m" arg="0;nan" />
+			<Property name="outputFileName" type="string" />
+			<Property name="overwritePlots" type="boolean" />
+			<Property name="patternNumber" type="double" arg="0;nan" />
+			<Property name="percentageOfFullCells" type="double" arg="0.0;1.0" />
+			<Property name="pixelByteSizeCOS" type="enumerate" arg="1:byte;4:float (BIG ENDIAN);5:float (LITTLE ENDIAN);8:double (BIG ENDIAN);9:double (LITTLE ENDIAN)" />
+			<Property name="pixelSizeCol" type="double" arg="0;nan" />
+			<Property name="pixelSizeLi" type="double" arg="0;nan" />
+			<Property name="plotForm" type="enumerate" arg="0:4 Corners;1:Rectangle" />
+			<Property name="Plots.Plot.GroundOpticalPropertyLink.type" type="enumerate" arg="0:Lambertian;2:Hapke;4:RPV model;11:Phase Extern;13:Specular;22:Mixed" />
+			<Property name="plotType" type="enumerate" arg="1:Vegetation;2:Ground + vegetation;3:Fluid" />
+			<Property name="possibleBranchTwigMixing" type="boolean" />
+			<Property name="presenceOfTopography" type="boolean" />
+			<Property name="probabilityOfTreesAtTheNodesOfTheGrid" type="double" arg="0.0;1.0" />
+			<Property name="radiusXEllipseZoneTree" type="double" unity="m" arg="0;nan" />
+			<Property name="radiusYEllipseZoneTree" type="double" unity="m" arg="0;nan" />
+			<Property name="rawX" type="double" unity="m" arg="0;nan" />
+			<Property name="rawY" type="double" unity="m" arg="0;nan" />
+			<Property name="rayon" type="double" unity="m" arg="0;nan" />
+			<Property name="relativeHeightVsCrownHeight" type="double" arg="0.0;1.0" />
+			<Property name="relativeTrunkDiameterWithinCrown" type="double" arg="0.0;1.0" />
+			<Property name="repeatedOnBorder" type="boolean" />
+			<Property name="roundToExact" type="boolean" />		
+			<Property name="sameRoof" type="boolean" />
+			<Property name="sameWall" type="boolean" />
+			<Property name="sceneModelCharacteristic" type="enumerate" arg="1:Exact location + exact parameters;2:Exact location + random dimensions;3:Random location + random dimensions" />
+			<Property name="sceneParametersFileName" type="inputTreesFile" arg="input" />
+			<Property name="sceneX" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="sceneY" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="secondAxis" type="double" unity="m" arg="0;nan" />
+			<Property name="secondAxisStDev" type="double" unity="m" arg="0;nan" />
+			<Property name="selectSubZone" type="boolean" />
+			<Property name="sigmaX" type="double" unity="m" arg="0;nan" />
+			<Property name="sigmaY" type="double" unity="m" arg="0;nan" />
+			<Property name="spatialDistribution" type="enumerate" arg="0:Grid on total scene;1:Grid on elliptical sub zone;2:Grid on quadrilateral sub zone" />
+			<Property name="stdDevAMoy" type="double" arg="0;nan" />
+			<Property name="stdDevBMoy" type="double" arg="0;nan" />
+			<Property name="stdDevCMoy" type="double" arg="0;nan" />
+			<Property name="stDev" type="double" unity="m" arg="0;nan" />
+			<Property name="stDevMeanTrunkDiameterBelowCrown" type="double" unity="m" arg="0;nan" />
+			<Property name="stDevMeanTrunkHeightBelowCrown" type="double" unity="m" arg="0;nan" />
+			<Property name="topHeight" type="double" unity="m" />
+			<Property name="topLength" type="double" unity="m" arg="0;nan" />
+			<Property name="topLengthStDev" type="double" unity="m" arg="0;nan" />
+			<Property name="topRadius" type="double" unity="m" arg="0;nan" />
+			<Property name="topRadiusStDev" type="double" unity="m" arg="0;nan" />
+			<Property name="topWidth" type="double" unity="m" arg="0;nan" />
+			<Property name="topWidthStDev" type="double" unity="m" arg="0;nan" />
+			<Property name="treeDistributionMethod" type="enumerate" arg="0:Interval between trees;1:Estimated number of trees" />
+			<Property name="treePositionFileName" type="inputTreesFile" arg="input" />
+			<Property name="trianglePlotRepresentation" type="boolean" />
+			<Property name="triangleTreeRepresentation" type="boolean" />
+			<Property name="trunkHeightWithinCrown" type="double" unity="m" arg="0;nan" />
+			<Property name="twigAreaIndex" type="double" />
+			<Property name="type" type="enumerate" arg="0:Lambertian;2:Hapke;4:RPV model;11:Phase Extern;13:Specular;22:Mixed" />
+			<Property name="typeOpticalLink" type="enumerate" arg="0:Lambertian;2:Hapke;4:RPV model;11:Phase Extern;13:Specular;22:Mixed" />
+			<Property name="typeRoof" type="enumerate" arg="0:Basic without thickness;1:Classic;2:Basic with thickness;3:Complex" />
+			<Property name="uf" type="double" />
+			<Property name="useDifferentCellDimensions" type="boolean" />
+			<Property name="useRandomGenerationSeed" type="boolean" />
+			<Property name="version" type="string" />
+			<Property name="verticalFillMode" type="boolean" />
+			<Property name="verticalWeightForUf" type="double" arg="0;nan" />
+			<Property name="x" type="double" unity="m" arg="0;nan" />
+			<Property name="y" type="double" unity="m" arg="0;nan" />
+			<Property name="z" type="double" unity="m" arg="0;nan" />
+			<Property name="z_slope_1" type="double" unity="°" arg="0;90" />
+			<Property name="z_slope_2" type="double" unity="°" arg="0;90" />
+		</Properties>
+	</Document>
+</DartClassCatalog>

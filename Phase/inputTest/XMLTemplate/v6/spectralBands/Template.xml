@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartDocumentTemplateNode type="header" version="1.0">
+	<DartFile version="6.0.0" build="0">
+		<SpectralBands>
+			<SpectralIntervals>
+				<DartDocumentTemplateNode type="list" min="1">
+					<SpectralIntervalsProperties deltaLambda="0.02" meanLambda="0.56" bandNumber="0" spectralDartMode="0">
+						<DartDocumentTemplateNode test="parent.spectralDartMode==2">
+							<EmissionLawNode emissionLaw="1" />
+						</DartDocumentTemplateNode>
+					</SpectralIntervalsProperties>
+				</DartDocumentTemplateNode>
+			</SpectralIntervals>
+		</SpectralBands>
+	</DartFile>
+</DartDocumentTemplateNode>

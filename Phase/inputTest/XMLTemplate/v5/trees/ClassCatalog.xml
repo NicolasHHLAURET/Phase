@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?> 
+<!--	
+	Class Catalog associé au Document TREES
+-->
+<DartClassCatalog>
+	<Document>
+		<Nodes>
+		</Nodes>
+		<Properties>
+			<Property name="a"                                     type="double"                        arg="0.0;1.0"/>
+			<Property name="alpha"                                 type="double"                        arg="0.0;1.0"/>
+			<Property name="aMoy"                                  type="double"                        arg="0;nan"/>
+			<Property name="b"                                     type="double"                        arg="0.0;1.0"/>
+			<Property name="baseLength"                            type="double"            unity="m"   arg="0;nan"/>
+			<Property name="baseLengthStDev"                       type="double"            unity="m"   arg="0;nan"/>
+			<Property name="baseRadius"                            type="double"            unity="m"   arg="0;nan"/>
+			<Property name="baseRadiusStDev"                       type="double"            unity="m"   arg="0;nan"/>
+			<Property name="baseWidth"                             type="double"            unity="m"   arg="0;nan"/>
+			<Property name="baseWidthStDev"                        type="double"            unity="m"   arg="0;nan"/>
+			<Property name="beta"                                  type="double"                        arg="0.0;1.0"/>
+			<Property name="bMoy"                                  type="double"                        arg="0;nan"/>
+			<Property name="branchesAndTwigsSimulation"            type="boolean"/>
+			<Property name="build"              				   type="string"/>
+			<Property name="cMoy"                                  type="double"                        arg="0;nan"/>
+			<Property name="corner1X"                              type="double"            unity="m"   arg="0;nan"/>
+			<Property name="corner1Y"                              type="double"            unity="m"   arg="0;nan"/>
+			<Property name="corner2X"                              type="double"            unity="m"   arg="0;nan"/>
+			<Property name="corner2Y"                              type="double"            unity="m"   arg="0;nan"/>
+			<Property name="corner3X"                              type="double"            unity="m"   arg="0;nan"/>
+			<Property name="corner3Y"                              type="double"            unity="m"   arg="0;nan"/>
+			<Property name="corner4X"                              type="double"            unity="m"   arg="0;nan"/>
+			<Property name="corner4Y"                              type="double"            unity="m"   arg="0;nan"/>
+			<Property name="crownHeight"                           type="double"            unity="m"   arg="0;nan"/>
+			<Property name="crownHeightStDev"                      type="double"            unity="m"   arg="0;nan"/>
+			<Property name="crownShape"                            type="enumerate"                     arg="0:Ellipsoid;1:Ellipsoid composed;2:Truncated cone;3:Trapezoid;5:Conique composed"/>
+			<Property name="distribution"                          type="enumerate"                     arg="0:No;1:Leaves;2:Holes;3:Leaves + holes"/>
+			<Property name="ellipseCenterX0"                       type="double"            unity="m"   arg="0;nan"/>
+			<Property name="ellipseCenterY0"                       type="double"            unity="m"   arg="0;nan"/>
+			<Property name="firstAxis"                             type="double"            unity="m"   arg="0;nan"/>
+			<Property name="firstAxisStDev"                        type="double"            unity="m"   arg="0;nan"/>
+			<Property name="gamma"                                 type="double"                        arg="0.0;1.0"/>
+			<Property name="geometryFileName"                      type="inputfile"                     arg="input"/>
+			<Property name="ident"                                 type="identPF"/>
+			<Property name="idTemperature"                         type="idThermalFunction"/>
+			<Property name="indexFctPhase"                         type="integer"/>
+			<Property name="indexTemperature"                      type="integer"/>
+			<Property name="instrinsicRotation"                    type="double"            unity="deg" arg="0;360"/>
+			<Property name="instrinsicRotationStDev"               type="double"            unity="deg" arg="0;360"/>
+			<Property name="intermediateHeight"                    type="double"            unity="m"   arg="0;nan"/>
+			<Property name="intermediateHeightStDev"               type="double"            unity="m"   arg="0;nan"/>
+			<Property name="isTrees"                               type="boolean"/>
+			<Property name="kappa"                                 type="double"                        arg="0.0;1.0"/>
+			<Property name="lai"                                   type="double"/>
+			<Property name="laiZone"                               type="enumerate"                     arg="0:Whole scene;1:Custom Area;2:Same as global sub-zone"/>
+			<Property name="leafDefinition"                        type="enumerate"                     arg="0:Number of triangles;1:Leaf dimensions"/>
+			<Property name="leavesIndex"                           type="integer"                       arg="0;nan"/>
+			<Property name="meanTrunkDiameterBelowCrown"           type="double"            unity="m"   arg="0;nan"/>
+			<Property name="meanTrunkHeightBelowCrown"             type="double"            unity="m"   arg="0;nan"/>
+			<Property name="meshLeafDimension"             	       type="double"            unity="m2"  arg="0.0;nan"/>
+			<Property name="distributionMode"					   type="enumerate"                 	arg="0:Pure Random;1:Homogeneous Grid"/>
+			<Property name="nbTrianglesPerTree"             	   type="integer"                       arg="0;nan"/>
+			<Property name="estimatedNumberOfTrees"  	           type="integer"                       arg="0;nan"/>
+			<Property name="percentageOfFullCells"                 type="double"                        arg="0.0;1.0"/>
+			<Property name="possibleBranchTwigMixing"              type="boolean"/>
+			<Property name="probabilityOfTreesAtTheNodesOfTheGrid" type="double"                        arg="0.0;1.0"/>
+			<Property name="radiusXEllipseZoneTree"                type="double"            unity="m"   arg="0;nan"/>
+			<Property name="radiusYEllipseZoneTree"                type="double"            unity="m"   arg="0;nan"/>
+			<Property name="rawX"                                  type="double"            unity="m"   arg="0;nan"/>
+			<Property name="rawY"                                  type="double"            unity="m"   arg="0;nan"/>
+			<Property name="rayon"                                 type="double"            unity="m"   arg="0;nan"/>
+			<Property name="relativeHeightVsCrownHeight"           type="double"                        arg="0.0;1.0"/>
+			<Property name="relativeTrunkDiameterWithinCrown"      type="double"                        arg="0.0;1.0"/>
+			<Property name="sceneModelCharacteristic"              type="enumerate"                     arg="1:Exact location + exact parameters;2:Exact location + random dimensions;3:Random location + random dimensions"/>
+			<Property name="sceneParametersFileName"               type="inputTreesFile"                arg="input"/>
+			<Property name="secondAxis"                            type="double"            unity="m"   arg="0;nan"/>
+			<Property name="secondAxisStDev"                       type="double"            unity="m"   arg="0;nan"/>
+			<Property name="spatialDistribution"                   type="enumerate"                     arg="0:Grid on total scene;1:Grid on elliptical sub zone;2:Grid on quadrilateral sub zone"/>
+			<Property name="stdDevAMoy"                            type="double"                        arg="0;nan"/>
+			<Property name="stdDevBMoy"                            type="double"                        arg="0;nan"/>
+			<Property name="stdDevCMoy"                            type="double"                        arg="0;nan"/>
+			<Property name="stDevMeanTrunkDiameterBelowCrown"      type="double"            unity="m"   arg="0;nan"/>
+			<Property name="stDevMeanTrunkHeightBelowCrown"        type="double"            unity="m"   arg="0;nan"/>
+			<Property name="topLength"                             type="double"            unity="m"   arg="0;nan"/>
+			<Property name="topLengthStDev"                        type="double"            unity="m"   arg="0;nan"/>
+			<Property name="topRadius"                             type="double"            unity="m"   arg="0;nan"/>
+			<Property name="topRadiusStDev"                        type="double"            unity="m"   arg="0;nan"/>
+			<Property name="topWidth"                              type="double"            unity="m"   arg="0;nan"/>
+			<Property name="topWidthStDev"                         type="double"            unity="m"   arg="0;nan"/>
+			<Property name="treePositionFileAvailable"             type="boolean"/>
+			<Property name="treePositionFileName"                  type="inputTreesFile"                arg="input"/>
+			<Property name="triangleTreeRepresentation"            type="boolean"/>
+			<Property name="trunkDiameterWithinCrown"              type="double"/>
+			<Property name="trunkHeightWithinCrown"                type="double"            unity="m"   arg="0;nan"/>
+			<Property name="twigAreaIndex"                         type="double"/>
+			<Property name="twigsIndex"                            type="integer"                       arg="0;nan"/>
+			<Property name="type"                                  type="enumerate"                     arg="0:Lambertian;2:Hapke;4:RPV model;11:Phase Extern;13:Specular;22:Mixed"/>
+			<Property name="version"                               type="string"/>
+			<Property name="verticalWeightForUf"                   type="double"                        arg="0;nan"/>
+			<Property name="x"                                     type="double"/>
+			<Property name="y"                                     type="double"/>
+			<Property name="laiConservation"                       type="boolean"/>
+			<Property name="hidden"              				   type="boolean"/>
+			<Property name="treeDistributionMethod"                type="enumerate"                     arg="0:Interval between trees;1:Estimated number of trees"/>
+			<Property name="hideRB"   							   type="boolean"/>
+		</Properties>
+	</Document>
+</DartClassCatalog>

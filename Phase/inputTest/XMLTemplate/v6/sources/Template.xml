@@ -1,0 +1,94 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartDocumentTemplateNode type="header" version="1.0">
+	<DartFile version="6.0.0" build="0">
+		<Sources>
+			<PrimaryIlluminationSource disableSun="0" exactDate="2" indexTypeLink="21" penumbraMode="0">
+				<DartDocumentTemplateNode test="parent.exactDate==0">
+					<Sun sunZenithAngle="150.0" sunAzimuthAngle="45.0" dayOfTheYear="-1" />
+				</DartDocumentTemplateNode>
+				<DartDocumentTemplateNode test="parent.exactDate==1">
+					<ExactDateHour year="2012" month="1" day="1" hour="12" minute="0" second="0" localTime="0" timezone="0" daylightSavingTime="0" />
+				</DartDocumentTemplateNode>
+				<DartDocumentTemplateNode test="parent.exactDate==2">
+					<SunViewingAngles sunViewingZenithAngle="30.0" sunViewingAzimuthAngle="315.0" dayOfTheYear="-1" />
+				</DartDocumentTemplateNode>
+				<AzimuthalOffset sunAzimuthalOffset="0"/>
+				<NodeIlluminationMode irradianceMode="0"> 						
+					<DartDocumentTemplateNode test="parent.irradianceMode==0">
+						<IrradianceDatabaseNode databaseName="Solar_constant.db" irradianceTable="TOASolar_THKUR" irradianceColumn="irradiance" weightAtmosphereParameters="1" weightReflectanceParameters="1">
+							<DartDocumentTemplateNode test="parent.weightReflectanceParameters==1">
+								<WeightingParameters sceneAverageTemperatureForPonderation="300" />
+							</DartDocumentTemplateNode>
+						</IrradianceDatabaseNode>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.irradianceMode==3">
+						<BandIrradianceFileNode bandIrradianceFile="sunIrradiance.txt" />
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.irradianceMode==2">
+						<Illumination illuminationFileName="atmosphere_radiance_before_coupling.binary" />
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.irradianceMode==2 and extern.Atmosphere.transfer_TOAtoBOA==2">
+						<FtiImportation ftiFileName="atmosphere_transfer_function_from_MA.binary" />
+					</DartDocumentTemplateNode>
+					<SpectralIrradiance commonSkylCheckBox="1" commonIrradianceCheckBox="1" irraDef="0">
+						<DartDocumentTemplateNode type="list" min="1" static="1">
+							<SpectralIrradianceValue bandNumber="0" irradiance="1000" skyl="0" />
+						</DartDocumentTemplateNode>
+					</SpectralIrradiance>
+				</NodeIlluminationMode>
+			</PrimaryIlluminationSource>
+			<DartDocumentTemplateNode type="list" min="1">
+				<SecondaryIlluminationSource type="0" irradianceMode="0" indexTypeLink="24">
+					<DartDocumentTemplateNode test="parent.type==0">
+						<InfiniteUnidirectionalIlluminationSource directionDefinition="0" frameDefinition="1">
+							<DartDocumentTemplateNode test="parent.directionDefinition==0">
+								<CarthesianDirection directionX=".7" directionY="-0.2" directionZ="-0.8" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.directionDefinition==1">
+								<SphericalDirection directionTheta="98" directionPhi="45" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.directionDefinition==2">
+								<EulerAngles angleDefinition="5" angle1="180" angle2="-90" angle3="0" />
+							</DartDocumentTemplateNode>
+						</InfiniteUnidirectionalIlluminationSource>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.type==1">					
+						<SphereIlluminationSource sphereRadius="1737400" sampling="25" positionDefinition="0">
+							<DartDocumentTemplateNode test="parent.positionDefinition==0">
+								<SphereDirection directionDefinition="0" secondarySourceZenithAngle="75.0" secondarySourceAzimuthAngle="45.0" distance="384399000" />	
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.positionDefinition==1">							
+								<SphereIlluminationSourcePosition secondarySourcePositionX="262549399." secondarySourcePositionY="262549399." secondarySourcePositionZ="271811139." />
+							</DartDocumentTemplateNode>
+						</SphereIlluminationSource>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.type==2">					
+						<SpotIlluminationSource fov="30" directionDefinition="0" frameDefinition="1">							
+							<SpotPosition secondarySourcePositionX="10." secondarySourcePositionY="15." secondarySourcePositionZ="5." />
+							<DartDocumentTemplateNode test="parent.directionDefinition==0">
+								<CarthesianDirection directionX=".7" directionY="-0.2" directionZ="-0.8" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.directionDefinition==1">
+								<SphericalDirection directionTheta="98" directionPhi="45" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.directionDefinition==2">
+								<EulerAngles angleDefinition="5" angle1="0" angle2="-90" angle3="180" />
+							</DartDocumentTemplateNode>
+						</SpotIlluminationSource>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.irradianceMode==0">
+						<SecondaryIrradianceDatabaseNode databaseName="Solar_constant.db" irradianceTable="TOASolar_THKUR" irradianceColumn="irradiance" />
+					</DartDocumentTemplateNode>			
+					<DartDocumentTemplateNode test="parent.irradianceMode==3">
+						<BandIrradianceFileNode bandIrradianceFile="sunIrradiance.txt" />
+					</DartDocumentTemplateNode>
+					<SecondarySpectralIrradiance commonSkylCheckBox="1" commonIrradianceCheckBox="1" irraDef="0">
+						<DartDocumentTemplateNode type="list" min="1" static="1">								
+							<SecondarySpectralIrradianceValue irradiance="1000" skyl="0" />									
+						</DartDocumentTemplateNode>
+					</SecondarySpectralIrradiance>
+				</SecondaryIlluminationSource>
+			</DartDocumentTemplateNode>
+		</Sources>
+	</DartFile>
+</DartDocumentTemplateNode>

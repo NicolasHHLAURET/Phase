@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartClassCatalog>
+	<Document>
+		<Nodes>
+			<Node name="SpectralIntervals" isExposed="true" className="cesbio.dart.documents.spectralBands.nodes.DartNodeSpectralIntervals" />
+			<Node name="SpectralIntervalsProperties" isExposed="true" />
+		</Nodes>
+		<Properties>
+			<Property name="bandNumber" type="integer" />
+			<Property name="build" type="string" />
+			<Property name="deltaLambda" type="double" unity="µm" arg="0;1000" />
+			<Property name="emissionLaw" type="enumerate" arg="0:Boltzmann;1:Planck" />
+			<Property name="meanLambda" type="double" unity="µm" arg="0.25;1000" />
+			<Property name="spectralDartMode" type="enumerate" arg="0:Mode R;1:Mode T+R;2:Mode T" />
+			<Property name="type" type="enumerate" arg="0:Lambertian;2:Hapke;4:RPV model;11:Phase Extern;13:Specular;22:Mixed" />
+			<Property name="version" type="string" />
+		</Properties>
+	</Document>
+</DartClassCatalog>

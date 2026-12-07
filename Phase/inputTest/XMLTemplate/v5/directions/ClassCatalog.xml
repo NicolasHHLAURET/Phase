@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?> 
+<!--	
+	Class Catalog associé au Document DIRECTIONS
+-->
+<DartClassCatalog>
+	<Document>
+		<Nodes>
+		</Nodes>
+		<Properties>
+			<Property name="altitude"                      type="double"    unity="km"/>
+			<Property name="angleStep"                     type="double"    unity="°"  arg="0.0;360.0"/>
+			<Property name="build"              type="string"/>
+			<Property name="centralPhi"                    type="double"    unity="°"  arg="0.0;360.0"/>
+			<Property name="centralTheta"                  type="double"    unity="°"  arg="0.0;180.0"/>
+			<Property name="day"                           type="integer"              arg="1;nan"/>
+			<Property name="daylightSavingTime"            type="boolean"/>
+			<Property name="dayOfTheYear"                  type="integer"/>
+			<Property name="deltaPhi"                      type="double"    unity="°"  arg="0.0;360.0"/>
+			<Property name="deltaTheta"                    type="double"    unity="°"  arg="0.0;180.0"/>
+			<Property name="directionAzimuthalAngle"       type="double"    unity="°"  arg="0.0;360.0"/>
+			<Property name="directionFileName"             type="inputfile"            arg="input"/>
+			<Property name="directionType"                 type="enumerate"            arg="0:Zenith+azimuth;1:LatLon coordinates"/>
+			<Property name="directionZenithalAngle"        type="double"    unity="°"  arg="0.0;180.0"/>
+			<Property name="exactDate"                     type="enumerate"            arg="0:Downward angle;1:Exact date;2:Viewing angle"/>
+			<Property name="hotSpotParallelPlane"          type="boolean"/>
+			<Property name="hotSpotPerpendicularPlane"     type="boolean"/>
+			<Property name="hour"                          type="integer"              arg="0;nan"/>
+			<Property name="ifCosWeighted"                 type="boolean"/>
+			<Property name="ifSquareShape"                 type="enumerate"            arg="0:Rectangle;1:Square"/>
+			<Property name="ifVirtual"                     type="boolean"/>
+			<Property name="ifPhaseOnly"                   type="boolean"/>
+			<Property name="imageDirection"                type="boolean"/>
+			<Property name="latitude"                      type="double"    unity="°"/>
+			<Property name="localTime"                     type="boolean"/>
+			<Property name="longitude"                     type="double"    unity="°"/>
+			<Property name="minute"                        type="integer"              arg="0;nan"/>
+			<Property name="mode"						   type="enumerate"            arg="0:Not Simulated;1:Monte-Carlo on Sun Sphere;2:Sun as an Icosphere"/>
+			<Property name="nbPointsOnSphere"              type="integer"              arg="0;nan"/>
+			<Property name="nbSudivisions"                 type="integer"              arg="0;nan"/>
+			<Property name="month"                         type="integer"              arg="1;nan"/>
+			<Property name="numberOfAngularSector"         type="integer"              arg="0;nan"/>
+			<Property name="numberOfDirections"            type="integer"              arg="1;10000"/>
+			<Property name="numberOfLayers"                type="integer"              arg="0;nan"/>
+			<Property name="numberOfPropagationDirections" type="integer"              arg="0;nan"/>
+			<Property name="omega"                         type="double"    unity="sr"/>
+			<Property name="oversampleDownwardRegion"      type="boolean"/>
+			<Property name="oversampledAxis" 			   type="enumerate"              arg="0:Azimuth (Vertical);1:Zenith (Horizontal)"/>
+			<Property name="oversampleUpwardRegion"        type="boolean"/>
+			<Property name="defRange"                      type="boolean"/>	
+			<Property name="theta__0"                      type="double"    unity="°"  arg="-360.0;360.0"/>
+			<Property name="theta__1"                      type="double"    unity="°"  arg="-360.0;360.0"/>			
+			<Property name="phi"                           type="double"    unity="°"  arg="0.0;360.0"/>
+			<Property name="regionType"                    type="enumerate"            arg="0:Zenith+azimuth;1:LatLon coordinates"/>
+			<Property name="second"                        type="integer"              arg="0;nan"/>
+			<Property name="sunAzimuthAngle"               type="double"    unity="°"  arg="0.0;360.0"/>
+			<Property name="sunViewingAzimuthAngle"        type="double"    unity="°"  arg="0.0;360.0"/>
+			<Property name="sunViewingZenithAngle"         type="double"    unity="°"  arg="0;89.9"/>
+			<Property name="sunZenithAngle"                type="double"    unity="°"  arg="90.1;180.0"/>
+			<Property name="thetaMax"                      type="double"    unity="°"  arg="0.0;180.0"/>
+			<Property name="timezone"                      type="double"               arg="-12;14"/>
+			<Property name="version"                       type="string"/>
+			<Property name="widthDefinition"               type="enumerate"            arg="0:Solid angle;1:Delta azimuth;2:Delta zenith"/>
+			<Property name="year"                          type="integer"              arg="1400;10000"/>
+			<Property name="sunAzimuthalOffset"            type="double"/>
+			<Property name="directionalAzimuthalOffset"    type="double"/>
+			
+			<!-- Secondary source of illumination -->
+			<Property name="type"									type="enumerate"            			arg="0:Infinite Unidirectional Distant Light;1:Sphere Light;2:Spot Light"/>
+			<Property name="irradianceMode"               			type="enumerate"            			arg="0:Spectral irradiance (database) - TOA or BOA (+ SKYL);1:Band irradiance (user defined) - TOA or BOA (+ SKYL);3:Spectral radiation text file - TOA or BOA (+ SKYL)"/>
+			<Property name="positionDefinition"						type="enumerate"						arg="0:Direction+Distance;1:Absolute Position"/>
+			<Property name="sphereRadius"							type="double"   	unity="m"			arg="0.000001;nan"/>
+			<Property name="sampling"								type="integer"              			arg="1;nan"/>
+			<Property name="distance"								type="double"   	unity="m"			arg="0.000001;nan"/>
+			<Property name="secondarySourcePositionX"				type="double"   	unity="m"/>
+			<Property name="secondarySourcePositionY"				type="double"   	unity="m"/>
+			<Property name="secondarySourcePositionZ"				type="double"   	unity="m"/>
+			<Property name="irradianceTable"						type="database"/>
+			<Property name="databaseName"							type="inputfile"						arg="database"/>
+			<Property name="irradianceColumn"						type="database"/>
+			<Property name="weightAtmosphereParameters"				type="boolean"/>
+			<Property name="weightReflectanceParameters"			type="boolean"/>
+			<Property name="sceneAverageTemperatureForPonderation"	type="double"		unity="K"/>
+			<Property name="isOverrideBandIrradiance"				type="boolean" />
+			<Property name="bandIrradianceFile"						type="inputfile"						arg="input" />
+			<Property name="commonIrradianceCheckBox"				type="boolean"/>
+			<Property name="commonSkylCheckBox"						type="boolean"/>
+			<Property name="irraDef"								type="enumerate"						arg="0:Constant;1:Irradiance"/>
+			<Property name="bandNumber"								type="integer"/>
+			<Property name="irradiance"								type="double"		unity="W/m2/µm"		arg="0;nan"/>
+			<Property name="Skyl"									type="double"							arg="0;1"/>
+			<Property name="frameDefinition"						type="enumerate"						arg="0:Ground (origin) to Light;1:Light to Ground (origin)"/>
+			<Property name="directionDefinition"					type="enumerate"						arg="0:Carthesian Direction;1:Zenith+Azimuth;2:Tait-Bryan Angles"/>
+		
+			<Property name="directionX"				type="double"/>
+			<Property name="directionY"				type="double"/>
+			<Property name="directionZ"				type="double"/>
+			<Property name="directionTheta"			type="double"		unity="°"			arg="0.0;180.0"/>
+			<Property name="directionPhi"			type="double"		unity="°"			arg="0.0;360.0"/>
+			<Property name="angleDefinition"		type="enumerate"						arg="0:XZY;1:XYZ;2:YXZ;3:YZX;4:ZYX;5:ZXY"/>
+			<Property name="angle1"					type="double"/>
+			<Property name="angle2"					type="double"/>
+			<Property name="angle3"					type="double"/>
+			<Property name="fov"					type="double"		arg="0.0;nan"/>
+			<Property name="secondarySourceZenithAngle"						type="double"/>
+			<Property name="secondarySourceAzimuthAngle"					type="double"/>
+		
+			<!-- online link documentation -->
+			<Property name="linkDirection"                                                                                                           type="docLink"                                arg="https://dart.omp.eu/Public/documentation/online/DART_functionalities_and_products/4-Radiative_modes_sub_modes/4.8/directions_of_rays.html"/>
+		
+		</Properties>
+	</Document>
+</DartClassCatalog>

@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartDocumentTemplateNode type="header" version="1.0">
+	<DartFile version="6.0.0" build="0">
+		<Atmosphere transfer_TOAtoBOA="0" indexTypeLink="20">
+			<DartDocumentTemplateNode test="parent.transfer_TOAtoBOA==1">
+				<AtmosphereBOAIA atmosphereBOAIAenabled="0" />
+				<ForwardScatteringFunction gas_u="0.5" aerosols_u="0.16667" />
+			</DartDocumentTemplateNode>
+			<DartDocumentTemplateNode test="parent.transfer_TOAtoBOA!=2">			
+				<TemperatureAtmosphere atmosphericApparentTemperature="288.0" />		
+			</DartDocumentTemplateNode>
+			<DartDocumentTemplateNode test="parent.transfer_TOAtoBOA!=0">
+				<IsAtmosphere typeOfAtmosphere="1">
+					<DartDocumentTemplateNode test="parent.typeOfAtmosphere==0">
+						<AtmosphericOpticalProperty aerosolScaleFactor="1000" aerosolOpticalDepth="0.202" aerosolAlbedo="0.947" g1="0.790" g2="0.4" a_HG="0.95" gasOpticalDepth="0.049" gasScaleFactor="8400" transmittanceOfGases="0.750" courbureTerre="1" pointMilieu="1" />
+						<TemperatureFile atmosphereTemperatureFileName="atmosphereTemperature.txt" />
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.typeOfAtmosphere==1">
+						<AtmosphericOpticalPropertyModel databaseName="dart_atmosphere.db" gasModelName="USSTD76" gasCumulativeModelName="USSTD76" temperatureModelName="USSTD76" gasGroup="1" precipitableWaterAmountCkeckbox="0" redefTemperature="0" correctionBandModel="1" co2MixRate="365.0" ignoreGasForExtrapolation="0" scaleOtherGases="0">
+							<DartDocumentTemplateNode test="parent.ignoreGasForExtrapolation==1">
+								<IgnoredGas gas_H2O="0" gas_O3="0" gas_N2="0" gas_CO2="0" gas_CO="0" gas_CH4="0" gas_N2O="0" gas_O2="0" gas_NH3="0" gas_NO="0" gas_NO2="0" gas_SO2="0" gas_HNO3="0">
+									<DartDocumentTemplateNode test="parent.gas_H2O==1">
+										<FillH2O ifFillH2O="0">
+											<DartDocumentTemplateNode test="parent.ifFillH2O==1">
+												<H2oDef altitude="0" pressure="1013" rh="40" temp="273.15" dist="160" />
+											</DartDocumentTemplateNode>
+										</FillH2O>
+									</DartDocumentTemplateNode>
+								</IgnoredGas>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.scaleOtherGases==1">
+								<OtherGasesScale coMulFactor="1" ch4MulFactor="1" n2oMulFactor="1" o2MulFactor="1" n2MulFactor="1" o3MulFactor="1" nh3MulFactor="1" noMulFactor="1" no2MulFactor="1" so2MulFactor="1" hno3MulFactor="1" othersMulFactor="1" scatMulFactor="1" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.precipitableWaterAmountCkeckbox==1">
+								<WaterAmount defWaterAmount="0">
+								  <DartDocumentTemplateNode test="parent.defWaterAmount==0">
+								    <M_factor mulFactorH2O="1.0" /> 
+								  </DartDocumentTemplateNode>
+								  <DartDocumentTemplateNode test="parent.defWaterAmount==1">
+								    <Amount_g_per_cm2 g_per_cm2="1.41" /> 
+								  </DartDocumentTemplateNode>
+								  <DartDocumentTemplateNode test="parent.defWaterAmount==2">
+								    <Amount_atm_cm atm_cm="1762.3" /> 
+								  </DartDocumentTemplateNode>
+								  <DartDocumentTemplateNode test="parent.defWaterAmount==3">
+								    <Density_atm_cm_per_km_altitude atm_cm_per_km="734.0" altitude="0" /> 
+								  </DartDocumentTemplateNode>
+								  <DartDocumentTemplateNode test="parent.defWaterAmount==4">
+								    <Density_RH_temp_altitude rh="50.0" temp="288.15" altitude="0" /> 
+								  </DartDocumentTemplateNode>
+								</WaterAmount>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.redefTemperature==1">
+							  <TempParameters temp="288.15" altitude="0" /> 
+							</DartDocumentTemplateNode>
+						</AtmosphericOpticalPropertyModel>
+					</DartDocumentTemplateNode>
+				</IsAtmosphere>
+				<Aerosol>
+					<DartDocumentTemplateNode type="list" min="1">
+						<AerosolProperties databaseName="dart_atmosphere.db" aerosolsModelName="USSTD76_RURALV23" aerosolCumulativeModelName="RURALV23" hgParametersModelName="RURALV23" aerosolOptDepthFactor="1" minimumNumberOfDivisions="4">
+						</AerosolProperties>
+					</DartDocumentTemplateNode>
+				</Aerosol>	
+			</DartDocumentTemplateNode>
+			
+			<DartDocumentTemplateNode test="parent.transfer_TOAtoBOA==2">
+				<AtmosphereRadiativeTransfer atmosphericRadiativeTransfer="0">
+					<DartDocumentTemplateNode test="parent.atmosphericRadiativeTransfer==0">
+						<DirectionSetLink indexDirectionSetLink="0" />
+						<AtmosphereIterations>
+							<AtmosphereTransfertFunctions inputOutputTransfertFunctions="0">
+								<DartDocumentTemplateNode test="parent.inputOutputTransfertFunctions==0">
+									<ComputedTransferFunctions writeTransferFunctions="0" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.inputOutputTransfertFunctions==1">
+									<ImportedTransferFunctions transferFunctionsFile="atmosphereTransferFunctions.binary" />
+								</DartDocumentTemplateNode>
+							</AtmosphereTransfertFunctions>
+							<AtmosphereComponents upwardingFluxes="0" downwardingFluxes="0" />
+							<AtmosphereExpertModeZone extrapol_atmos="0" threshold_Atmos_scattering="0.0001" number_iterationMax="100" />
+						</AtmosphereIterations>
+						<HybridAtmosphere isRadiativeTransfertInBottomAtmosphereDefined="0" useDifferentCellDimensions="0">
+							<DartDocumentTemplateNode test="parent.useDifferentCellDimensions==1">
+								<CellDimensions cellX="1" cellZ="1" roundToExact="0" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.isRadiativeTransfertInBottomAtmosphereDefined==1">
+								<IsRadiativeTransfertInBottomAtmosphere altitude_BA="0" writeTemperatureFile="0" />
+							</DartDocumentTemplateNode>
+							<HybridAtmosphereBRFMap brfResolution="1" targetRayDensityPerDirection="50" />
+						</HybridAtmosphere>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.atmosphericRadiativeTransfer==1">
+						<MonteCarloAtmosphere atmosphereGeometry="0">
+							<DartDocumentTemplateNode test="parent.atmosphereGeometry==1">
+								<AtmosphereSphere atmosphereRadius="6371" />								
+							</DartDocumentTemplateNode>
+							<AtmosphereBackgroundProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+						</MonteCarloAtmosphere>
+					</DartDocumentTemplateNode>	
+					<AtmosphereGeometry heightOfSensor="3000">
+						<MidAtmosphere zAI="1000.0" hCFAI="15000.0" />
+						<UpperAtmosphere zHA="5000.0" hCFHA="35000.0" />
+					</AtmosphereGeometry>
+				</AtmosphereRadiativeTransfer>
+			</DartDocumentTemplateNode> 
+		</Atmosphere>
+	</DartFile>
+</DartDocumentTemplateNode>

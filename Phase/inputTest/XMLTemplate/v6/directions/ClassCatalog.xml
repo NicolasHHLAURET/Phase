@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartClassCatalog>
+	<Document>
+		<Nodes>
+			<Node name="Direction" isExposed="true" />
+			<Node name="Directions" isExposed="true" />
+			<Node name="AddedDirections" isExposed="true" />
+			<Node name="Region" isExposed="true" />
+			<Node name="OversampledPlane" isExposed="true" />
+		</Nodes>
+		<Properties>
+			<Property name="altitude" type="double" unity="km" />
+			<Property name="azimuthalOffset" type="double" unity="°" />
+			<Property name="build" type="string" />
+			<Property name="defRange" type="boolean" />	
+			<Property name="deltaPhi" type="double" unity="°" arg="0.0;360.0" />
+			<Property name="deltaTheta" type="double" unity="°" arg="0.0;180.0" />
+			<Property name="directionAzimuthalAngle" type="double" unity="°" arg="0.0;360.0" />
+			<Property name="directionSetName" type="string" unique="true" nodeDisplay="true" />
+			<Property name="directionType" type="enumerate" arg="0:Zenith+azimuth;1:LatLon coordinates" />
+			<Property name="directionZenithalAngle" type="double" unity="°" arg="0.0;180.0" />
+			<Property name="hotSpotParallelPlane" type="boolean" />
+			<Property name="hotSpotPerpendicularPlane" type="boolean" />
+			<Property name="ifCosWeighted" type="boolean" />
+			<Property name="ifSquareShape" type="enumerate" arg="0:Rectangle;1:Square" />
+			<Property name="ifVirtual" type="boolean" />
+			<Property name="indexDirectionSet" type="index" />
+			<Property name="latitude" type="double" unity="°" />
+			<Property name="longitude" type="double" unity="°" />
+			<Property name="numberOfDirections" type="integer" arg="1;10000" />
+			<Property name="numberOfLayers" type="integer" arg="0;nan" />
+			<Property name="numberOfPropagationDirections" type="integer" arg="0;nan" />
+			<Property name="omega" type="double" unity="sr" />
+			<Property name="oversampledAxis" type="enumerate" arg="0:Azimuth (Vertical);1:Zenith (Horizontal)" />
+			<Property name="oversampleDownwardRegion" type="boolean" />
+			<Property name="oversampleUpwardRegion" type="boolean" />
+			<Property name="phi" type="double" unity="°" arg="0.0;360.0" />
+			<Property name="regionType" type="enumerate" arg="0:Zenith+azimuth;1:LatLon coordinates" />
+			<Property name="theta__0" type="double" unity="°" arg="-360.0;360.0" />
+			<Property name="theta__1" type="double" unity="°" arg="-360.0;360.0" />			
+			<Property name="type" type="enumerate" arg="0:Infinite Unidirectional Distant Light;1:Sphere Light;2:Spot Light" />
+			<Property name="version" type="string" />
+			<Property name="widthDefinition" type="enumerate" arg="0:Solid angle;1:Delta azimuth;2:Delta zenith" />
+		</Properties>
+	</Document>
+</DartClassCatalog>

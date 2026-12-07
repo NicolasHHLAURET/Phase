@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!--	
+	Class Catalog associé au Document object_3d
+-->
+<DartClassCatalog>
+	<Document>
+		<Nodes>
+			<Node name="ModelList"  className="cesbio.dart.documents.object_3d.nodes.DartNode3DObjects"/>
+			<Node name="ObjectList" className="cesbio.dart.documents.object_3d.nodes.DartNode3DObjects"/>
+		</Nodes>
+		<Properties>
+			<Property name="generateTriangleFileXML"  type="boolean"/>
+			<Property name="ALAsegmentation"          type="integer"/>
+			<Property name="build"                    type="string"/>
+			<Property name="defineEtaFactors"         type="boolean"/>
+			<Property name="depth"                    type="double"                        arg="0.001;nan"/>
+			<Property name="doubleFace"               type="boolean"/>
+			<Property name="etaFactorsFile"			  type="inputfile"        			   arg="input"/>
+			<Property name="objectDEMMode"            type="enumerate"                     arg="0:Put on DEM;1:Used as DEM;2:Ignore DEM;3:Defined by Group"/>	
+			<Property name="extinctionCoefficient"    type="double"/>
+			<Property name="groupDEMMode"             type="enumerate"                     arg="0:Put on DEM;1:Used as DEM;2:Ignore DEM"/>
+			<Property name="hidden"					  type="boolean"/>
+			<Property name="fieldDescriptionFileName" type="fieldDescrFile"/>
+			<Property name="file_src"                 type="descrFile"/>
+			<Property name="forcedLAI"                type="enumerate"                     arg="0:Calculated LAI;1:Forced - relative to tree projection;2:Forced- total leaf area"/>
+			<Property name="hasElements"              type="boolean"/>
+			<Property name="hasGroups"                type="boolean"/>
+			<Property name="height"                   type="double"                        arg="0.001;nan"/>
+			<Property name="ident"                    type="identPF"/>
+			<Property name="identOType"               type="identOType"/>
+			<Property name="idTemperature"            type="idThermalFunction"/>
+			<Property name="indexFctPhase"            type="integer"/>
+			<Property name="indexFctPhaseMere"        type="integer"/>
+			<Property name="indexOT"                  type="integer"                       arg="16;nan"/>
+			<Property name="indexPremiereFctPhase"    type="integer"/>
+			<Property name="indexTemperature"         type="integer"/>
+			<Property name="isLAICalc"                type="enumerate"                     arg="0:None;1:Turbid voxels with calculated LAD;2:Turbid voxels with predefined LAD;3:Volume"/>
+			<Property name="isSingleGlobalLai"        type="boolean"/>
+			<Property name="lai"                      type="double"/>
+			<Property name="laiDefinition"            type="enumerate"                     arg="1:Relative to tree projection;2:Total leaf area"/>
+			<Property name="laiMultiplicativeFactor"  type="double"                        arg="0.0;nan"/>
+			<Property name="modelColor"               type="color"/>
+			<Property name="name"                     type="name"/>
+			<Property name="num"                      type="integer"/>
+			<Property name="objectColor"              type="color"/>
+			<Property name="repeatedOnBorder"		  type="boolean"/>
+			<Property name="sameOPGroup"              type="boolean"/>
+			<Property name="sameOPObject"             type="boolean"/>
+			<Property name="sameOTGroup"              type="boolean"/>
+			<Property name="sameOTObject"             type="boolean"/>
+			<Property name="showObjectPositions"      type="boolean"/>
+			<Property name="totalSurface"             type="double"            				unity="m2"/>
+			<Property name="treeLAI"                  type="double"/>
+			<Property name="transparent"      		  type="boolean"/>
+			<Property name="turbidMode"               type="enumerate"                    	arg="0:Turbid (vegetation);1:Fluid"/>
+			<Property name="type"                     type="enumerate"                    	arg="0:Lambertian;2:Hapke;4:RPV model;11:Phase Extern;13:Specular;22:Mixed"/>
+			<Property name="typeColor"                type="color"/>
+			<Property name="version"                  type="string"/>
+			<Property name="width"                    type="double"                        arg="0.001;nan"/>
+			<Property name="xCenter"                  type="double"            unity="m"/>
+			<Property name="xdim"                     type="double"            unity="m"   arg="0;nan"/>
+			<Property name="xpos"                     type="double"            unity="m"/>
+			<Property name="xrot"                     type="double"            unity="deg" arg="0;360"/>
+			<Property name="xRotDeviation"            type="double"                        arg="0;nan"/>
+			<Property name="xscale"                   type="double"                        arg="0;nan"/>
+			<Property name="xScaleDeviation"          type="double"                        arg="0;nan"/>
+			<Property name="yCenter"                  type="double"            unity="m"/>
+			<Property name="ydim"                     type="double"            unity="m"/>
+			<Property name="ypos"                     type="double"            unity="m"/>
+			<Property name="yrot"                     type="double"            unity="deg" arg="0;360"/>
+			<Property name="yRotDeviation"            type="double"                        arg="0;nan"/>
+			<Property name="yscale"                   type="double"                        arg="0;nan"/>
+			<Property name="yScaleDeviation"          type="double"                        arg="0;nan"/>
+			<Property name="zCenter"                  type="double"            unity="m"/>
+			<Property name="zdim"                     type="double"            unity="m"/>
+			<Property name="zpos"                     type="double"            unity="m"/>
+			<Property name="zrot"                     type="double"            unity="deg" arg="0;360"/>
+			<Property name="zRotDeviation"            type="double"                        arg="0;nan"/>
+			<Property name="zscale"                   type="double"                        arg="0;nan"/>
+			<Property name="zScaleDeviation"          type="double"                        arg="0;nan"/>
+			<Property name="isDisplayed"			  type="boolean"/>
+			<Property name="hideRB"					  type="boolean"/>
+			
+			<Property name="useTemperaturePerTriangle"			type="enumerate"		arg="0:Temperature Property;1:Temperature per Triangle;2:Spectral Radiance;3:Spectral Radiance per Triangle"/>
+			<Property name="triangleTemperatureFile"			type="inputfile"        arg="input"/>
+			<Property name="sameExitanceObject"			  type="boolean"/>
+		
+			<Property name="commonExitanceCheckBox"			  type="boolean"/>
+			<Property name="exitance"	type="double"/>
+			<Property name="spectralExitanceFile"	type="inputfile"                              arg="input"/>
+		</Properties>
+	</Document>
+</DartClassCatalog>

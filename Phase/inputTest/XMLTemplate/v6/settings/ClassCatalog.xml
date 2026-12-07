@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartClassCatalog>
+	<Document>
+		<Nodes>		
+			<Node name="ExternalScripts" isExposed="true" />
+			<Node name="ExternalScript" isExposed="true" />
+		</Nodes>
+		<Properties>
+			<Property name="adaptativeStrength" type="double" arg="0.;0.99" />	
+			<Property name="arguments" type="string" />
+			<Property name="betweenModules" type="enumerate" arg="0:Between direction and phase;1:Between phase and maket;2:Between maket and dart" />
+			<Property name="build" type="string" />
+			<Property name="cellX" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="cellZ" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="checkFrequency" type="integer" unity="ms" arg="1;nan" />
+			<Property name="generationSeed" type="seed" arg="0;2147483947" />
+			<Property name="largeMutationRate" type="double" arg="0;1" />
+			<Property name="launchPosition" type="enumerate" arg="0:Before DART process;1:Between DART modules;2:After DART processs" />
+			<Property name="lightPropagationThreshold" type="double" arg="0;1" />
+			<Property name="maxConsecutiveReject" type="integer" arg="0;32768" />	
+			<Property name="maximumScatteringOrder" type="integer" arg="0;nan" />
+			<Property name="mutationRange" type="double" arg="0;1" />
+			<Property name="nbThreads" type="integer" arg="1;500" />
+			<Property name="roundToExact" type="boolean" />
+			<Property name="russianRouletteDepth" type="integer" arg="1;nan" />
+			<Property name="russianRouletteEnable" type="boolean" />
+			<Property name="russianRouletteThreshold" type="double" arg="0.0;1.0" />
+			<Property name="sampler" type="enumerate" arg="0:Pure Random;1:Sobol;2:Metropolis" />
+			<Property name="sourceAbsolutePath" type="inputfile" arg="input" />
+			<Property name="useExternalScripts" type="boolean" />
+			<Property name="useLuxCoreRandomGenerationSeed" type="boolean" />
+			<Property name="version" type="string" />
+		</Properties>
+	</Document>
+</DartClassCatalog>

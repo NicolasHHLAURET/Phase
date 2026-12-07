@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartClassCatalog>
+	<Document>
+		<Nodes>
+			<Node name="SecondaryIlluminationSource" isExposed="true" />
+			<Node name="PrimaryIlluminationSource" isExposed="true" />
+									
+			<Node name="NodeIlluminationMode" isExposed="true" />
+			<Node name="SpectralIrradiance" isExposed="true" />
+			<Node name="SpectralIrradianceValue" isExposed="true" />
+			<Node name="SecondarySpectralIrradiance" isExposed="true" />
+			<Node name="SecondarySpectralIrradianceValue" isExposed="true" />
+		</Nodes>
+		<Properties>
+			<Property name="angle1" type="double" />
+			<Property name="angle2" type="double" />
+			<Property name="angle3" type="double" />
+			<Property name="angleDefinition" type="enumerate" arg="0:XZY;1:XYZ;2:YXZ;3:YZX;4:ZYX;5:ZXY" />
+			<Property name="bandIrradianceFile" type="inputfile" arg="input" />
+			<Property name="bandNumber" type="integer" />
+			<Property name="build" type="string" />
+			<Property name="commonIrradianceCheckBox" type="boolean" />
+			<Property name="commonSkylCheckBox" type="boolean" />
+			<Property name="databaseName" type="inputfile" arg="database" />
+			<Property name="day" type="integer" arg="1;nan" />
+			<Property name="daylightSavingTime" type="boolean" />
+			<Property name="dayOfTheYear" type="integer" />
+			<Property name="directionDefinition" type="enumerate" arg="0:Carthesian Direction;1:Zenith+Azimuth;2:Tait-Bryan Angles" />
+			<Property name="directionPhi" type="double" unity="°" arg="0.0;360.0" />
+			<Property name="directionTheta" type="double" unity="°" arg="0.0;180.0" />
+			<Property name="directionX" type="double" />
+			<Property name="directionY" type="double" />
+			<Property name="directionZ" type="double" />
+			<Property name="disableSun" type="boolean" />
+			<Property name="distance" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="exactDate" type="enumerate" arg="0:Downward angle;1:Exact date;2:Viewing angle" />
+			<Property name="fov" type="double" arg="0.0;nan" />
+			<Property name="frameDefinition" type="enumerate" arg="0:Ground (origin) to Light;1:Light to Ground (origin)" />
+			<Property name="ftiFileName" type="inputfile" arg="input" />
+			<Property name="hour" type="integer" arg="0;nan" />
+			<Property name="illuminationFileName" type="inputfile" arg="input" />
+			<Property name="indexTypeLink" type="typeLink" />
+			<Property name="irraDef" type="enumerate" arg="0:Solar Constant;1:Irradiance" />
+			<Property name="irradiance" type="double" unity="W/m2/µm" arg="0;nan" />
+			<Property name="irradianceColumn" type="database" />
+			<Property name="irradianceMode" type="enumerate" arg="0:Spectral irradiance (database) - TOA or BOA (+ SKYL);1:Band irradiance (user defined) - TOA or BOA (+ SKYL);2:Precomputed Atmospheric Radiation;3:Spectral radiation text file - TOA or BOA (+ SKYL)" />
+			<Property name="irradianceTable" type="database" />
+			<Property name="localTime" type="boolean" />
+			<Property name="minute" type="integer" arg="0;nan" />
+			<Property name="penumbraMode" type="boolean"/>
+			<Property name="month" type="integer" arg="1;nan" />
+			<Property name="positionDefinition" type="enumerate" arg="0:Direction+Distance;1:Absolute Position" />
+			<Property name="sampling" type="integer" arg="1;nan" />
+			<Property name="sceneAverageTemperatureForPonderation" type="double" unity="K" />
+			<Property name="second" type="integer" arg="0;nan" />
+			<Property name="secondarySourceAzimuthAngle" type="double" />
+			<Property name="secondarySourcePositionX" type="double" unity="m" />
+			<Property name="secondarySourcePositionY" type="double" unity="m" />
+			<Property name="secondarySourcePositionZ" type="double" unity="m" />
+			<Property name="secondarySourceZenithAngle" type="double" />
+			<Property name="skyl" type="double" arg="0;1" />
+			<Property name="sphereRadius" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="sunAzimuthalOffset" type="double" />
+			<Property name="sunAzimuthAngle" type="double" unity="°" arg="0.0;360.0" />
+			<Property name="sunViewingAzimuthAngle" type="double" unity="°" arg="0.0;360.0" />
+			<Property name="sunViewingZenithAngle" type="double" unity="°" arg="0;89.9" />
+			<Property name="sunZenithAngle" type="double" unity="°" arg="90.1;180.0" />
+			<Property name="timezone" type="double" arg="-12;14" />
+			<Property name="type" type="enumerate" arg="0:Infinite Unidirectional Distant Light;1:Sphere Light;2:Spot Light" />
+			<Property name="version" type="string" />
+			<Property name="weightAtmosphereParameters" type="boolean" />
+			<Property name="weightReflectanceParameters" type="boolean" />
+			<Property name="year" type="integer" arg="1400;10000" />
+		</Properties>
+	</Document>
+</DartClassCatalog>

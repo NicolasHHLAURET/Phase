@@ -1,0 +1,201 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartDocumentTemplateNode type="header" version="1.0">
+	<DartFile version="6.0.0" build="0">
+		<Object3d generateTriangleFileXML="0">
+			<ObjectList>
+				<DartDocumentTemplateNode type="list" min="0">
+					<Object file_src="square.obj" objectName="Object_1" indexObject="-1" hasGroups="0" isDisplayed="1" hidden="0" hideRB="0" objectDEMMode="0" sameOTObject="0">
+						<DartDocumentTemplateNode test="parent.sameOTObject==1 or parent.hasGroups==0">
+							<ObjectTypeLink indexTypeLink="101" />
+						</DartDocumentTemplateNode>
+						<ObjectInformations j3dIdentifier="0" objectDimensions="1.;1.;1." objectOriginalCenter="0.;0.;0." />
+						<ObjectOpticalProperties sameOPObject="0" sameExitanceObject="0" isLAICalc="0" isSingleGlobalLai="0" transparent="0" defineEtaFactors="0">
+							<DartDocumentTemplateNode test="parent.defineEtaFactors==1">
+								<EtaFactors etaFactorsFile="Examples/EtaFactorsExample.txt" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.isLAICalc!=0">
+								<LAICellDimensions useDifferentCellDimensions="0">
+									<DartDocumentTemplateNode test="parent.useDifferentCellDimensions==1">
+										<CellDimensions cellX="1" cellZ="1" roundToExact="0" />
+									</DartDocumentTemplateNode>
+								</LAICellDimensions>						
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.parent.hasGroups==0 and parent.isLAICalc==3 or parent.parent.hasGroups==1 and parent.sameOPObject==1 and parent.isLAICalc==3">
+								<TurbidVolumeContent turbidMode="0" indexEmissionLink="0">
+									<DartDocumentTemplateNode test="parent.turbidMode==0">
+										<VegetationTurbidVolumeContent>
+											<DartDocumentTemplateNode type="list" min="1">
+												<VegetationOpticalProperties lai="2" indexVegetationLink="0" />
+											</DartDocumentTemplateNode>
+										</VegetationTurbidVolumeContent>
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.turbidMode==1">
+										<AirTurbidVolumeContent>
+											<DartDocumentTemplateNode type="list" min="1">
+												<AirOpticalProperties extinctionCoefficient="5E-16" indexFluidLink="0" />
+											</DartDocumentTemplateNode>
+										</AirTurbidVolumeContent>
+									</DartDocumentTemplateNode>
+								</TurbidVolumeContent>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.parent.hasGroups==0 and parent.isLAICalc==2 or parent.parent.hasGroups==1 and parent.sameOPObject==1 and parent.isLAICalc==2">
+								<PropertiesForObject3DTurbidWithLAD indexVegetationLink="0" indexEmissionLink="0">
+									<LAIPropertyNode forcedLAI="0">
+										<DartDocumentTemplateNode test="parent.forcedLAI==0">
+											<MultiplicativeLAINode laiMultiplicativeFactor="1." />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.forcedLAI==1">
+											<ForcedLAINode lai="1.5" />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.forcedLAI==2">
+											<ForcedTotalSurfaceNode totalSurface="1.5" />
+										</DartDocumentTemplateNode>
+									</LAIPropertyNode>
+								</PropertiesForObject3DTurbidWithLAD>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.parent.hasGroups==0 and parent.isLAICalc==1 or parent.parent.hasGroups==1 and parent.sameOPObject==1 and parent.isLAICalc==1">
+								<PropertiesForObject3DTurbid indexPremiereFctPhase="0" aLAsegmentation="5" indexVegetationLink="0" indexEmissionLink="0">
+									<LAIPropertyNode forcedLAI="0">
+										<DartDocumentTemplateNode test="parent.forcedLAI==0">
+											<MultiplicativeLAINode laiMultiplicativeFactor="1." />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.forcedLAI==1">
+											<ForcedLAINode lai="1.5" />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.forcedLAI==2">
+											<ForcedTotalSurfaceNode totalSurface="1.5" />
+										</DartDocumentTemplateNode>
+									</LAIPropertyNode>
+								</PropertiesForObject3DTurbid>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.parent.hasGroups==0 and parent.isLAICalc==0 and parent.transparent==0 or parent.parent.hasGroups==1 and parent.sameOPObject==1 and parent.isLAICalc==0 and parent.transparent==0 or parent.parent.hasGroups==0 and parent.isLAICalc==3 and parent.transparent==0 or parent.parent.hasGroups==1 and parent.sameOPObject==1 and parent.isLAICalc==3 and parent.transparent==0">
+								<SurfaceOpticalProperties doubleFace="0" typeOpticalLink="0" indexOpticalLink="0">							
+									<DartDocumentTemplateNode test="parent.doubleFace==1">
+										<BackFaceOpticalProperty typeOpticalLink="0" indexOpticalLink="0" />
+									</DartDocumentTemplateNode>
+								</SurfaceOpticalProperties>							
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.parent.hasGroups==0 and parent.isLAICalc==0 and parent.transparent==0 or parent.parent.hasGroups==1 and parent.sameExitanceObject==1 and parent.isLAICalc==0 and parent.transparent==0 or parent.parent.hasGroups==0 and parent.isLAICalc==3 and parent.transparent==0 or parent.parent.hasGroups==1 and parent.sameExitanceObject==1 and parent.isLAICalc==3 and parent.transparent==0">
+								<SurfaceExitanceProperties doubleFace="0" indexEmissionLink="0">
+									<DartDocumentTemplateNode test="parent.doubleFace==1">
+										<BackFaceTemperatureProperty indexEmissionLink="0" />
+									</DartDocumentTemplateNode>								
+								</SurfaceExitanceProperties>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.isSingleGlobalLai==1 and parent.sameOPObject==0 and parent.isLAICalc==0">
+								<SingleGlobalLAIPropertyNode laiDefinition="1">
+									<DartDocumentTemplateNode test="parent.laiDefinition==1">
+										<ForcedLAINode lai="1.5" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.laiDefinition==2">
+										<ForcedTotalSurfaceNode totalSurface="1.5" />
+									</DartDocumentTemplateNode>
+								</SingleGlobalLAIPropertyNode>
+							</DartDocumentTemplateNode>							
+						</ObjectOpticalProperties>
+						<DartDocumentTemplateNode test="parent.hasGroups==1">
+							<Groups>
+								<DartDocumentTemplateNode type="list" min="1" static="1">
+									<Group groupName="Group" hidden="0" hideRB="0" j3dIdentifier="1" isLAICalc="0" groupDEMMode="0" transparent="0">
+										<DartDocumentTemplateNode test="parent.isLAICalc!=0">
+											<LAICellDimensions useDifferentCellDimensions="0">
+												<DartDocumentTemplateNode test="parent.useDifferentCellDimensions==1">
+													<CellDimensions cellX="1" cellZ="1" roundToExact="0" />
+												</DartDocumentTemplateNode>
+											</LAICellDimensions>						
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.parent.parent.sameOTObject==0">
+											<ObjectTypeLink indexTypeLink="101" />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.isLAICalc==3">
+											<TurbidVolumeContent turbidMode="0" indexEmissionLink="0">
+												<DartDocumentTemplateNode test="parent.turbidMode==0">
+													<VegetationTurbidVolumeContent>
+														<DartDocumentTemplateNode type="list" min="1">
+															<VegetationOpticalProperties lai="2" indexVegetationLink="0" />
+														</DartDocumentTemplateNode>
+													</VegetationTurbidVolumeContent>
+												</DartDocumentTemplateNode>
+												<DartDocumentTemplateNode test="parent.turbidMode==1">
+													<AirTurbidVolumeContent>
+														<DartDocumentTemplateNode type="list" min="1">
+															<AirOpticalProperties extinctionCoefficient="5E-16" indexFluidLink="0" />
+														</DartDocumentTemplateNode>
+													</AirTurbidVolumeContent>
+												</DartDocumentTemplateNode>
+											</TurbidVolumeContent>
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.isLAICalc==2">
+											<PropertiesForObject3DTurbidWithLAD indexVegetationLink="0" indexEmissionLink="0">
+												<LAIPropertyNode forcedLAI="0">
+													<DartDocumentTemplateNode test="parent.forcedLAI==0">
+														<MultiplicativeLAINode laiMultiplicativeFactor="1." />
+													</DartDocumentTemplateNode>
+													<DartDocumentTemplateNode test="parent.forcedLAI==1">
+														<ForcedLAINode lai="1.5" />
+													</DartDocumentTemplateNode>
+													<DartDocumentTemplateNode test="parent.forcedLAI==2">
+														<ForcedTotalSurfaceNode totalSurface="1.5" />
+													</DartDocumentTemplateNode>
+												</LAIPropertyNode>
+											</PropertiesForObject3DTurbidWithLAD>
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.isLAICalc==1">
+											<PropertiesForObject3DTurbid indexPremiereFctPhase="0" aLAsegmentation="5" indexVegetationLink="0" indexEmissionLink="0">
+												<LAIPropertyNode forcedLAI="0">
+													<DartDocumentTemplateNode test="parent.forcedLAI==0">
+														<MultiplicativeLAINode laiMultiplicativeFactor="1." />
+													</DartDocumentTemplateNode>
+													<DartDocumentTemplateNode test="parent.forcedLAI==1">
+														<ForcedLAINode lai="1.5" />
+													</DartDocumentTemplateNode>
+													<DartDocumentTemplateNode test="parent.forcedLAI==2">
+														<ForcedTotalSurfaceNode totalSurface="1.5" />
+													</DartDocumentTemplateNode>
+												</LAIPropertyNode>
+											</PropertiesForObject3DTurbid>
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.isLAICalc==0 and parent.transparent==0 or parent.isLAICalc==3 and parent.transparent==0">
+											<GroupOpticalProperties>
+												<SurfaceOpticalProperties doubleFace="0" typeOpticalLink="0" indexOpticalLink="0">												
+													<DartDocumentTemplateNode test="parent.doubleFace==1">
+														<BackFaceOpticalProperty typeOpticalLink="0" indexOpticalLink="0" />
+													</DartDocumentTemplateNode>
+												</SurfaceOpticalProperties>	
+												<SurfaceExitanceProperties doubleFace="0" indexEmissionLink="0">
+													<DartDocumentTemplateNode test="parent.doubleFace==1">
+														<BackFaceTemperatureProperty indexEmissionLink="0" />
+													</DartDocumentTemplateNode>								
+												</SurfaceExitanceProperties>
+											</GroupOpticalProperties>
+										</DartDocumentTemplateNode>
+									</Group>
+								</DartDocumentTemplateNode>
+							</Groups>
+						</DartDocumentTemplateNode>
+					</Object>
+				</DartDocumentTemplateNode>
+			</ObjectList>
+			<ObjectFields>
+				<DartDocumentTemplateNode type="list" min="0">
+					<FileField fieldName="Field" fieldDescriptionFileName="ObjectField.txt" showObjectPositions="0">
+						<ObjectListLink>
+							<DartDocumentTemplateNode type="list" min="1">
+								<FileObjectLink indexObjectLink="0" />
+							</DartDocumentTemplateNode>
+						</ObjectListLink>
+					</FileField>
+					<ManualField fieldName="Field">
+						<DartDocumentTemplateNode type="list" min="1">
+							<ManualObjectLink indexObjectLink="0">
+								<DartDocumentTemplateNode type="list" min="1">
+									<ObjectPosition objectPosition="2.00;2.00;0.00" objectScale="1.00;1.00;1.00" objectRotation="0.00;0.00;0.00" />
+								</DartDocumentTemplateNode>
+							</ManualObjectLink>
+						</DartDocumentTemplateNode>
+					</ManualField>
+				</DartDocumentTemplateNode>
+			</ObjectFields>
+		</Object3d>
+	</DartFile>
+</DartDocumentTemplateNode>

@@ -1,0 +1,125 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartDocumentTemplateNode type="header" version="1.0">
+	<DartFile version="6.0.0" build="0">
+		<Products>
+			<SensorProducts additionnalProduct="0">
+				<ImageSimulationProducts>
+					<DartDocumentTemplateNode type="list" min="0">	
+						<ImageSimulationProduct indexSensorLink="0" productName="Image_0" luminanceProducts="0" sensorPlaneprojection="1" projection="0" pixelToSceneCorrespondences="0" pixelDirectionImageGeneration="0" generatePerTypeProduct="0" periodicSaveMethod="1" perLightSource="0">				
+							<DartDocumentTemplateNode test="parent.periodicSaveMethod==1">
+								<PeriodicSaveByTime periodicSaveTime="20" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.periodicSaveMethod==2">
+								<PeriodicSaveBySample periodicSaveSample="50" />
+							</DartDocumentTemplateNode>	
+							<DartDocumentTemplateNode test="parent.parent.parent.additionnalProduct==3">
+								<JacobianProducts jacobianImage="1" />	
+							</DartDocumentTemplateNode>		
+						</ImageSimulationProduct>
+					</DartDocumentTemplateNode>
+				</ImageSimulationProducts>
+				
+				<BRFCameraProducts>
+					<DartDocumentTemplateNode type="list" min="0">	
+						<BRFCameraProduct indexCameraLink="0" productName="BRF_map_0" luminanceProducts="0" brfResolution="1" targetRayDensityPerDirection="50" generatePerTypeProduct="0" writeBrf="0" periodicSaveMethod="1" perLightSource="0">
+							<DartDocumentTemplateNode test="parent.periodicSaveMethod==1">
+								<PeriodicSaveByTime periodicSaveTime="20" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.periodicSaveMethod==2">
+								<PeriodicSaveBySample periodicSaveSample="50" />
+							</DartDocumentTemplateNode>	
+							<DartDocumentTemplateNode test="parent.writeBrf==1">	
+								<BRFProduct indexDirectionSetLink="0" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.parent.parent.additionnalProduct==3">
+								<JacobianProducts jacobianImage="1" />	
+							</DartDocumentTemplateNode>	
+						</BRFCameraProduct>
+					</DartDocumentTemplateNode>
+				</BRFCameraProducts>
+
+				<LidarProducts>
+					<DartDocumentTemplateNode type="list" min="0">								
+						<LidarProduct indexLidarLink="0" productName="Lidar_0" writeWaveforms="1" detectedPoints="1" perSceneType="0">
+							<LidarImages writeSolarNoiseImages="0" groundSensorImage="0" photonImagePerBin="0">
+								<DartDocumentTemplateNode test="parent.groundSensorImage==1 or photonImagePerBin==1 or writeSolarNoiseImages==1">
+									<LidarImagesSize nbPixelX="100" nbPixelY="100" />
+								</DartDocumentTemplateNode>
+							</LidarImages>
+							<DartDocumentTemplateNode test="writeWaveforms==1">
+								<WaveformProducts lidar_filter="0" ifOutputNonConvolveWaveform="1" convolvedWaveform="1" ifOutputFirstOrderWaveform="1" />
+								<ImageBinaryProducts lidarImagePanelInformation="1" ifOutputStaticSection="1" outputFloatFormat="1" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.detectedPoints==1">
+								<PhotonCounting pcDef="1">
+									<DartDocumentTemplateNode test="parent.pcDef==1">
+										<DiscreteReturnParam thresAppRef="0.01" nbPoints="1" intensityValueType="2" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.pcDef==2">
+										<PhotonCountingParam darkCountRate="100" deadTime="2.5" quantEff="15" />
+									</DartDocumentTemplateNode>
+								</PhotonCounting>
+							</DartDocumentTemplateNode>
+						</LidarProduct>											
+					</DartDocumentTemplateNode> 
+				</LidarProducts>
+				
+				<RadiativeBudgetProducts>
+					<DartDocumentTemplateNode type="list" min="0">								
+						<RadiativeBudgetProduct indexRadiativeBudgetLink="0" productName="Radiative_budget_0" fIRfARfSRfINTR1DProducts="1" fIRfARfSRfINTR2DProducts="1" fIRfARfSRfINTR3DProducts="1" budgetTotalParType="0" profileParType="0" budget2DParType="0" budget3DParType="0" budget3DParSurface="0" budgetUnitModeR="0">
+							<RBComponents>
+								<CellComponents intercepted="1" scattered="1" emitted="1" absorbed="1" bottomExit="0" bottomEntry="0" topExit="1" topEntry="1" frontExit="0" frontEntry="0" rightExit="0" rightEntry="0" backExit="0" backEntry="0" leftExit="0" leftEntry="0" totalExit="0" totalEntry="0" />
+								<ElementComponents intercepted="1" scattered="1" emitted="1" absorbed="1" />
+							</RBComponents>
+						</RadiativeBudgetProduct>								
+					</DartDocumentTemplateNode> 
+				</RadiativeBudgetProducts>	
+			</SensorProducts>
+		
+			<MaketProducts laiProducts="0" areaMaketProducts="0" objectGeneration="0">
+				<DartDocumentTemplateNode test="parent.areaMaketProducts==1">
+					<AreaMaketProductsProperties totalMaketArea="1" areaMaketPerType="0" areaMaket1DProducts="1" areaMaket3DProducts="1" />
+				</DartDocumentTemplateNode>
+				<DartDocumentTemplateNode test="parent.laiProducts==1">
+					<LaiProductsProperties nonEmptyCellsLayer="1" lai1DProducts="1" lai2DProducts="1" lai3DProducts="1" />
+				</DartDocumentTemplateNode>
+			</MaketProducts>					
+					
+			<DartDocumentTemplateNode test="extern.Atmosphere.transfer_TOAtoBOA==2 and extern.Atmosphere.AtmosphereRadiativeTransfer.atmosphericRadiativeTransfer==0">
+				<AtmosphereProducts atmosphereRadiance_BOA_avantCouplage="0" atmosphereRadiance_BOA_apresCouplage="0" atmosphereBRF_TOA="0" ordreUnAtmos="0" atmosphereReport="0" />
+			</DartDocumentTemplateNode>
+			
+			<FluorescenceProducts useFluorescenceProducts="0">
+				<DartDocumentTemplateNode test="parent.useFluorescenceProducts==1">
+					<FluorescenceYieldsPerTriangle useFluorescenceFile="0">
+						<DartDocumentTemplateNode test="parent.useFluorescenceFile==1">
+							<FluorescenceYieldsPerTriangleFile fluorescenceFileName="yieldsPerTriangle.txt" />
+						</DartDocumentTemplateNode>
+					</FluorescenceYieldsPerTriangle>
+				</DartDocumentTemplateNode>
+			</FluorescenceProducts>
+			
+			<FluxTrackingProducts temperaturePerTrianglePerCell="0" sunlitPerTrianglePerCell="0" sunlitPerCell="0">
+				<DartDocumentTemplateNode test="parent.temperaturePerTrianglePerCell==1 or parent.sunlitPerTrianglePerCell==1 or parent.sunlitPerCell==1">
+					<TemperatureProductsConfiguration subGridRes="0.1" nbSamples="50" skylForIlluminatioRatio="0.3" useCustomOutputGrid="0">
+						<DartDocumentTemplateNode test="parent.useCustomOutputGrid==1">
+							<CustomOutputGrid outputGridXY="1" outputGridZ="1" />
+						</DartDocumentTemplateNode>
+					</TemperatureProductsConfiguration>
+				</DartDocumentTemplateNode>
+			</FluxTrackingProducts>
+			<DartDocumentTemplateNode test="extern.Atmosphere.transfer_TOAtoBOA==2 and extern.Atmosphere.AtmosphereRadiativeTransfer.atmosphericRadiativeTransfer==0">
+				<HybridAtmosphereBRFMap brfResolution="1" targetRayDensityPerDirection="50" />
+			</DartDocumentTemplateNode>		
+			
+			<LUTDatabaseGeneration genLUTSimulation="0" genLUTSequence="0">
+				<LUTProducts>
+					<LUTProductsType lutRadiance="0" lutReflectance="0" />
+					<LUTProductsStored lutBOAOrder1="0" lutBOANoCoupl="0" lutBOACoupl="0" lutBOAAllIter="0" lutTOA="0" lutMOA="0" lutAtmosTOA="0" lutAtmosTOAOrder1="0" lutSunFluo="0" />
+					<LUTProductsPerType lutPerType="0" />
+					<LUTProductsDirectionsFilter indexDirectionSetLink="0" />
+				</LUTProducts>
+			</LUTDatabaseGeneration>
+		</Products>
+	</DartFile>
+</DartDocumentTemplateNode>

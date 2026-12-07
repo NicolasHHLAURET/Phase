@@ -1,0 +1,423 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartDocumentTemplateNode type="header" version="1.0">
+	<DartFile version="6.0.0" build="0">
+		<SceneGeometry exactlyPeriodicScene="1" useRandomGenerationSeed="0" nbSceneRepetition="1">
+			<SceneDimensions sceneX="20.00" sceneY="20.00" />
+			<DartDocumentTemplateNode test="parent.useRandomGenerationSeed==0">
+				<RandomGenerationParameters generationSeed="733426921" />
+			</DartDocumentTemplateNode>	
+			<Soil groundEnabled="1" indexTypeLink="2">
+				<DartDocumentTemplateNode test="parent.groundEnabled==1">
+					<Topography presenceOfTopography="0" typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0">
+						<DartDocumentTemplateNode test="parent.presenceOfTopography==1">
+							<TopographyProperties fileName="DEM.mp#" meshStrategy="2" />
+	                    </DartDocumentTemplateNode>
+					</Topography>
+					<DEM_properties createTopography="0">
+						<DartDocumentTemplateNode test="parent.createTopography==1"> 
+							<DEMGenerator outputFileName="DEM.mp#" caseDEM="1">
+								<DartDocumentTemplateNode test="parent.caseDEM==1">
+									<DEM_1 curveShape="0" useDifferentCellDimensions="0">
+										<DartDocumentTemplateNode test="parent.useDifferentCellDimensions==1">
+											<CellDimensions cellX="1" cellZ="1" roundToExact="0" />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.curveShape==0">
+											<DEMproperties_0 heightDEM="3.5" />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.curveShape==1">
+											<DEMproperties_1 distance1="10" distance2="5" heightPlateau1="10" heightPlateau2="7" z_slope_1="33" z_slope_2="33" az_slope="0" />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.curveShape==3">
+											<DEMproperties_3 deplacementX="0.0" deplacementY="0.0" amplitudeDEM="3.5" sigmaX="10.0" sigmaY="10.0" />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.curveShape==5">
+											<DEMproperties_5 amplitudeDEM="3.5" />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.curveShape==6">
+											<DEMproperties_6 amplitudeDEM="3.5" patternNumber="1.0" />
+										</DartDocumentTemplateNode>
+									</DEM_1>
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.caseDEM==2">
+									<DEM_2 originX="0.0" originY="0.0" fileName="DEM.mp#" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.caseDEM==3">
+									<DEM_3 originX="0.0" originY="0.0" fileName="hills.txt" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.caseDEM==4">
+									<DEM_4 numberOfRotation="1" fileName="DEM.mp#" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.caseDEM==5">
+									<DEM_5 fileName="Raster.img" dataFormat="8" dataEncoding="0" useDifferentCellDimensions="0">
+										<DartDocumentTemplateNode test="parent.useDifferentCellDimensions==1">
+											<CellDimensions cellX="1" cellZ="1" roundToExact="0" />
+										</DartDocumentTemplateNode>
+									</DEM_5>
+								</DartDocumentTemplateNode>
+							</DEMGenerator>
+						</DartDocumentTemplateNode>
+					</DEM_properties>	
+				</DartDocumentTemplateNode>
+			</Soil>
+			<LatLon latitude="0.0" longitude="0.0" altitude="0.0" />
+			<DartDocumentTemplateNode test="parent.exactlyPeriodicScene==2">
+				<InfiniteSlopeProperties connectionPercentageX="5" connectionPercentageY="5" />
+			</DartDocumentTemplateNode>
+			<Buildings>
+				<DartDocumentTemplateNode type="list" min="0">
+					<Building doubleFaceBuilding="1" isDisplayed="1" hidden="0" hideRB="0" sameWall="1" sameRoof="1">
+						<DartDocumentTemplateNode test="parent.sameWall==1">
+							<AllWallProperties indexTypeLink="10">
+								<AllOuterFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+								<DartDocumentTemplateNode test="parent.parent.doubleFaceBuilding==1">
+									<AllInnerFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+								</DartDocumentTemplateNode>
+							</AllWallProperties>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.sameRoof==1">
+							<AllRoofProperties indexTypeLink="12">
+								<AllOuterFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+								<DartDocumentTemplateNode test="parent.parent.doubleFaceBuilding==1">
+									<AllInnerFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+								</DartDocumentTemplateNode>
+							</AllRoofProperties>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode type="list" min="1">
+							<House typeRoof="2" hidden="0" hideRB="0">
+								<Wall>
+									<Polygon3D>
+										<Point3D x="6.00" y="4.00" z="4.00" />
+										<Point3D x="16.00" y="4.00" z="4.00" />
+										<Point3D x="16.00" y="14.00" z="4.00" />
+										<Point3D x="6.00" y="14.00" z="4.00" />
+									</Polygon3D>
+									<DartDocumentTemplateNode test="parent.parent.parent.sameWall==0">
+										<WallProperties indexTypeLink="10">
+											<DartDocumentTemplateNode type="list" min="4" static="1">
+												<OuterFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+											</DartDocumentTemplateNode>
+											<DartDocumentTemplateNode test="parent.parent.parent.parent.doubleFaceBuilding==1">
+												<DartDocumentTemplateNode type="list" min="4" static="1">
+													<InnerFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+												</DartDocumentTemplateNode>
+											</DartDocumentTemplateNode>
+										</WallProperties>
+									</DartDocumentTemplateNode>
+								</Wall>
+								<DartDocumentTemplateNode test="parent.typeRoof==0">
+									<RoofNone>
+										<DartDocumentTemplateNode test="parent.parent.parent.sameRoof==0">
+											<RoofProperties indexTypeLink="12">
+												<OuterFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+												<DartDocumentTemplateNode test="parent.parent.parent.parent.doubleFaceBuilding==1">
+													<InnerFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+												</DartDocumentTemplateNode>
+											</RoofProperties>
+										</DartDocumentTemplateNode>
+									</RoofNone>
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.typeRoof==1">
+									<RoofClassic>
+										<Polygon3D>
+											<Point3D x="6.00" y="9.00" z="6.00" />
+											<Point3D x="16.00" y="9.00" z="6.00" />
+										</Polygon3D>
+										<DartDocumentTemplateNode test="parent.parent.parent.sameRoof==0">
+											<RoofProperties indexTypeLink="12">
+												<DartDocumentTemplateNode type="list" min="4" static="1">
+													<OuterFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+												</DartDocumentTemplateNode>
+												<DartDocumentTemplateNode test="parent.parent.parent.parent.doubleFaceBuilding==1">
+													<DartDocumentTemplateNode type="list" min="4" static="1">
+														<InnerFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+													</DartDocumentTemplateNode>
+												</DartDocumentTemplateNode>
+											</RoofProperties>
+										</DartDocumentTemplateNode>
+									</RoofClassic>
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.typeRoof==2">
+									<RoofPlate height="0.05">									
+										<DartDocumentTemplateNode test="parent.parent.parent.sameRoof==0">
+											<RoofProperties indexTypeLink="12">
+												<DartDocumentTemplateNode type="list" min="5" static="1">
+													<OuterFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+												</DartDocumentTemplateNode>
+												<DartDocumentTemplateNode test="parent.parent.parent.parent.doubleFaceBuilding==1">
+													<DartDocumentTemplateNode type="list" min="5" static="1">
+														<InnerFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+													</DartDocumentTemplateNode>
+												</DartDocumentTemplateNode>
+											</RoofProperties>
+										</DartDocumentTemplateNode>
+									</RoofPlate>
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.typeRoof==3">
+									<RoofComplex>
+										<Polygon3D>
+											<Point3D x="6.00" y="4.00" z="6.00" />
+											<Point3D x="16.00" y="4.00" z="6.00" />
+											<Point3D x="16.00" y="14.00" z="6.00" />
+											<Point3D x="6.00" y="14.00" z="6.00" />
+										</Polygon3D>
+										<DartDocumentTemplateNode test="parent.parent.parent.sameRoof==0">
+											<RoofProperties indexTypeLink="12">
+												<DartDocumentTemplateNode type="list" min="5" static="1">
+													<OuterFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+												</DartDocumentTemplateNode>
+												<DartDocumentTemplateNode test="parent.parent.parent.parent.doubleFaceBuilding==1">
+													<DartDocumentTemplateNode type="list" min="5" static="1">
+														<InnerFaceProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+													</DartDocumentTemplateNode>
+												</DartDocumentTemplateNode>
+											</RoofProperties>
+										</DartDocumentTemplateNode>
+									</RoofComplex>
+								</DartDocumentTemplateNode>
+							</House>
+						</DartDocumentTemplateNode>
+					</Building>
+				</DartDocumentTemplateNode>
+			</Buildings>
+			<Trees sceneModelCharacteristic="1" isTrees="0" hidden="0" hideRB="0">
+				<DartDocumentTemplateNode test="parent.sceneModelCharacteristic==1 and parent.isTrees==1">
+					<Trees_1 sceneParametersFileName="trees.txt" laiZone="0">
+						<TruncTypeLink indexTypeLink="11" />
+						<CrownTypeLink indexTypeLink="6" />
+						<DartDocumentTemplateNode test="parent.laiZone==1">
+							<LaiZoneProperties>
+								<Point2D x="1.00" y="1.00" />
+								<Point2D x="1.00" y="1.00" />
+							</LaiZoneProperties>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode type="list" min="1">
+							<Specie lai="4.00" branchesAndTwigsSimulation="0" typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0">
+								<DartDocumentTemplateNode type="list" min="1">
+									<CrownLevel laiConservation="1" relativeHeightVsCrownHeight="1.00" verticalWeightForUf="1.00" distribution="0" relativeTrunkDiameterWithinCrown="0.50" typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0">
+										<DartDocumentTemplateNode test="parent.distribution==1 or parent.distribution==3">
+											<LeavesDistribution alpha="0.10" beta="0.30" gamma="0.80" kappa="1.00" />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.distribution==2 or parent.distribution==3">
+											<HolesDistribution a="0.00" b="1.00" percentageOfFullCells="0.70" />
+										</DartDocumentTemplateNode>
+	                					<DartDocumentTemplateNode test="parent.parent.parent.parent.sceneModelCharacteristic==1">
+	                                        <VegetationProperty indexVegetationLink="0" indexEmissionLink="0" />
+	                					</DartDocumentTemplateNode>
+									</CrownLevel>
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.branchesAndTwigsSimulation==1">
+									<BranchesAndTwigs geometryFileName="branch.txt" twigAreaIndex="1" possibleBranchTwigMixing="0" typeOpticalLink="0" indexOpticalLink="0" indexVegetationLink="0" indexEmissionLink="0" indexTypeLink="15" />
+								</DartDocumentTemplateNode>
+							</Specie>
+						</DartDocumentTemplateNode>
+					</Trees_1>
+				</DartDocumentTemplateNode>
+				<DartDocumentTemplateNode test="parent.sceneModelCharacteristic==2 and parent.isTrees==1">
+					<Trees_2 treePositionFileName="Trees_position.txt" laiZone="0">
+						<TruncTypeLink indexTypeLink="11" />
+						<CrownTypeLink indexTypeLink="6" />
+						<DartDocumentTemplateNode test="parent.laiZone==1">
+							<LaiZoneProperties>
+								<Point2D x="1.00" y="1.00" />
+								<Point2D x="1.00" y="1.00" />
+							</LaiZoneProperties>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode type="list" min="1">
+							<Specie_2 lai="4.00" branchesAndTwigsSimulation="0" typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0">
+								<Trunk meanTrunkHeightBelowCrown="5.00" stDevMeanTrunkHeightBelowCrown="0.0" meanTrunkDiameterBelowCrown="0.30" stDevMeanTrunkDiameterBelowCrown="0.0" trunkHeightWithinCrown="3.00" />
+								<Crown crownShape="0" crownHeight="6.00" crownHeightStDev="0.0" instrinsicRotation="0.0" instrinsicRotationStDev="0.0">
+									<DartDocumentTemplateNode test="parent.crownShape==0">
+										<CrownEllipsoid firstAxis="4.00" firstAxisStDev="0.0" secondAxis="4.00" secondAxisStDev="0.0" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.crownShape==1">
+										<CrownEllipsoidComposed firstAxis="4.00" firstAxisStDev="0.0" secondAxis="4.00" secondAxisStDev="0.0" intermediateHeight="2.00" intermediateHeightStDev="0.0" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.crownShape==2">
+										<CrownTruncatedCone baseRadius="4.00" baseRadiusStDev="0.0" topRadius="2.00" topRadiusStDev="0.0" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.crownShape==3">
+										<CrownTrapezoid baseLength="4.00" baseLengthStDev="0.0" baseWidth="4.00" baseWidthStDev="0.0" topLength="5.00" topLengthStDev="0.0" topWidth="4.00" topWidthStDev="0.0" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.crownShape==5">
+										<CrownConeComp aMoy="4.00" stdDevAMoy="0.0" bMoy="3.00" stdDevBMoy="0.0" cMoy="3.00" stdDevCMoy="0.0" />
+									</DartDocumentTemplateNode>
+								</Crown>
+								<DartDocumentTemplateNode type="list" min="1">
+									<CrownLevel laiConservation="1" relativeHeightVsCrownHeight="1.00" verticalWeightForUf="1.00" distribution="0" relativeTrunkDiameterWithinCrown="1.00" typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0">
+										<DartDocumentTemplateNode test="parent.distribution==1 or parent.distribution==3">
+											<LeavesDistribution alpha="0.10" beta="0.30" gamma="0.80" kappa="1.00" />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.distribution==2 or parent.distribution==3">
+											<HolesDistribution a="0.00" b="1.00" percentageOfFullCells="0.70" />
+										</DartDocumentTemplateNode>
+	                					<DartDocumentTemplateNode test="parent.parent.parent.parent.sceneModelCharacteristic==2">
+	                                        <VegetationProperty indexVegetationLink="0" indexEmissionLink="0" />
+	                					</DartDocumentTemplateNode>
+									</CrownLevel>
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.branchesAndTwigsSimulation==1">
+									<BranchesAndTwigs geometryFileName="branch.txt" twigAreaIndex="1" possibleBranchTwigMixing="0" typeOpticalLink="0" indexOpticalLink="0" indexVegetationLink="0" indexEmissionLink="0" indexTypeLink="15" />
+								</DartDocumentTemplateNode>
+							</Specie_2>
+						</DartDocumentTemplateNode>
+					</Trees_2>
+				</DartDocumentTemplateNode>
+				<DartDocumentTemplateNode test="parent.sceneModelCharacteristic==3 and parent.isTrees==1">
+					<Trees_3>
+						<TruncTypeLink indexTypeLink="11" />
+						<CrownTypeLink indexTypeLink="6" />
+						<DartDocumentTemplateNode type="list" min="1">
+							<Specie_3 treeDistributionMethod="0" spatialDistribution="0" probabilityOfTreesAtTheNodesOfTheGrid="0.90" lai="4.00" branchesAndTwigsSimulation="0" rayon="5.00" typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0">
+								<DartDocumentTemplateNode test="parent.treeDistributionMethod==0">
+									<IntervalDistribution rawX="5.00" rawY="5.00" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.treeDistributionMethod==1">
+									<EstimatedNumberOfTreeDistribution estimatedNumberOfTrees="12" />
+								</DartDocumentTemplateNode>
+								<Trunk meanTrunkHeightBelowCrown="5.00" stDevMeanTrunkHeightBelowCrown="0.0" meanTrunkDiameterBelowCrown="0.40" stDevMeanTrunkDiameterBelowCrown="0.0" trunkHeightWithinCrown="3.00" />
+								<Crown crownShape="0" crownHeight="6.00" crownHeightStDev="0.0" instrinsicRotation="0.0" instrinsicRotationStDev="0.0">
+									<DartDocumentTemplateNode test="parent.crownShape==0">
+										<CrownEllipsoid firstAxis="4.00" firstAxisStDev="0.0" secondAxis="4.00" secondAxisStDev="0.0" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.crownShape==1">
+										<CrownEllipsoidComposed firstAxis="4.00" firstAxisStDev="0.0" secondAxis="4.00" secondAxisStDev="0.0" intermediateHeight="2.00" intermediateHeightStDev="0.0" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.crownShape==2">
+										<CrownTruncatedCone baseRadius="4.00" baseRadiusStDev="0.0" topRadius="2.00" topRadiusStDev="0.0" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.crownShape==3">
+										<CrownTrapezoid baseLength="4.00" baseLengthStDev="0.0" baseWidth="4.00" baseWidthStDev="0.0" topLength="5.00" topLengthStDev="0.0" topWidth="4.00" topWidthStDev="0.0" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.crownShape==5">
+										<CrownConeComp aMoy="4.00" stdDevAMoy="0.0" bMoy="3.00" stdDevBMoy="0.0" cMoy="3.00" stdDevCMoy="0.0" />
+									</DartDocumentTemplateNode>
+								</Crown>
+								<DartDocumentTemplateNode test="parent.spatialDistribution==1">
+									<EllipsoidSubZone ellipseCenterX0="5.0" ellipseCenterY0="5.0" radiusXEllipseZoneTree="2.0" radiusYEllipseZoneTree="3.0" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.spatialDistribution==2">
+									<Polygon2D>
+										<Point2D x="0.3" y="0.3" />
+										<Point2D x="5.3" y="0.3" />
+										<Point2D x="5.3" y="5.3" />
+										<Point2D x="0.3" y="5.3" />
+									</Polygon2D>
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode type="list" min="1">
+									<CrownLevel laiConservation="1" relativeHeightVsCrownHeight="1.00" verticalWeightForUf="1.00" distribution="0" relativeTrunkDiameterWithinCrown="1.00" typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0">
+										<DartDocumentTemplateNode test="parent.distribution==1 or parent.distribution==3">
+											<LeavesDistribution alpha="0.10" beta="0.30" gamma="0.8" kappa="1.00" />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.distribution==2 or parent.distribution==3">
+											<HolesDistribution a="0.00" b="1.00" percentageOfFullCells="0.70" />
+										</DartDocumentTemplateNode>
+	                					<DartDocumentTemplateNode test="parent.parent.parent.parent.sceneModelCharacteristic==3">
+	                                        <VegetationProperty indexVegetationLink="0" indexEmissionLink="0" />
+	                					</DartDocumentTemplateNode>
+									</CrownLevel>
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.branchesAndTwigsSimulation==1">
+									<BranchesAndTwigs geometryFileName="branch.txt" twigAreaIndex="1" possibleBranchTwigMixing="0" typeOpticalLink="0" indexOpticalLink="0" indexVegetationLink="0" indexEmissionLink="0" indexTypeLink="15" />
+								</DartDocumentTemplateNode>
+							</Specie_3>
+						</DartDocumentTemplateNode>
+					</Trees_3>
+				</DartDocumentTemplateNode>
+				<DartDocumentTemplateNode test="parent.isTrees==1">
+			        <TreeGeneralOptions triangleTreeRepresentation="0" useDifferentCellDimensions="0">
+						<DartDocumentTemplateNode test="parent.useDifferentCellDimensions==1">
+							<CellDimensions cellX="1" cellZ="1" roundToExact="0" />
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.triangleTreeRepresentation==1">
+							<MeshTreeRepresentation distributionMode="0" leafDefinition="1">
+								<DartDocumentTemplateNode test="parent.leafDefinition==0">
+									<NumberOfTriangleParameters nbTrianglesPerTree="10000" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.leafDefinition==1">
+									<MeshLeafDimensionParameters meshLeafDimension="0.003" />
+								</DartDocumentTemplateNode>
+							</MeshTreeRepresentation>
+						</DartDocumentTemplateNode>
+					</TreeGeneralOptions>
+				</DartDocumentTemplateNode>
+			</Trees>
+			<Plots addExtraPlotsTextFile="0" isVegetation="0">
+				<DartDocumentTemplateNode test="parent.addExtraPlotsTextFile==1">
+					<ExtraPlotsTextFileDefinition extraPlotsFileName="plots.txt" />
+				</DartDocumentTemplateNode>
+				<ImportationFichierRaster>
+					<DartDocumentTemplateNode test="parent.parent.isVegetation==1">
+						<VegetationProperties coverLandMapFileName="CoverMap/CoverMapExample.mp#" coverLandMapDescFileName="CoverMap/CoverMapExample.txt" generatePlotTxt="0" overwritePlots="1" selectSubZone="0">
+							<DartDocumentTemplateNode test="parent.selectSubZone==1">
+								<SelectSubZoneProperties lineOfTopLeftPixel="0" columnOfTopLeftPixel="0" lineNbSubZone="5" columnNbSubZone="5" />
+							</DartDocumentTemplateNode>
+						</VegetationProperties>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.parent.isVegetation==1">
+						<RasterCOSInformation nbLiCOS="5" nbColCOS="5" pixelByteSizeCOS="9" pixelSizeCol="1.0" pixelSizeLi="1.0" />
+					</DartDocumentTemplateNode>
+				</ImportationFichierRaster>
+				<DartDocumentTemplateNode type="list" min="0">
+					<Plot plotType="1" plotForm="0" isDisplayed="1" hidden="0" hideRB="0" repeatedOnBorder="1" useDifferentCellDimensions="0" indexTypeLink="5">
+						<DartDocumentTemplateNode test="parent.useDifferentCellDimensions==1">
+							<CellDimensions cellX="1" cellZ="1" roundToExact="0" />
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.plotForm==0">
+							<Polygon2D>
+								<Point2D x="0.00" y="0.00" />
+								<Point2D x="10.00" y="0.00" />
+								<Point2D x="10.00" y="10.00" /> 
+								<Point2D x="0.00" y="10.00" />
+							</Polygon2D>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.plotForm==1">
+							<Rectangle2D coteX="10" coteY="10" centreX="5" centreY="5" intrinsicRotation="0" />
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.plotType==2">
+							<GroundProperties typeOpticalLink="0" indexOpticalLink="0" indexEmissionLink="0" />
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.plotType==1 or parent.plotType==2">
+							<PlotVegetationProperties densityDefinition="0" verticalFillMode="0" trianglePlotRepresentation="0" indexVegetationLink="0" indexEmissionLink="0">							
+								<DartDocumentTemplateNode test="parent.trianglePlotRepresentation==1">
+									<MeshPlotRepresentation distributionMode="0" leafDefinition="1">
+										<DartDocumentTemplateNode test="parent.leafDefinition==0">
+											<NumberOfTriangleParameters nbTriangles="10000" />
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.leafDefinition==1">
+											<MeshLeafDimensionParameters meshLeafDimension="0.003" />
+										</DartDocumentTemplateNode>
+									</MeshPlotRepresentation>
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.verticalFillMode==0">
+									<VegetationGeometry baseheight="0" height="1.0" stDev="0.0" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.verticalFillMode==1">
+									<VegetationFillGeometry topHeight="1.0" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.densityDefinition==0">
+									<LAIVegetation lai="1.0" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.densityDefinition==1">
+									<UFVegetation uf="1.0" />
+								</DartDocumentTemplateNode>
+							</PlotVegetationProperties>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.plotType==3">
+							<PlotAirProperties verticalFillMode="0" nbParticule="1" indexEmissionLink="0">
+								<DartDocumentTemplateNode test="parent.verticalFillMode==0">
+									<AirGeometry baseheight="0" height="1.0" stDev="0.0" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.verticalFillMode==1">
+									<AirFillGeometry topHeight="1.0" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode type="list" min="1">
+									<AirOpticalProperties extinctionCoefficient="5E-16" indexFluidLink="0" />
+								</DartDocumentTemplateNode>
+							</PlotAirProperties>
+						</DartDocumentTemplateNode>
+					</Plot>
+				</DartDocumentTemplateNode>
+			</Plots>
+		</SceneGeometry>
+	</DartFile>
+</DartDocumentTemplateNode>

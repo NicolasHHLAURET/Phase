@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartDocumentTemplateNode type="header" version="1.0">
+	<DartFile version="6.0.0" build="0">
+		<Directions>
+			<DartDocumentTemplateNode type="list" min="1">
+				<Direction indexDirectionSet="-1" directionSetName="Direction_set_1" numberOfPropagationDirections="100" ifCosWeighted="0" numberOfLayers="0" azimuthalOffset="0">
+					<HotSpotProperties oversampleUpwardRegion="0" oversampleDownwardRegion="0" hotSpotPerpendicularPlane="0" hotSpotParallelPlane="0">
+						<DartDocumentTemplateNode test="parent.oversampleUpwardRegion==1">
+							<HotSpotUpwardRegion omega="0.01" numberOfDirections="25" />
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.oversampleDownwardRegion==1">
+							<HotSpotDownwardRegion omega="0.01" numberOfDirections="25" />
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.hotSpotPerpendicularPlane==1 or parent.hotSpotParallelPlane==1">
+							<HotSpotOversampledPlane deltaTheta="10.0" omega="0.001" defRange="0">
+								<DartDocumentTemplateNode test="parent.defRange==1">
+									<ThetaRange theta__0="-80" theta__1="80" />
+								</DartDocumentTemplateNode>
+							</HotSpotOversampledPlane>
+						</DartDocumentTemplateNode>
+					</HotSpotProperties>
+					<DartDocumentTemplateNode type="list" min="0">
+						<AddedDirections directionType="0" ifSquareShape="1">
+							<DartDocumentTemplateNode test="parent.directionType==0">
+								<ZenithAzimuth directionZenithalAngle="40.0" directionAzimuthalAngle="0" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.directionType==1">
+								<LatLon latitude="0" longitude="0" altitude="35600.0" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.ifSquareShape==0">
+								<Rectangle deltaTheta="2" deltaPhi="2" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.ifSquareShape==1">
+								<Square widthDefinition="0">
+									<DartDocumentTemplateNode test="parent.widthDefinition==0">
+										<DefineOmega omega="0.001" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.widthDefinition==1">
+										<DefineDeltaPhi deltaPhi="2" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.widthDefinition==2">
+										<DefineDeltaTheta deltaTheta="2" />
+									</DartDocumentTemplateNode>
+								</Square>
+							</DartDocumentTemplateNode>
+						</AddedDirections>
+						<Region regionType="0" ifSquareShape="1" ifVirtual="0" numberOfDirections="25">
+							<DartDocumentTemplateNode test="parent.regionType==0">
+								<ZenithAzimuth directionZenithalAngle="40.0" directionAzimuthalAngle="180.0" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.regionType==1">
+								<LatLon latitude="0" longitude="0" altitude="35600.0" />
+							</DartDocumentTemplateNode>
+		
+							<DartDocumentTemplateNode test="parent.ifSquareShape==0">
+								<Rectangle deltaTheta="10" deltaPhi="20" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.ifSquareShape==1">
+								<Square widthDefinition="0">
+									<DartDocumentTemplateNode test="parent.widthDefinition==0">
+										<DefineOmega omega="0.08" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.widthDefinition==1">
+										<DefineDeltaPhi deltaPhi="20" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.widthDefinition==2">
+										<DefineDeltaTheta deltaTheta="10" />
+									</DartDocumentTemplateNode>
+								</Square>
+							</DartDocumentTemplateNode>
+						</Region>
+						<OversampledPlane oversampledAxis="0" phi="65.0" deltaTheta="10.0" omega="0.001" defRange="0">
+							<DartDocumentTemplateNode test="parent.defRange==1">
+								<ThetaRange theta__0="-80" theta__1="80" />
+							</DartDocumentTemplateNode>
+						</OversampledPlane>		
+					</DartDocumentTemplateNode>
+				</Direction>
+			</DartDocumentTemplateNode>
+		</Directions>
+	</DartFile>
+</DartDocumentTemplateNode>

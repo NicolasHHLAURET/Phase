@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?> 
+<!--	
+	Class Catalog associé au Document PLOTS
+-->
+<DartClassCatalog>
+	<Document>
+		<Nodes>
+		</Nodes>
+		<Properties>
+			<Property name="baseheight"                                                                     type="double"            unity="m"         arg="0;nan"/>
+			<Property name="build"              type="string"/>
+			<Property name="centreX"                                                                        type="double"            unity="m"         arg="0;nan"/>
+			<Property name="centreY"                                                                        type="double"            unity="m"         arg="0;nan"/>
+			<Property name="columnNbSubZone"                                                                type="integer"                             arg="0;nan"/>
+			<Property name="columnOfTopLeftPixel"                                                           type="integer"                             arg="0;nan"/>
+			<Property name="coteX"                                                                          type="double"            unity="m"         arg="0;nan"/>
+			<Property name="coteY"                                                                          type="double"            unity="m"         arg="0;nan"/>
+			<Property name="coverLandMapDescFileName"                                                       type="inputfile"                           arg="input"/>
+			<Property name="coverLandMapFileName"                                                           type="inputfile"                           arg="input"/>
+			<Property name="extinctionCoefficient"                                                          type="double"            unity="1/m3" 		arg="0;nan"/>
+			<Property name="height"                                                                         type="double"            unity="m"         	arg="0;nan"/>
+			<Property name="hidden"                                                                         type="boolean"/>
+			<Property name="ident"                                                                          type="identPF"/>
+			<Property name="idTemperature"                                                                  type="idThermalFunction"/>
+			<Property name="indexFctPhase"                                                                  type="integer"/>
+			<Property name="indexTemperature"                                                               type="integer"/>
+			<Property name="intrinsicRotation"                                                              type="double"            unity="°"         	arg="-180;180"/>
+			<Property name="isVegetation"                                                                   type="booleanButton"/>
+			<Property name="Plots.Plot.isDisplayed"															type="boolean"/>
+			<Property name="lineNbSubZone"                                                                  type="integer"                             	arg="0;nan"/>
+			<Property name="lineOfTopLeftPixel"                                                             type="integer"                             	arg="0;nan"/>
+			<Property name="nbColCOS"                                                                       type="integer"                             	arg="1;nan"/>
+			<Property name="nbLiCOS"                                                                        type="integer"                             	arg="1;nan"/>
+			<Property name="nbParticule"                                                                    type="integer"                             	arg="1;nan"/>
+			<Property name="OverwritePlots"                                                                 type="boolean"/>
+			<Property name="pixelByteSizeCOS"                                                               type="enumerate"                           	arg="1:byte;4:float (BIG ENDIAN);5:float (LITTLE ENDIAN);8:double (BIG ENDIAN);9:double (LITTLE ENDIAN)"/>
+			<Property name="pixelSizeCol"                                                                   type="double"                              	arg="0;nan"/>
+			<Property name="pixelSizeLi"                                                                    type="double"								arg="0;nan"/>
+			<Property name="Plots.Plot.form"                                                                type="enumerate"							arg="0:4 Corners;1:Rectangle"/>
+			<Property name="Plots.Plot.GroundOpticalPropertyLink.type"                                      type="enumerate"							arg="0:Lambertian;2:Hapke;4:RPV model;11:Phase Extern;13:Specular;22:Mixed"/>
+			<Property name="Plots.Plot.type"                                                                type="enumerate"							arg="0:Ground;1:Vegetation;2:Ground + vegetation;3:Fluid"/>
+			<Property name="repeatedOnBorder"																type="boolean"/>
+			<Property name="topHeight"																		type="double"            unity="m"/>
+			<Property name="selectSubZone"                                                                  type="boolean"/>
+			<Property name="stDev"                                                                          type="double"            unity="m"			arg="0;nan"/>
+			<Property name="version"                                                                        type="string"/>
+			<Property name="x"                                                                              type="double"            unity="m"			arg="0;nan"/>
+			<Property name="y"                                                                              type="double"            unity="m"			arg="0;nan"/>
+			<Property name="verticalFillMode"                                                               type="boolean"/>
+			<Property name="waterDepth"                                                                     type="double"            unity="m"         	arg="0;nan"/>
+			<Property name="waterHeight"                                                                    type="double"            unity="m"         	arg="0;nan"/>
+			<Property name="nbComponents"                                                                   type="integer"                             	arg="1;nan"/>
+			<Property name="densityDefinition"																type="enumerate" 						   	arg="0:LAI;1:Ul"/>
+			<Property name="LAI"																			type="double" 						   />
+			<Property name="UF"																				type="double" 						   />
+			<Property name="addExtraPlotsTextFile"															type="boolean"/>
+			<Property name="extraPlotsFileName"																type="inputfile"						   	arg="input"/>
+			<Property name="trianglePlotRepresentation"														type="boolean"/>
+			<Property name="distributionMode"					  					 						type="enumerate"                 			arg="0:Pure Random;1:Homogeneous Grid"/>
+			<Property name="nbTriangles"             	   													type="integer"                       		arg="0;nan"/>
+			<Property name="meshLeafDimension"             	       											type="double"            unity="m2"  		arg="0.0;nan"/>
+			<Property name="leafDefinition"                       									 		type="enumerate"                     		arg="0:Number of triangles;1:Leaf dimensions"/>
+			<Property name="generatePlotTxt" 																type="boolean"/>
+			<Property name="hideRB" 																		type="boolean"/>
+		</Properties>
+	</Document>
+</DartClassCatalog>

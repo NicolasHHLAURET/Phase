@@ -1,0 +1,145 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartClassCatalog>
+	<Document>
+		<Nodes>
+			<Node name="RadiativeBudgetProducts" isExposed="true" />
+			<Node name="RadiativeBudgetProduct" isExposed="true" />
+			<Node name="RBComponents" isExposed="true" />
+			<Node name="MaketProducts" isExposed="true" />
+			<Node name="LUTDatabaseGeneration" isExposed="true" />
+			<Node name="ImageBinaryProducts" isExposed="true" />
+			<Node name="SensorProducts" isExposed="true" />
+			
+			<Node name="ImageSimulationProducts" isExposed="true" />
+			<Node name="BRFCameraProducts" isExposed="true" />
+			<Node name="BRFCameraProduct" isExposed="true" />
+			<Node name="ImageSimulationProduct" isExposed="true" />
+			<Node name="LidarProducts" isExposed="true" />
+			<Node name="LidarProduct" isExposed="true" />
+			<Node name="Image" isExposed="true" />
+			<Node name="BRFMap" isExposed="true" />
+			<Node name="BrfProducts" isExposed="true" />
+			<Node name="BrfProduct" isExposed="true" />
+		</Nodes>
+		<Properties>
+			<Property name="absorbed" type="boolean" />
+			<Property name="additionnalProduct" type="enumerate" arg="0:None;1:Polarization;2:Fluorescence;3:Jacobian" />
+			<Property name="areaMaket1DProducts" type="boolean" />
+			<Property name="areaMaket3DProducts" type="boolean" />
+			<Property name="areaMaketPerType" type="boolean" />
+			<Property name="areaMaketProducts" type="boolean" />
+			<Property name="atmosphereBRF_TOA" type="boolean" />
+			<Property name="atmosphereRadiance_BOA_apresCouplage" type="boolean" />
+			<Property name="atmosphereRadiance_BOA_avantCouplage" type="boolean" />
+			<Property name="atmosphereReport" type="boolean" />
+			<Property name="backEntry" type="boolean" />
+			<Property name="backExit" type="boolean" />
+			<Property name="bottomEntry" type="boolean" />
+			<Property name="bottomExit" type="boolean" />
+			<Property name="brfResolution" type="double" unity="°" arg="0;nan" />
+			<Property name="brfResolution" type="double" unity="°" arg="0;nan" />
+			<Property name="budget2DParType" type="boolean" />
+			<Property name="budget3DParSurface" type="boolean" />
+			<Property name="budget3DParType" type="boolean" />
+			<Property name="budgetTotalParType" type="boolean" />
+			<Property name="budgetUnitModeR" type="enumerate" arg="0:fraction;1:W/m²/µm or W/m²;2:W/µm or W" />
+			<Property name="build" type="string" />
+			<Property name="convolvedWaveform" type="boolean" />
+			<Property name="customOutputGrid" type="boolean" />
+			<Property name="darkCountRate" type="double" arg="0;nan" />
+            <Property name="deadTime" type="double" arg="0;nan" />
+			<Property name="detectedPoints" type="boolean" />
+			<Property name="emitted" type="boolean" />
+			<Property name="fIRfARfSRfINTR1DProducts" type="boolean" />
+			<Property name="fIRfARfSRfINTR2DProducts" type="boolean" />
+			<Property name="fIRfARfSRfINTR3DProducts" type="boolean" />
+			<Property name="fluorescenceFileName" type="inputfile" arg="input" />
+			<Property name="frontEntry" type="boolean" />
+			<Property name="frontExit" type="boolean" />
+			<Property name="generatePerTypeProduct" type="boolean" />
+			<Property name="genLUTSequence" type="boolean" />
+			<Property name="genLUTSimulation" type="boolean" />
+			<Property name="groundSensorImage" type="boolean" />
+			<Property name="ifOutputFirstOrderWaveform" type="boolean" />
+			<Property name="ifOutputNonConvolveWaveform" type="boolean" />
+			<Property name="ifOutputStaticSection" type="boolean" />
+			<Property name="indexCameraLink" type="cameraLink" />
+			<Property name="indexDirectionSetLink" type="directionSetLink" />
+			<Property name="indexLidarLink" type="lidarLink" />
+			<Property name="indexRadiativeBudgetLink" type="radiativeBudgetLink" />
+			<Property name="indexSensorLink" type="sensorLink" />
+			<Property name="intensityValueType" type="enumerate" arg="0:Fast Peak Amplitude;1:Gaussian Decomp Peak Amplitude;2:Gaussian Decomp Integral;3:Gaussian Decomp Sigma;4:Gaussian Decomp Reflectance;5:Gaussian Decomp ALL" />
+			<Property name="intercepted" type="boolean" />
+			<Property name="jacobianImage" type="boolean" />
+			<Property name="lai1DProducts" type="boolean" />
+			<Property name="lai2DProducts" type="boolean" />
+			<Property name="lai3DProducts" type="boolean" />
+			<Property name="laiProducts" type="boolean" />
+			<Property name="leftEntry" type="boolean" />
+			<Property name="leftExit" type="boolean" />
+			<Property name="lidar_filter" type="boolean" />
+			<Property name="lidarImagePanelInformation" type="boolean" />
+			<Property name="luminanceProducts" type="enumerate" arg="0:Reflectance/Temperature;1:Radiance and reflectance;2:Radiance" />
+			<Property name="lutAtmosTOA" type="boolean" />
+			<Property name="lutAtmosTOAOrder1" type="boolean" />
+			<Property name="lutBOAAllIter" type="boolean" />
+			<Property name="lutBOACoupl" type="boolean" />
+			<Property name="lutBOANoCoupl" type="boolean" />
+			<Property name="lutBOAOrder1" type="boolean" />
+			<Property name="lutMOA" type="boolean" />
+			<Property name="lutPerType" type="boolean" />
+			<Property name="lutRadiance" type="boolean" />
+			<Property name="lutReflectance" type="boolean" />
+			<Property name="lutSunFluo" type="boolean" />
+			<Property name="lutTOA" type="boolean" />
+			<Property name="nbPixelX" type="integer" arg="1;nan" />
+			<Property name="nbPixelY" type="integer" arg="1;nan" />
+			<Property name="nbPoints" type="integer" />
+			<Property name="nbSamples" type="integer" />
+			<Property name="nonEmptyCellsLayer" type="boolean" />
+			<Property name="objectGeneration" type="boolean" />
+			<Property name="ordreUnAtmos" type="boolean" />
+			<Property name="outputFloatFormat" type="enumerate" arg="0:float (4Bytes);1:double (8Bytes)" />
+			<Property name="outputGridXY" unity="m" type="double" arg="0;nan" />
+			<Property name="outputGridZ" unity="m" type="double" arg="0;nan" />
+			<Property name="pcDef" type="enumerate" arg="1:Discrete Return;2:Photon Counting" />
+			<Property name="periodicSaveMethod" type="enumerate" arg="0:No periodic save;1:Save per time interval;2:Save per samples/pixel" />
+			<Property name="periodicSaveSample" type="integer" arg="1;nan" />
+			<Property name="periodicSaveTime" unity="s" type="integer" arg="1;nan" />
+			<Property name="perLightSource" type="boolean" />
+			<Property name="perSceneType" type="boolean" />
+			<Property name="photonImagePerBin" type="boolean" />
+			<Property name="pixelDirectionImageGeneration" type="boolean" />
+			<Property name="pixelToSceneCorrespondences" type="boolean" />
+			<Property name="productName" type="string" unique="true" />			
+			<Property name="profileParType" type="boolean" />										
+			<Property name="projection" type="enumerate" arg="0:None;1:Energy conservation;2:Reflectance conservation;3:Industry Standard" />
+			<Property name="quantEff" type="double" arg="0;nan" />
+			<Property name="rightEntry" type="boolean" />
+			<Property name="rightExit" type="boolean" />
+			<Property name="scattered" type="boolean" />
+			<Property name="sensorPlaneprojection" type="boolean" />
+			<Property name="skylForIlluminatioRatio" type="double" arg="0;1" />
+			<Property name="subGridRes" unity="m" type="double" arg="0;nan" />
+			<Property name="sunlitPerCell" type="boolean" />
+			<Property name="sunlitPerTrianglePerCell" type="boolean" />
+			<Property name="targetRayDensityPerDirection" type="integer" arg="0;nan" />
+			<Property name="targetRayDensityPerDirection" type="integer" arg="0;nan" />
+			<Property name="temperaturePerTrianglePerCell" type="boolean" />
+			<Property name="thresAppRef" type="double" />
+			<Property name="topEntry" type="boolean" />
+			<Property name="topExit" type="boolean" />
+			<Property name="totalEntry" type="boolean" />
+			<Property name="totalExit" type="boolean" />
+			<Property name="totalMaketArea" type="boolean" />
+			<Property name="type" type="enumerate" arg="0:Lambertian;2:Hapke;4:RPV model;11:Phase Extern;13:Specular;22:Mixed" />
+			<Property name="useCustomOutputGrid" type="boolean" />
+			<Property name="useFluorescenceFile" type="boolean" />
+			<Property name="useFluorescenceProducts" type="boolean" />
+			<Property name="version" type="string" />			
+			<Property name="writeBrf" type="boolean" />
+			<Property name="writeSolarNoiseImages" type="boolean" />
+			<Property name="writeWaveforms" type="boolean" />
+			</Properties>
+	</Document>
+</DartClassCatalog>

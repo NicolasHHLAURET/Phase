@@ -1,0 +1,221 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartClassCatalog>
+	<Document>
+		<Nodes>
+			<Node name="SensorImageSimulation" isExposed="true" />
+			<Node name="Sensor" isExposed="true" />	
+			<Node name="SimpleSensor" isExposed="true" />	
+			<Node name="Hemisphere" isExposed="true" />	
+			<Node name="Pinhole" isExposed="true" />
+			<Node name="Orthographic" isExposed="true" />
+			<Node name="Pushbroom" isExposed="true" />
+			<Node name="InsideSensor" isExposed="true" />
+			<Node name="BRFCamera" isExposed="true" />			
+			<Node name="VisibilityCheckUp" isExposed="true" />
+
+			<Node name="LidarGeometry" ihmClass="cesbio.dart.dartSimulationEditor.model.DartSimulationEditor.nodes.DartIhmNodeLidarGeometry" />
+			<Node name="Swath" ihmClass="cesbio.dart.dartSimulationEditor.model.DartSimulationEditor.nodes.DartIhmNodeSwath" />
+			<Node name="TLSRegion" isExposed="true" />
+			<Node name="ALS" isExposed="true" />
+			<Node name="TLS" isExposed="true" />
+			<Node name="MLS" isExposed="true" />
+			<Node name="UAV" isExposed="true" />
+			<Node name="SinglePulse" isExposed="true" />
+			<Node name="SensorLidar" isExposed="true" />
+			<Node name="Lidar" isExposed="true" />
+			<Node name="MLSPoints" isExposed="true" />
+			<Node name="MLSPoint" isExposed="true" />
+			<Node name="SensorRadiativeBudget" isExposed="true" />
+			<Node name="SensorBRFCamera" isExposed="true" />
+			<Node name="Emittor" isExposed="true" />
+			<Node name="Receptor" isExposed="true" />
+			<Node name="RadiativeBudget" isExposed="true" />
+			<Node name="SubZonesRB" isExposed="true" />
+			<Node name="Parallelepiped" isExposed="true" />
+		</Nodes>
+		<Properties>
+			<Property name="altitudeDefinition" type="enumerate" arg="0:Distance to Sensor;1:Camera Altitude" />
+			<Property name="aovHeight" type="double" unity="°" arg="0;nan" />
+			<Property name="aovWidth" type="double" unity="°" arg="0;nan" />
+			<Property name="arrayWidth" type="double" unity="m" arg="0.0000001;nan" />
+			<Property name="autoCropImage" type="boolean" />
+			<Property name="autoFOV" type="boolean" />
+			<Property name="beam_width" type="double" unity="mm" arg="0.0;nan" />
+			<Property name="begainPhi" type="double" />
+			<Property name="build" type="string" />
+			<Property name="camera_Definition" type="enumerate" arg="0:Angular region;1:Oversampling plane" />
+			<Property name="camera_fixedAngleType" type="enumerate" arg="0:Theta;1:Phi" />
+			<Property name="camera_fixedPhi" type="double" unity="°" />
+			<Property name="camera_fixedTheta" type="double" unity="°" />
+			<Property name="camera_phi1" type="double" unity="°" />
+			<Property name="camera_phi2" type="double" unity="°" />
+			<Property name="camera_stepPhi" type="double" />
+			<Property name="camera_stepTheta" type="double" />
+			<Property name="camera_theta1" type="double" unity="°" />
+			<Property name="camera_theta2" type="double" unity="°" />
+			<Property name="cameraDistance" type="double" unity="m" />			
+			<Property name="cameraName" type="string" unique="true" nodeDisplay="true" />
+			<Property name="cellX" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="cellZ" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="centerPhi" type="double" arg="0;360" />
+			<Property name="centerTheta" type="double" arg="0;180" />
+			<Property name="customPlaneDirectionX" type="double" unity="m" />
+			<Property name="customPlaneDirectionY" type="double" unity="m" />
+			<Property name="customPlaneDirectionZ" type="double" unity="m" />
+			<Property name="customPlaneDX" type="double" unity="m" />
+			<Property name="customPlaneDY" type="double" unity="m" />
+			<Property name="customPlaneHeight" type="double" unity="m" />
+			<Property name="customPlaneX" type="double" unity="m" />
+			<Property name="customPlaneY" type="double" unity="m" />
+			<Property name="decalageLidar_x" type="double" unity="m" />
+			<Property name="decalageLidar_y" type="double" unity="m" />
+			<Property name="decalageLidar_z" type="double" unity="m" />
+			<Property name="defineCustomPlane" type="boolean" />
+			<Property name="defineRandomSeed" type="boolean" />
+			<Property name="definition" type="enumerateButton" arg="1:Ground (GCP)" />
+			<Property name="deltaPhi" type="double" unity="°" arg="0;360" />
+			<Property name="deltaTheta" type="double" unity="°" arg="0;180" />
+			<Property name="directionDefinition" type="enumerate" arg="0:Sensor Position + Direction;1:Sensor + Target;2:Target + Direction" />
+			<Property name="dispersionFootprint" type="double" unity="rad" arg="0;nan" />
+			<Property name="dispersionFOV" type="double" unity="rad" arg="0;nan" />
+			<Property name="display" type="boolean" />
+			<Property name="distAfterRef" type="double" unity="m" arg="0;nan" />
+			<Property name="distBeforeRef" type="double" unity="m" arg="0;nan" />
+			<Property name="dome_distance" type="double" unity="m" />
+			<Property name="dome_height" type="double" unity="m" />
+			<Property name="domeType" type="enumerate" arg="0:Hemispherical;1:Horizontal plane" />
+			<Property name="endPhi" type="double" />
+			<Property name="eulerX" type="double" />
+			<Property name="eulerY" type="double" />
+			<Property name="eulerZ" type="double" />
+			<Property name="fieldOfViewDefinition" type="enumerate" arg="0:Sensor size + Focal length;1:Field of view + Focal length;2:Field of view + Sensor size" />
+			<Property name="fileN" type="inputfile" arg="input" />
+			<Property name="flightLineResolution" type="double" />
+			<Property name="flightPathDefinition" type="enumerate" arg="0:Azimuth angle + Length;1:Flight path end" />
+			<Property name="flightTargetX" type="double" unity="m" />	
+			<Property name="flightTargetY" type="double" unity="m" />	
+			<Property name="flightTargetZ" type="double" unity="m" />
+			<Property name="flightX" type="double" />
+			<Property name="flightY" type="double" />
+			<Property name="focaleDistance" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="fp_fovDef" type="enumerate" arg="0:Radii;1:Half angles" />
+			<Property name="freq_recepteur_signal_LIDAR" type="double" unity="ns" />
+			<Property name="gaussian_pulse_cut" type="double" unity="Nb of Stds" />
+			<Property name="gaussian_sigma_illu" type="double" />
+			<Property name="half_pulse_duration" type="double" unity="ns" />
+			<Property name="height" type="double" unity="m" arg="0;nan" />
+			<Property name="ifSetZeroDist" type="enumerate" arg="0:Height above/below scene minimum altitude;1:Absolute distance from LIDAR" />
+			<Property name="importMultipleSensors" type="boolean" />
+			<Property name="indexCamera" type="index" />
+			<Property name="indexLidar" type="index" />
+			<Property name="indexRadiativeBudget" type="index" />
+			<Property name="indexSensor" type="index" />
+			<Property name="indexTypeLink" type="typeLink" />
+			<Property name="isImportPulseSpatial" type="boolean" />
+			<Property name="isImportPulseTime" type="boolean" />
+			<Property name="isMLSPulsesImport" type="boolean" />
+			<Property name="isSeparatePulsesImport" type="boolean" />
+			<Property name="isUAVPulsesImport" type="boolean" />
+			<Property name="keepOnlyCentralScene" type="boolean" />
+			<Property name="lidarDisabled" type="boolean" />
+			<Property name="lidarName" type="string" unique="true" nodeDisplay="true" />
+			<Property name="lidarPosX" type="double" unity="m" />
+			<Property name="lidarPosY" type="double" unity="m" />
+			<Property name="lidarPosZ" type="double" unity="m" />
+			<Property name="lookAngle" type="double" arg="-180;180" />
+			<Property name="lowerRightX" type="double" arg="0.0;nan" />
+			<Property name="lowerRightY" type="double" arg="0.0;nan" />
+			<Property name="lowerRightZ" type="double" arg="0.0;nan" />
+			<Property name="lsMode" type="enumerate" arg="0:ALS;1:TLS;2:MLS;3:UAV;4:Single pulse" />
+			<Property name="maximumRenderingTime" unity="s" type="integer" arg="0;nan" />
+			<Property name="meshGridXY" unity="m" type="double" arg="0.0;nan" />
+			<Property name="meshGridZ" unity="m" type="double" arg="0.0;nan" />
+			<Property name="mlsPulsesFile" type="inputfile" arg="input" />
+			<Property name="nbIncidentDirections" type="integer" arg="0;nan" />
+			<Property name="nbIncidentDirections" type="integer" arg="0;nan" />
+			<Property name="nbPixelsHeight" type="integer" unity="Pixels" arg="1;nan" />
+			<Property name="nbPixelsPerAxis" type="integer" arg="0;nan" />
+			<Property name="nbPixelsWidth" type="integer" unity="Pixels" arg="1;nan" />
+			<Property name="offsetX" type="double" unity="m" arg="0;nan" />
+			<Property name="offsetY" type="double" unity="m" arg="0;nan" />
+			<Property name="orientationAngle" type="double" unity="°" />
+			<Property name="pathAzimuthalDirection" type="double" arg="0;nan" unity="°" />
+			<Property name="pathTravelDistance" type="double" arg="0;nan" unity="m" />
+			<Property name="photon_max_LIDAR" type="double" unity="m" arg="0;nan" />
+			<Property name="photon_min_LIDAR" type="double" unity="m" arg="0;nan" />
+			<Property name="pitch" type="double" unity="°" arg="-180;180" />
+			<Property name="pixelSize" unity="m" type="double" arg="0;nan" />
+			<Property name="pixelSize" unity="m" type="double" arg="0;nan" />
+			<Property name="platformAzimuth" type="double" unity="°" arg="0;360" />
+			<Property name="positionConfiguration" type="enumerate" arg="0:Target;1:Sensor" />
+			<Property name="projectionMode" type="enumerate" arg="0:Polar (Rho = Theta);1:Lambert azimuthal equal-area" />
+			<Property name="pulse_energy" type="double" unity="mJ" arg="0.0;nan" />
+			<Property name="pulseSpatialFile" type="inputfile" arg="input" />
+			<Property name="pulseTimeFile" type="inputfile" arg="input" />
+			<Property name="putonDEM" type="boolean" />
+			<Property name="radiativeBudgetDisabled" type="boolean" />
+			<Property name="radiativeBudgetName" type="string" unique="true" nodeDisplay="true" />
+			<Property name="radius" type="double" arg="0;nan" unity="m" />
+			<Property name="rangeResolutionDef" type="enumerate" arg="0:Angle;1:Dimension" />
+			<Property name="rayonLidar_emission" type="double" unity="m" arg="0;nan" />
+			<Property name="rayonLidar_reception" type="double" unity="m" arg="0;nan" />
+			<Property name="referenceZeroDistance" type="double" unity="m" arg="0;nan" />
+			<Property name="relative_power_of_pulse" type="double" arg="0.0;1" />
+			<Property name="resolution" type="double" unity="m" arg="0;nan" />
+			<Property name="resolutionAzimuth" type="double" unity="m" arg="1E-8;nan" />
+			<Property name="resolutionRange" type="double" unity="10E-5 rad or m" arg="1E-8;314150.0" />
+			<Property name="resPhi" type="double" unity="°" arg="0;360" />
+			<Property name="resTheta" type="double" unity="°" arg="0;180" />
+			<Property name="road" type="double" unity="m" arg="0;nan" />
+			<Property name="roll" type="double" unity="°" arg="-180;180" />
+			<Property name="rotDefBT" type="enumerate" arg="0:XZY;1:XYZ;2:YXZ;3:YZX;4:ZYX;5:ZXY" />
+			<Property name="rotDefBT" type="enumerate" arg="0:XZY;1:XYZ;2:YXZ;3:YZX;4:ZYX;5:ZXY" />
+			<Property name="roundToExact" type="boolean" />
+			<Property name="samplesPerBin" type="integer" arg="1;nan" />
+			<Property name="seed" type="seed" arg="0;2147483947" />
+			<Property name="sensorArea" type="double" unity="m²" arg="0.0;nan" />
+			<Property name="sensorConfiguration" type="enumerate" arg="0:Perspective Camera/Pinhole;1:Spherical Camera/Fisheye;2:Orthographic;3:Pushbroom" />
+			<Property name="sensorDirectionPhi" type="double" unity="°" arg="-360;360" />
+			<Property name="sensorDirectionTheta" type="double" unity="°" arg="-180;180" />
+			<Property name="sensorDirectionX" type="double" arg="-nan;nan" />
+			<Property name="sensorDirectionY" type="double" arg="-nan;nan" />
+			<Property name="sensorDirectionZ" type="double" arg="-nan;nan" />
+			<Property name="sensorDisabled" type="boolean" />
+			<Property name="sensorHeight" type="double" unity="m" arg="0.0;nan" />
+			<Property name="sensorHigh" type="double" unity="m" arg="0;nan" />
+			<Property name="sensorName" type="string" unique="true" nodeDisplay="true" />
+			<Property name="sensorPhi" type="double" unity="°" arg="0.0;360.0" />
+			<Property name="sensorPositionDefinition" type="enumerate" arg="0:Camera location;1:Focal point" />
+			<Property name="sensorPosX" type="double" unity="m" />
+			<Property name="sensorPosY" type="double" unity="m" />
+			<Property name="sensorPosZ" type="double" unity="m" />
+			<Property name="sensorTheta" type="double" unity="°" arg="0;89.9999" />
+			<Property name="separatePulsesFile" type="inputfile" arg="input" />
+			<Property name="simulateSolarNoise" type="boolean" />
+			<Property name="targetRayDensityPerPixel" type="integer" arg="0;nan" />
+			<Property name="targetRayDensityPerPixel" type="integer" arg="0;nan" />
+			<Property name="targetScene" type="enumerate" arg="0:Central Scene Bounding Box;1:Central Scene Flat Ground" />
+			<Property name="targetX" type="double" unity="m" />	
+			<Property name="targetY" type="double" unity="m" />	
+			<Property name="targetZ" type="double" unity="m" />	
+			<Property name="terrainFollowing" type="boolean" />
+			<Property name="type" type="enumerate" arg="0:Lambertian;2:Hapke;4:RPV model;11:Phase Extern;13:Specular;22:Mixed" />
+			<Property name="uav_altitude" type="double" />
+			<Property name="uavPulsesFile" type="inputfile" arg="input" />
+			<Property name="upperLeftX" type="double" arg="0.0;nan" />
+			<Property name="upperLeftY" type="double" arg="0.0;nan" />
+			<Property name="upperLeftZ" type="double" arg="0.0;nan" />
+			<Property name="useDifferentCellDimensions" type="boolean" />
+			<Property name="useEulerRotation" type="boolean" />
+			<Property name="version" type="string" />			
+			<Property name="viewDefinition" type="enumerate" arg="0:Axis definition;1:Angle definition;2:Tait-Bryan angles" />
+			<Property name="wholeScene" type="boolean" />
+			<Property name="width" type="double" unity="m" arg="0;nan" />
+			<Property name="x" type="double" unity="m" arg="0;nan" />
+			<Property name="y" type="double" unity="m" arg="0;nan" />
+			<Property name="yaw" type="double" unity="°" arg="-180;180" />
+			<Property name="zenithMaximum" type="double" arg="0;180" />
+			<Property name="zenithMinimum" type="double" arg="0;180" />
+		</Properties>
+	</Document>
+</DartClassCatalog>

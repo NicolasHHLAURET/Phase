@@ -1,0 +1,116 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartClassCatalog>
+	<Document>
+		<Nodes>	
+			<Node name="Aerosol" isExposed="true" />
+			<Node name="AerosolProperties" isExposed="true" />
+			<Node name="IsAtmosphere" isExposed="true" />
+			<Node name="AtmosphereGeometry" isExposed="true" />
+		</Nodes>
+		<Properties>
+			<Property name="a_HG" type="double" arg="0;1" />
+			<Property name="aerosolAlbedo" type="double" arg="0;1" />
+			<Property name="aerosolCumulativeModelName" type="database" />
+			<Property name="aerosolOptDepthFactor" type="double" />
+			<Property name="aerosolOpticalDepth" type="double" />
+			<Property name="aerosols_u" type="double" arg="0;1" />
+			<Property name="aerosolScaleFactor" type="double" unity="m" />
+			<Property name="aerosolsModelName" type="database" />
+			<Property name="altitude" type="double" unity="m" arg="0.0;1000.0" />
+			<Property name="altitude_BA" type="double" unity="m" arg="0;nan" />
+			<Property name="atm_cm" type="double" unity="atm-cm" arg="0.0;nan" />
+			<Property name="atm_cm_per_km" type="double" unity="atm-cm/km" arg="0.0;nan" />
+			<Property name="atmosphereBOAIAenabled" type="boolean" />
+			<Property name="atmosphereGeometry" type="enumerate" arg="0:Plane parallel;1:Sphere" />
+			<Property name="atmosphereRadius" unity="km" type="double" arg="0;nan" />
+			<Property name="atmosphereTemperatureFileName" type="inputfile" arg="database" />
+			<Property name="atmosphericApparentTemperature" type="double" unity="K" arg="0;nan" />
+			<Property name="atmosphericRadiativeTransfer" type="enumerate" arg="0:DOM (Hybrid);1:Monte Carlo" />
+			<Property name="brfResolution" type="double" unity="°" arg="0;nan" />
+			<Property name="build" type="string" />
+			<Property name="cellX" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="cellZ" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="ch4MulFactor" type="double" arg="0;nan" />
+			<Property name="co2MixRate" type="double" unity="ppm" arg="0;nan" />
+			<Property name="coMulFactor" type="double" arg="0;nan" />
+			<Property name="correctionBandModel" type="boolean" />
+			<Property name="courbureTerre" type="boolean" />
+			<Property name="databaseName" type="inputfile" arg="database" />
+			<Property name="defWaterAmount" type="enumerate" arg="0:Multiplicative factor;1:Total amount in g/cm2;2:Total amount in atm-cm;3:Density in atm-cm/km;4:Density in realtive humidity" />		
+			<Property name="dist" type="double" unity="m" arg="0.0;nan" />
+			<Property name="downwardingFluxes" type="enumerate" arg="0:Total;1:Direct;2:Diffuse" />
+			<Property name="extrapol_atmos" type="boolean" />
+			<Property name="g1" type="double" arg="0;1" />
+			<Property name="g2" type="double" arg="0;2" />
+			<Property name="g_per_cm2" type="double" unity="g/cm2" arg="0.0;nan" />
+			<Property name="gas_CH4" type="boolean" />
+			<Property name="gas_CO" type="boolean" />
+			<Property name="gas_CO2" type="boolean" />
+			<Property name="gas_H2O" type="boolean" />
+			<Property name="gas_HNO3" type="boolean" />
+			<Property name="gas_N2" type="boolean" />
+			<Property name="gas_N2O" type="boolean" />
+			<Property name="gas_NH3" type="boolean" />
+			<Property name="gas_NO" type="boolean" />
+			<Property name="gas_NO2" type="boolean" />
+			<Property name="gas_O2" type="boolean" />
+			<Property name="gas_O3" type="boolean" />
+			<Property name="gas_SO2" type="boolean" />
+			<Property name="gas_u" type="double" arg="0;1" />
+			<Property name="gas_u" type="double" arg="0;1" />
+			<Property name="gasCumulativeModelName" type="database" />
+			<Property name="gasGroup" type="boolean" />
+			<Property name="gasModelName" type="database" />
+			<Property name="gasOpticalDepth" type="double" />
+			<Property name="gasScaleFactor" type="double" unity="m" />
+			<Property name="hCFAI" type="double" unity="m" arg="0.1;nan" />
+			<Property name="hCFHA" type="double" unity="m" arg="0.1;nan" />
+			<Property name="heightOfSensor" type="double" unity="m" arg="0;nan" />
+			<Property name="hgParametersModelName" type="database" />
+			<Property name="hno3MulFactor" type="double" arg="0;nan" />
+			<Property name="ifFillH2O" type="boolean" />
+			<Property name="ignoreGasForExtrapolation" type="boolean" />
+			<Property name="indexDirectionSetLink" type="directionSetLink" />			
+			<Property name="indexEmissionLink" type="emissionLink" />		
+			<Property name="indexOpticalLink" type="opticalLink" />		
+			<Property name="indexTypeLink" type="typeLink" />
+			<Property name="inputOutputTransfertFunctions" type="enumerate" arg="0:Computed on the fly;1:Precomputed from file" />
+			<Property name="isRadiativeTransfertInBottomAtmosphereDefined" type="boolean" />
+			<Property name="minimumNumberOfDivisions" type="int" />
+			<Property name="mulFactorH2O" type="double" arg="0.0;nan" />
+			<Property name="n2MulFactor" type="double" arg="0;nan" />
+			<Property name="n2oMulFactor" type="double" arg="0;nan" />
+			<Property name="nh3MulFactor" type="double" arg="0;nan" />
+			<Property name="no2MulFactor" type="double" arg="0;nan" />
+			<Property name="noMulFactor" type="double" arg="0;nan" />
+			<Property name="number_iterationMax" type="int" />
+			<Property name="o2MulFactor" type="double" arg="0;nan" />
+			<Property name="o3MulFactor" type="double" arg="0;nan" />
+			<Property name="othersMulFactor" type="double" arg="0;nan" />
+			<Property name="pointMilieu" type="boolean" />
+			<Property name="precipitableWaterAmountCkeckbox" type="boolean" />
+			<Property name="pressure" type="double" unity="mb" arg="0.0;nan" />
+			<Property name="redefTemperature" type="boolean" />
+			<Property name="rh" type="double" unity="%" arg="0.0;100.0" />
+			<Property name="roundToExact" type="boolean" />
+			<Property name="scaleOtherGases" type="boolean" />
+			<Property name="scatMulFactor" type="double" arg="0;nan" />
+			<Property name="so2MulFactor" type="double" arg="0;nan" />
+			<Property name="targetRayDensityPerDirection" type="integer" arg="0;nan" />
+			<Property name="temp" type="double" unity="K" arg="0.0;nan" />
+			<Property name="temperatureModelName" type="database" />
+			<Property name="threshold_Atmos_scattering" type="double" arg="0;1" />
+			<Property name="transfer_TOAtoBOA" type="enumerate" arg="0:No atmospheric RT ( BOA = TOA ) ;1:Analytic model;2:RT simulation" /><Property name="transfer_TOAtoBOA" type="enumerate" arg="0:No atmospheric RT ( BOA = TOA ) ;1:Analytic model;2:RT simulation" /><Property name="transferFunctionsFile" type="inputfile" arg="input" />
+			<Property name="transmittanceOfGases" type="double" />
+			<Property name="typeOfAtmosphere" type="enumerate" arg="1:Spectral database;0:User defined parameters (monospectral)" />
+			<Property name="typeOpticalLink" type="enumerate" arg="0:Lambertian;2:Hapke;4:RPV model;11:Phase Extern;13:Specular;22:Mixed" />
+			<Property name="upwardingFluxes" type="enumerate" arg="0:Total;1:Direct;2:Diffuse;3:None;4:Total and separate output" />
+			<Property name="useDifferentCellDimensions" type="boolean" />
+			<Property name="version" type="string" />
+			<Property name="writeTemperatureFile" type="boolean" />
+			<Property name="writeTransferFunctions" type="boolean" />
+			<Property name="zAI" type="double" unity="m" arg="0.1;nan" />
+			<Property name="zHA" type="double" unity="m" arg="0.1;nan" />
+		</Properties>
+	</Document>
+</DartClassCatalog>

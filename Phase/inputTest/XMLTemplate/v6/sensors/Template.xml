@@ -1,0 +1,257 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartDocumentTemplateNode type="header" version="1.0">
+	<DartFile version="6.0.0" build="0">
+		<Sensors>
+			<SensorImageSimulation importMultipleSensors="0">
+				<DartDocumentTemplateNode test="parent.importMultipleSensors==1">
+					<SensorsImportation fileN="sensors.txt" />
+				</DartDocumentTemplateNode>
+				<DartDocumentTemplateNode type="list">					
+					<SimpleSensor indexSensor="0" sensorName="BasicCamera_1" sensorDisabled="0" sensorDirectionTheta="98" sensorDirectionPhi="45" pixelSize="1" targetRayDensityPerPixel="50" />
+					<Sensor indexSensor="0" sensorDisabled="0" sensorConfiguration="2" sensorName="Camera" autoFOV="0" autoCropImage="0" keepOnlyCentralScene="0" defineRandomSeed="1">						
+						<DartDocumentTemplateNode test="parent.defineRandomSeed==1">
+							<SensorRandomSeed seed="16648915" />
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.autoFOV==1 or parent.autoCropImage==1 or parent.keepOnlyCentralScene==1">
+							<SensorAutoConfigParameters targetScene="0" />
+						</DartDocumentTemplateNode>
+						<SensorCommonConfiguration directionDefinition="0">								
+							<SensorOrientation orientationAngle="0.0" />
+							<DartDocumentTemplateNode test="parent.directionDefinition==0 or parent.directionDefinition==1">
+								<SensorPosition sensorPositionDefinition="0" sensorPosX="36" sensorPosY="36" sensorPosZ="1.6" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.directionDefinition==1 or parent.directionDefinition==2">
+								<CameraTarget targetX="20.0" targetY="20.0" targetZ="0.0" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.directionDefinition==2">
+								<CameraAltitude altitudeDefinition="0" cameraDistance="100" />
+							</DartDocumentTemplateNode>							
+							<DartDocumentTemplateNode test="parent.directionDefinition==0 or parent.directionDefinition==2">
+								<SensorView viewDefinition="0">
+									<DartDocumentTemplateNode test="parent.viewDefinition==0">
+										<SensorViewDirection sensorDirectionX="-0.7" sensorDirectionY="-0.7" sensorDirectionZ="0.15" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.viewDefinition==1">
+										<SensorAngleDirection sensorDirectionTheta="98" sensorDirectionPhi="45" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.viewDefinition==2">
+										<CameraOrientYPR rotDefBT="5" yaw="0" pitch="-90" roll="180" />
+									</DartDocumentTemplateNode>
+								</SensorView>
+							</DartDocumentTemplateNode>
+						</SensorCommonConfiguration>
+						<SensorLuxCoreParameters targetRayDensityPerPixel="50" maximumRenderingTime="60" /> 
+						<DartDocumentTemplateNode test="parent.sensorConfiguration==0">
+							<Pinhole fieldOfViewDefinition="0">
+								<SensorDimensions width="0.064" height="0.036" />
+								<FocaleDistance focaleDistance="0.05" />
+								<FieldOfView aovWidth="32" aovHeight="18" />
+								<ImageResolution nbPixelsWidth="1280" nbPixelsHeight="720" />
+							</Pinhole>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.sensorConfiguration==1">
+							<Hemisphere>
+								<ZenithalRange zenithMinimum="0" zenithMaximum="90" />
+								<HemisphereImageResolution projectionMode="0" nbPixelsPerAxis="1000" />
+								<SphereGeometry radius="0.1" />
+							</Hemisphere>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.sensorConfiguration==2">
+							<Orthographic> 
+								<OrthoFOV width="1.28" height="0.72" />
+								<ImageResolution nbPixelsWidth="1280" nbPixelsHeight="720" />
+							</Orthographic>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.sensorConfiguration==3">					
+							<Pushbroom flightPathDefinition="0">
+								<PushbroomAOV fieldOfViewDefinition="1" aovWidth="30" focaleDistance="0.01" arrayWidth="0.0053589" />
+								<DartDocumentTemplateNode test="parent.flightPathDefinition==0">
+									<PushbroomFlightPath pathAzimuthalDirection="25" pathTravelDistance="40" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.flightPathDefinition==1">
+									<PushbroomFlightTarget flightTargetX="5" flightTargetY="0" flightTargetZ="1.6" />
+								</DartDocumentTemplateNode>
+								<ImageResolution nbPixelsWidth="1280" nbPixelsHeight="720" />
+							</Pushbroom>
+						</DartDocumentTemplateNode>
+					</Sensor>
+				</DartDocumentTemplateNode>
+			</SensorImageSimulation>
+			<SensorBRFCamera>
+				<DartDocumentTemplateNode type="list" min="0">					
+					<BRFCamera indexCamera="0" sensorDisabled="0" cameraName="BRF" defineCustomPlane="0" camera_Definition="0" defineRandomSeed="1">
+						<SensorLuxCoreParameters targetRayDensityPerPixel="50" maximumRenderingTime="60" /> 
+						<DartDocumentTemplateNode test="parent.camera_Definition==0">
+							<BRFCamera_subregion>
+								<BRFCamera_subregion_position camera_theta1="0" camera_phi1="0" camera_theta2="90" camera_phi2="360" />
+							</BRFCamera_subregion>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.camera_Definition==1">
+							<BRFCamera_oversampled camera_fixedAngleType="0">
+								<DartDocumentTemplateNode test="parent.camera_fixedAngleType==0">
+									<BRFCamera_oversampled_thetaFixed camera_phi1="0" camera_phi2="180" camera_stepPhi="1" camera_fixedTheta="0" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.camera_fixedAngleType==1">
+									<BRFCamera_oversampled_phiFixed camera_theta1="-90" camera_theta2="90" camera_stepTheta="1" camera_fixedPhi="0" />
+								</DartDocumentTemplateNode>
+							</BRFCamera_oversampled>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.defineCustomPlane==1">
+							<CustomPlane customPlaneX="20" customPlaneY="20" customPlaneHeight="20" customPlaneDX="40" customPlaneDY="40" domeType="1" customPlaneDirectionX="0" customPlaneDirectionY="0" customPlaneDirectionZ="-1">
+								<DartDocumentTemplateNode test="parent.domeType==0">
+									<HemisphericalDome dome_distance="0" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.domeType==1">
+									<HorizontalDome dome_height="0" />
+								</DartDocumentTemplateNode>
+							</CustomPlane>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.defineRandomSeed==1">
+							<SensorRandomSeed seed="16648915" />
+						</DartDocumentTemplateNode>
+					</BRFCamera>
+				</DartDocumentTemplateNode>
+			</SensorBRFCamera>
+			<SensorLidar>
+				<DartDocumentTemplateNode type="list" min="0">
+					<Lidar indexLidar="0" lidarDisabled="0" lidarName="Lidar_1" simulateSolarNoise="0" indexTypeLink="23">
+						<Emittor pulse_energy="1" fp_fovDef="1" beam_width="0.0">
+							<PulseTemporalDistribution isImportPulseTime="0">
+								<DartDocumentTemplateNode test="parent.isImportPulseTime==0">
+									<GaussianDistribution relative_power_of_pulse="0.5" half_pulse_duration="2" gaussian_pulse_cut="3" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.isImportPulseTime==1">
+									<ImportedPulseTime pulseTimeFile="Lidar_Files/Impulse_time.txt" />
+								</DartDocumentTemplateNode>
+							</PulseTemporalDistribution>
+							<PulseSpatialDistribution isImportPulseSpatial="0">
+								<DartDocumentTemplateNode test="parent.isImportPulseSpatial==1">
+									<ImportedPulse pulseSpatialFile="Lidar_Files/Impulse_spatial.txt" resolution="1.0" offsetX="0.0" offsetY="0.0" />
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.isImportPulseSpatial==0">
+									<GaussianSigmaIllumination gaussian_sigma_illu="0.368" />
+								</DartDocumentTemplateNode>
+							</PulseSpatialDistribution>
+							<DartDocumentTemplateNode test="parent.fp_fovDef==0">
+								<FootPrintRadiuses rayonLidar_emission="12" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.fp_fovDef==1">
+								<FootPrintDispersions dispersionFootprint="0.0012" />
+							</DartDocumentTemplateNode>
+						</Emittor>
+						<Receptor fp_fovDef="1" sensorArea="0.1" ifSetZeroDist="0" freq_recepteur_signal_LIDAR="1">
+							<DartDocumentTemplateNode test="parent.fp_fovDef==0">
+								<FOVRadiuses rayonLidar_reception="15" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.fp_fovDef==1">
+								<FOVDispersions dispersionFOV="0.0015" />
+							</DartDocumentTemplateNode>							
+							<DartDocumentTemplateNode test="parent.ifSetZeroDist==0">
+								<StWaveHeightRange photon_max_LIDAR="50" photon_min_LIDAR="50" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.ifSetZeroDist==1">
+								<ZeroDist referenceZeroDistance="0" distBeforeRef="0" distAfterRef="100" />
+							</DartDocumentTemplateNode>
+						</Receptor>
+						<LidarGeometry lsMode="0" display="1">
+							<DartDocumentTemplateNode test="parent.lsMode==0">
+								<ALS putonDEM="1" sensorHeight="10">
+									<Swath isSeparatePulsesImport="0">
+										<DartDocumentTemplateNode test="parent.isSeparatePulsesImport==0">
+											<CalculatedSwath platformAzimuth="0." width="30">
+												<CenterBegin x="5" y="20" />
+												<CenterEnd x="35" y="20" />
+												<ControlPoint definition="1">
+													<PositionGround x="20" y="20" />
+													<CorrespondingParameters lookAngle="0" />
+												</ControlPoint>
+												<ImageParameters rangeResolutionDef="1" resolutionRange="3" resolutionAzimuth="3" />
+											</CalculatedSwath>
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.isSeparatePulsesImport==1">
+											<ImportedSwath separatePulsesFile="Lidar_Files/Swath_ALS.txt" />
+										</DartDocumentTemplateNode>
+									</Swath>							
+								</ALS>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.lsMode==1">
+								<TLS putonDEM="1" lidarPosX="360.82" lidarPosY="360.82" lidarPosZ="10">	
+									<TerresScanRange centerTheta="90" centerPhi="45" deltaTheta="10" deltaPhi="10" resTheta="1" resPhi="1" />
+								</TLS>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.lsMode==2">
+								<MLS putonDEM="1" sensorHigh="1.5" road="1.0" deltaTheta="10" deltaPhi="10" resTheta="1" resPhi="1">
+									<MLSPoints>
+										<DartDocumentTemplateNode type="list" min="2">
+											<MLSPoint x="0" y="0" />
+										</DartDocumentTemplateNode>
+									</MLSPoints>
+									<MLSImportPulse isMLSPulsesImport="0">
+										<DartDocumentTemplateNode test="parent.isMLSPulsesImport==1">
+											<ImportedMLSSwath mlsPulsesFile="Lidar_Files/Swath_MLS.txt" />			
+										</DartDocumentTemplateNode>
+									</MLSImportPulse>
+								</MLS>   
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.lsMode==3">
+								<UAV terrainFollowing="1" uav_altitude="100" flightLineResolution="1.0" begainPhi="90" endPhi="270" resPhi="1">
+									<UAVPoints>
+										<DartDocumentTemplateNode type="list" min="2">
+											<UAVPoint flightX="0" flightY="0" />
+										</DartDocumentTemplateNode>
+									</UAVPoints>
+									<UAVEulerrotation useEulerRotation="0">
+										<DartDocumentTemplateNode test="parent.useEulerRotation==1">
+											<EulerrotationMode rotDefBT="5" eulerX="0" eulerY="0" eulerZ="0" />
+										</DartDocumentTemplateNode>
+									</UAVEulerrotation>
+									<UAVImportPulse isUAVPulsesImport="0">
+										<DartDocumentTemplateNode test="parent.isUAVPulsesImport==1">
+											<ImportedUAVSwath uavPulsesFile="Lidar_Files/Swath_UAV.txt" />			
+										</DartDocumentTemplateNode>
+									</UAVImportPulse>
+								</UAV>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.lsMode==4">
+								<SinglePulse putonDEM="1" positionConfiguration="0">
+									<SensorAngles sensorPhi="0" sensorTheta="0" />
+									<DartDocumentTemplateNode test="parent.positionConfiguration==0">
+										<SensorAltitude sensorHeight="100" />	
+										<CenterOnGround decalageLidar_x="20" decalageLidar_y="20" decalageLidar_z="0" />										
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.positionConfiguration==1">
+										<LiDARPosition lidarPosX="36.82" lidarPosY="36.82" lidarPosZ="100" />										
+									</DartDocumentTemplateNode>
+								</SinglePulse>
+							</DartDocumentTemplateNode>
+						</LidarGeometry>
+						<LidarAcquisitionParameters samplesPerBin="1" defineRandomSeed="1">
+							<DartDocumentTemplateNode test="parent.defineRandomSeed==1">
+								<SensorRandomSeed seed="95816743" />
+							</DartDocumentTemplateNode>
+						</LidarAcquisitionParameters>
+					</Lidar>
+				</DartDocumentTemplateNode>
+			</SensorLidar>
+			<SensorRadiativeBudget>
+				<DartDocumentTemplateNode type="list" min="0">
+					<RadiativeBudget radiativeBudgetDisabled="0" indexRadiativeBudget="0" radiativeBudgetName="Radiative_budget_1" meshGridXY="0.1" meshGridZ="0.1" nbIncidentDirections="50" wholeScene="1" useDifferentCellDimensions="0">
+						<DartDocumentTemplateNode test="parent.useDifferentCellDimensions==1">
+							<CellDimensions cellX="1" cellZ="1" roundToExact="0" />
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.wholeScene==0">
+							<SubZonesRB>
+								<DartDocumentTemplateNode type="list" min="1">
+									<Parallelepiped>
+										<UpperLeft upperLeftX="10" upperLeftY="10" upperLeftZ="0" />
+										<LowerRight lowerRightX="20.0" lowerRightY="20" lowerRightZ="10" />
+									</Parallelepiped>
+								</DartDocumentTemplateNode>
+							</SubZonesRB>
+						</DartDocumentTemplateNode>
+					</RadiativeBudget>
+				</DartDocumentTemplateNode>
+			</SensorRadiativeBudget>			
+		</Sensors>
+	</DartFile>
+</DartDocumentTemplateNode>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?> 
+<!--	
+	Class Catalog associé au Document MAKET
+-->
+<DartClassCatalog>
+	<Document>
+		<Nodes>
+		</Nodes>
+		<Properties>
+			<Property name="altitude"             type="double"            unity="m"/>
+			<Property name="amplitudeDEM"         type="double"            unity="m"        arg="0;nan"/>
+			<Property name="az_slope"             type="double"            unity="°"        arg="0;360"/>
+			<Property name="build"              type="string"/>
+			<Property name="caseDEM"              type="enumerate"                          arg="1:Theorical DEM building;2:DART DEM scaling;3:ASCII DEM conversion;4:DART DEM rotation;5:Raster DEM importation"/>
+			<Property name="connectionPercentageX" type="double"		unity="%"        arg="0;100"/>
+			<Property name="connectionPercentageY" type="double"		unity="%"        arg="0;100"/>
+			<Property name="createTopography"     type="booleanButton"/>
+			<Property name="curveShape"           type="enumerate"                          arg="0:Horizontal DEM;1:Generalized valley;2:Concave profile;3:Gaussian bell;5:Bell + concave profile;6:Sine curve"/>
+			<Property name="dartZone"             type="enumerate"                          arg="0:Whole;1:Sub"/>
+			<Property name="dataEncoding"         type="enumerate"                          arg="0:Little Endian;1:Big Endian"/>
+			<Property name="dataFormat"           type="enumerate"                          arg="1:Byte;4:Float;8:Double"/>
+			<Property name="deplacementX"         type="double"            unity="m"        arg="0;nan"/>
+			<Property name="deplacementY"         type="double"            unity="m"        arg="0;nan"/>
+			<Property name="distance1"            type="double"            unity="meter"    arg="0;nan"/>
+			<Property name="distance2"            type="double"            unity="meter"    arg="0;nan"/>
+			<Property name="exactlyPeriodicScene" type="enumerate"                          arg="0:Isolated scene;1:Repetitive scene;2:Infinite slope"/>
+			<Property name="groundEnabled" 		  type="boolean"/>
+			<Property name="fileName"             type="inputfile"                          arg="input"/>
+			<Property name="heightDEM"            type="double"                             arg="0;nan"/>
+			<Property name="heightNorth"          type="double"                             arg="0;nan"/>
+			<Property name="heightPlateau1"       type="double"            unity="meter"    arg="0;nan"/>
+			<Property name="heightPlateau2"       type="double"            unity="meter"    arg="0;nan"/>
+			<Property name="heightSouth"          type="double"                             arg="0;nan"/>
+			<Property name="ident"                type="identPF"/>
+			<Property name="idTemperature"        type="idThermalFunction"/>
+			<Property name="indexFctPhase"        type="integer"/>
+			<Property name="indexTemperature"     type="integer"/>
+			<Property name="latitude"             type="double"            unity="-90° 90°" args="-90;90"/>
+			<Property name="longitude"            type="double"            unity="0° 360°"/>			
+			<Property name="meshStrategy"         type="enumerate" 							arg="0:To centroid;1:Alternate;2:Lowest difference;3:Largest difference;4:Random"/>
+			<Property name="numberOfRotation"     type="enumerate"                          arg="1:90°;2:180°;3:270°"/>
+			<Property name="originX"              type="double"            unity="m"        arg="0;nan"/>
+			<Property name="originY"              type="double"            unity="m"        arg="0;nan"/>
+			<Property name="outputFileName"       type="string"/>
+			<Property name="patternNumber"        type="double"                             arg="0;nan"/>
+			<Property name="presenceOfTopography" type="boolean"/>
+			<Property name="roundToExact" 		  type="boolean"/>
+			<Property name="sigmaX"               type="double"            unity="m"        arg="0;nan"/>
+			<Property name="sigmaY"               type="double"            unity="m"        arg="0;nan"/>
+			<Property name="thetaVerticalBias"    type="double"            unity="°"        arg="0;89.9"/>
+			<Property name="type"                 type="enumerate"                          arg="0:Lambertian;2:Hapke;4:RPV model;11:Phase Extern;13:Specular;22:Mixed"/>
+			<Property name="version"              type="string"/>
+			<Property name="x"                    type="double"            unity="m"        arg="0.000001;nan"/>
+			<Property name="y"                    type="double"            unity="m"        arg="0.000001;nan"/>
+			<Property name="z"                    type="double"            unity="m"        arg="0.000001;nan"/>
+			<Property name="Maket.Scene.DartZoneProperties.Point2D.x" type="double"            unity="m" arg="-nan;nan"/>
+			<Property name="Maket.Scene.DartZoneProperties.Point2D.y" type="double"            unity="m" arg="-nan;nan"/>			
+			<Property name="z_slope_1"            type="double"            unity="°"        arg="0;90"/>
+			<Property name="z_slope_2"            type="double"            unity="°"        arg="0;90"/>
+			<Property name="useRandomGenerationSeed"               type="boolean"/>
+			<Property name="generationSeed"     	               type="seed"	 			arg="0;2147483947"/>
+			<Property name="hideRB"					  type="boolean"/>
+		
+			<!-- online link documentation -->
+			<Property name="linkEarthScene"                                                                                                           type="docLink"                                arg="https://dart.omp.eu/Public/documentation/online/DART_functionalities_and_products/4-Radiative_modes_sub_modes/4.10/earth_scene.html"/>
+
+		</Properties>
+	</Document>
+</DartClassCatalog>

@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartClassCatalog>
+	<Document>
+		<Nodes>
+			<Node name="AirOpticalProperties" isExposed="true" />
+			<Node name="AirTurbidVolumeContent" isExposed="true" />
+			<Node name="FileField" ihmClass="cesbio.dart.dartSimulationEditor.model.DartSimulationEditor.nodes.DartIhmNodeField" />
+			<Node name="ManualField" ihmClass="cesbio.dart.dartSimulationEditor.model.DartSimulationEditor.nodes.DartIhmNodeField" />
+			<Node name="GeometricProperties" isExposed="true" />
+			<Node name="ObjectPosition" isExposed="true" ihmClass="cesbio.dart.dartSimulationEditor.model.DartSimulationEditor.nodes.DartIhmNode3DObjectPosition" />
+			<Node name="Group" ihmClass="cesbio.dart.dartSimulationEditor.model.DartSimulationEditor.nodes.DartIhmNode3DGroup" />
+			<Node name="Groups" isExposed="true" />
+			<Node name="Object" ihmClass="cesbio.dart.dartSimulationEditor.model.DartSimulationEditor.nodes.DartIhmNode3DObject" />
+			<Node name="Object3d" isExposed="true" />
+			<Node name="ObjectFields" isExposed="true" />
+			<Node name="FileObjectLink" isExposed="true" />
+			<Node name="ManualObjectLink" isExposed="true" />
+			<Node name="ObjectList" isExposed="true" className="cesbio.dart.documents.object3d.nodes.DartNode3DObjects" />
+			<Node name="ObjectListLink" isExposed="true" />
+			<Node name="ObjectOpticalProperties" isExposed="true" />
+			<Node name="VegetationOpticalProperties" isExposed="true" />
+			<Node name="VegetationTurbidVolumeContent" isExposed="true" />
+		</Nodes>
+		<Properties>
+			<Property name="aLAsegmentation" type="integer" />
+			<Property name="build" type="string" />
+			<Property name="cellX" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="cellZ" type="double" unity="m" arg="0.000001;nan" />
+			<Property name="defineEtaFactors" type="boolean" />
+			<Property name="doubleFace" type="boolean" />
+			<Property name="etaFactorsFile" type="inputfile" arg="input" />
+			<Property name="extinctionCoefficient" type="double" />
+			<Property name="fieldDescriptionFileName" type="fieldDescrFile" />
+			<Property name="fieldName" type="string" unique="true" nodeDisplay="true" />
+			<Property name="file_src" type="descrFile" />
+			<Property name="forcedLAI" type="enumerate" arg="0:Calculated LAI;1:Forced - relative to tree projection;2:Forced- total leaf area" />
+			<Property name="generateTriangleFileXML" type="boolean" />
+			<Property name="groupDEMMode" type="enumerate" arg="0:Put on DEM;1:Used as DEM;2:Ignore DEM" />
+			<Property name="groupName" type="string" nodeDisplay="true" />
+			<Property name="hasGroups" type="boolean" />
+			<Property name="hidden" type="boolean" />
+			<Property name="hideRB" type="boolean" />
+			<Property name="indexEmissionLink" type="emissionLink" />					
+			<Property name="indexFluidLink" type="fluidLink" />					
+			<Property name="indexObject" type="index" />
+			<Property name="indexObjectLink" type="objectLink" nodeDisplay="true" />
+			<Property name="indexOpticalLink" type="opticalLink" />					
+			<Property name="indexPremiereFctPhase" type="integer" />
+			<Property name="indexTypeLink" type="typeLink" />
+			<Property name="indexVegetationLink" type="vegetationLink" />					
+			<Property name="isDisplayed" type="boolean" />
+			<Property name="isLAICalc" type="enumerate" arg="0:None;1:Turbid voxels with calculated LAD;2:Turbid voxels with predefined LAD;3:Volume" />
+			<Property name="isSingleGlobalLai" type="boolean" />
+			<Property name="j3dIdentifier" type="integer" />
+			<Property name="lai" type="double" />
+			<Property name="laiDefinition" type="enumerate" arg="1:Relative to tree projection;2:Total leaf area" />
+			<Property name="laiMultiplicativeFactor" type="double" arg="0.0;nan" />
+			<Property name="objectDEMMode" type="enumerate" arg="0:Put on DEM;1:Used as DEM;2:Ignore DEM;3:Defined by Group" />	
+			<Property name="objectDimensions" type="tripleDouble" arg="0;nan" unity="m" />
+			<Property name="objectName" type="name" unique="true" nodeDisplay="true" />
+			<Property name="objectOriginalCenter" type="tripleDouble" unity="m" />
+			<Property name="objectPosition" type="tripleDouble" unity="m" />
+			<Property name="objectRotation" type="tripleDouble" arg="0;360" unity="deg" />	
+			<Property name="objectScale" type="tripleDouble" arg="0;nan" />
+			<Property name="roundToExact" type="boolean" />
+			<Property name="sameExitanceObject" type="boolean" />
+			<Property name="sameOPObject" type="boolean" />
+			<Property name="sameOTObject" type="boolean" />
+			<Property name="showObjectPositions" type="boolean" />
+			<Property name="totalSurface" type="double" unity="m2" />
+			<Property name="transparent" type="boolean" />
+			<Property name="turbidMode" type="enumerate" arg="0:Turbid (vegetation);1:Fluid" />
+			<Property name="typeOpticalLink" type="enumerate" arg="0:Lambertian;2:Hapke;4:RPV model;11:Phase Extern;13:Specular;22:Mixed" />
+			<Property name="useDifferentCellDimensions" type="boolean" />
+			<Property name="version" type="string" />
+		</Properties>
+	</Document>
+</DartClassCatalog>

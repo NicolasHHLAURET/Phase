@@ -1,0 +1,700 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- ==================================================================== -->
+<!-- == == -->
+<!-- == Template Exemple de fichier PHASE == -->
+<!-- == == -->
+<!-- ==================================================================== -->
+<DartDocumentTemplateNode type="header" version="1.0">
+	<DartFile version="5.11.0" build="0">
+		<Phase calculatorMethod="0" accelerationEngine="2">
+			<AtmosphereRadiativeTransfer TOAtoBOA="0">
+				<DartDocumentTemplateNode test="parent.TOAtoBOA==1">
+					<AtmosphereBOAIA atmosphereBOAIAenabled="0" />
+					<ForwardScatteringFunction gas_u="0.5" aerosols_u="0.16667"/>
+				</DartDocumentTemplateNode>
+			</AtmosphereRadiativeTransfer>
+			<ExpertModeZone expertMode="0" nbThreads="4" useExternalScripts="0">	
+				<DartDocumentTemplateNode test="parent.parent.calculatorMethod==0 and parent.parent.accelerationEngine==0">
+					<!-- DART-FT -->
+					<ExpertModeDartFt lightPropagationThreshold="1E-7" albedoThreshold="1E-3" 
+					distanceBetweenIlluminationSubCenters="0.1" maxNbSceneCrossing="1000"
+					illuminationRepartitionMode="2" nbSubcenterVolume="2" subFaceBarycenterSubdivision="1" thermalEmissionSurfaceSubdivision="0.01"
+					nbSubSubcenterTurbidEmission="40" isInterceptedPowerPerDirectionForSpecularCheck="0"
+					subFaceBarycenterEnabled="1" surfaceBarycenterEnabled="1" sparseVoxelAcceleration="1" 
+					nbTrianglesWithinVoxelAcceleration="10" />
+				</DartDocumentTemplateNode>
+				<DartDocumentTemplateNode test="parent.parent.accelerationEngine!=2 and parent.parent.calculatorMethod==2">
+					<!-- DART-LUX LIDAR -->
+					<ExpertModeLidar nbRandomPointsPerInteceptionAtmosphere="1"/>
+				</DartDocumentTemplateNode>	
+				<DartDocumentTemplateNode test="parent.parent.accelerationEngine==0 and parent.parent.calculatorMethod==2">
+					<!-- DART-FT -->
+					<ExpertModeDartSn lightPropagationThreshold="1E-7" albedoThreshold="1E-3" 
+					distanceBetweenIlluminationSubCenters="0.1" maxNbSceneCrossing="1000"
+					illuminationRepartitionMode="2" nbSubcenterVolume="2" subFaceBarycenterSubdivision="1" thermalEmissionSurfaceSubdivision="0.01"
+					nbSubSubcenterTurbidEmission="40" isInterceptedPowerPerDirectionForSpecularCheck="0"
+					subFaceBarycenterEnabled="1" surfaceBarycenterEnabled="1" sparseVoxelAcceleration="1" 
+					nbTrianglesWithinVoxelAcceleration="10"
+					/>
+				</DartDocumentTemplateNode>
+			</ExpertModeZone>
+			<DartInputParameters linkPassiveRsRb="">
+				<DartDocumentTemplateNode test="parent.parent.calculatorMethod==1">
+					<MonteCarlo linkMonteCarlo="" calculatorMaximumRAM="1000" numberofPhotons="10000"/>
+				</DartDocumentTemplateNode>
+				<DartDocumentTemplateNode test="parent.parent.calculatorMethod==2">
+					<Lidar linkDartRc="" simulateImage="0" simulateSolarNoise="0">
+						<DartDocumentTemplateNode test="parent.simulateImage==1">
+							<PhotonCounting pcDef="0">
+								<DartDocumentTemplateNode test="parent.pcDef==2">
+									<PhotonCountingParam darkCountRate="100" deadTime="2.5" quantEff="15"/>
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.pcDef==1">
+									<DiscreteReturnParam thresAppRef="0.01" nbPoints="1" intensityValueType="2"/>
+								</DartDocumentTemplateNode>
+							</PhotonCounting>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.simulateSolarNoise==1">
+							<RunningMode snMode="0">
+								<DartDocumentTemplateNode test="parent.parent.simulateImage==1">
+									<AirConfig airSNConfig="0" />
+								</DartDocumentTemplateNode>
+							</RunningMode>
+							<FluxtrackingSolarNoise>
+								<nodefluxtracking numberOfIteration="20" />
+								<SpectralDomainTir temperatureMode="0">
+									<DartDocumentTemplateNode test="parent.temperatureMode==1 or parent.temperatureMode==2">
+										<TemperatureFile temperatureFileName="temperatures.txt" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.temperatureMode==4">
+										<TriangleTemperatureFile triangleTemperatureFileName="temperaturesPerTriangle.txt" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.temperatureMode==0 or parent.temperatureMode==5">
+										<skylTemperature
+											SKYLForTemperatureAssignation="0.0" histogramThreshold="5.0" distanceBetweenIlluminationSubCenters="0.1"/>
+									</DartDocumentTemplateNode>
+								</SpectralDomainTir>
+								<temperatureAtmosphere
+									atmosphericApparentTemperature="288.0" />
+								<nodeIlluminationMode irradianceMode="0"> <!-- illuminationMode="0" -->									
+									<!--DartDocumentTemplateNode test="parent.illuminationMode==1"-->
+										<!--DiscreteIllumination sizeX="0.2" sizeY="0.3" centerX="10.0" centerY="10.0" /-->
+									<!--/DartDocumentTemplateNode-->
+									<DartDocumentTemplateNode test="parent.irradianceMode==0">
+										<irradianceDatabaseNode databaseName="Solar_constant.db"
+											irradianceTable="TOASolar_THKUR" irradianceColumn="irradiance"
+											weightAtmosphereParameters="1" weightReflectanceParameters="1">
+											<DartDocumentTemplateNode test="parent.weightReflectanceParameters==1">
+												<WeightingParameters sceneAverageTemperatureForPonderation="300"/>
+											</DartDocumentTemplateNode>
+										</irradianceDatabaseNode> 
+									</DartDocumentTemplateNode>									
+						
+									<DartDocumentTemplateNode test="parent.irradianceMode==3">
+										<BandIrradianceFileNode bandIrradianceFile="sunIrradiance.txt"/>
+									</DartDocumentTemplateNode>
+									
+									<DartDocumentTemplateNode test="parent.irradianceMode==2">
+										<illumination illuminationFileName="atmosphere_radiance_before_coupling.binary" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode
+										test="parent.irradianceMode==2 and parent.parent.parent.parent.parent.AtmosphereRadiativeTransfer.TOAtoBOA==2">
+										<ftiImportation ftiFileName="atmosphere_transfer_function_from_MA.binary" />
+									</DartDocumentTemplateNode>
+									<SpectralIrradiance>
+										<CommonParameters commonSkylCheckBox="1"
+											commonIrradianceCheckBox="1" irraDef="0"/>
+										<DartDocumentTemplateNode type="list"
+											min="1" static="1">
+											<SpectralIrradianceValue bandNumber="0"
+												irradiance="1000" Skyl="0" />
+										</DartDocumentTemplateNode>
+									</SpectralIrradiance>
+								</nodeIlluminationMode>
+							</FluxtrackingSolarNoise>
+						</DartDocumentTemplateNode>
+						<PulseDuration pulse_energy="1" isImportPulseTime="0">
+							<DartDocumentTemplateNode test="parent.isImportPulseTime==0">
+								<SigmaDefinition relative_power_of_pulse="0.5" half_pulse_duration="2" gaussian_pulse_cut="3" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.isImportPulseTime==1">
+								<ImportedPulseTime pulseTimeFile="Lidar_Files/Impulse_time.txt" />
+							</DartDocumentTemplateNode>
+						</PulseDuration>
+						<LidarGeometry lsMode="0" display="1" sensorArea="0.1" beam_width="0.0"
+							ifSetZeroDist="0" fp_fovDef="0">
+							<DartDocumentTemplateNode test="parent.ifSetZeroDist==0">
+								<StWaveHeightRange photon_max_LIDAR="50"
+									photon_min_LIDAR="50" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.parent.simulateImage==0">
+								<SensorAngles sensorPhi="0" sensorTheta="0" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode
+								test="parent.parent.simulateImage==0 and parent.lsMode==0">
+								<CenterOnGround decalageLidar_x="20"
+									decalageLidar_y="20" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.ifSetZeroDist==1">
+								<ZeroDist referenceZeroDistance="0" distBeforeRef="0"
+									distAfterRef="100" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.fp_fovDef==0">
+								<FootPrintAndFOVRadiuses
+									rayonLidar_emission="12" rayonLidar_reception="15" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.fp_fovDef==1">
+								<FootPrintAndFOVDispersions
+									dispersionFootprint="0.0012" dispersionFOV="0.0015" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.lsMode==0">
+								<ALS sensorHeight="10">
+									<DartDocumentTemplateNode
+										test="parent.parent.parent.simulateImage==1">
+										<Swath isSeparatePulsesImport="0">
+											<DartDocumentTemplateNode test="parent.isSeparatePulsesImport==0">
+												<calculatedSwath platformAzimuth="0." width="30">
+													<CenterBegin x="5" y="20" />
+													<CenterEnd x="35" y="20" />
+													<ControlPoint definition="1">
+														<PositionGround x="20" y="20" />
+														<CorrespondingParameters
+															lookAngle="0" />
+													</ControlPoint>
+													<ImageParameters rangeResolutionDef="1"
+														resolutionRange="3" resolutionAzimuth="3" />
+												</calculatedSwath>
+											</DartDocumentTemplateNode>
+											<DartDocumentTemplateNode test="parent.isSeparatePulsesImport==1">
+												<importedSwath separatePulsesFile="Lidar_Files/Swath_ALS.txt">
+													<DartDocumentTemplateNode
+														test="parent.parent.isSeparatePulsesImport==1 and parent.parent.parent.parent.parent.simulateSolarNoise==1 and parent.parent.parent.parent.parent.RunningMode.AirConfig.airSNConfig==1">
+														<ApproximatedTrajectory
+															platformDirection="0" platformAzimuth="0">
+															<SensorPos sensorPosX="0" sensorPosY="0" sensorPosZ="1000" />
+														</ApproximatedTrajectory>
+													</DartDocumentTemplateNode>
+												</importedSwath>
+											</DartDocumentTemplateNode>
+										</Swath>
+									</DartDocumentTemplateNode>
+								</ALS>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.lsMode==1">
+								<TLS lidarPosX="360.82" lidarPosY="360.82" lidarPosZ="10">
+									<DartDocumentTemplateNode
+										test="parent.parent.parent.simulateImage==1">
+										<TLSRegion>
+											<terresScanRange centerTheta="90" centerPhi="45" deltaTheta="10" deltaPhi="10" resTheta="1" resPhi="1" />
+										</TLSRegion>
+									</DartDocumentTemplateNode>
+								</TLS>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.lsMode==2">
+								<MLS PutonDEM="1" SensorHigh="1.5" road="1.0" deltaTheta="10" deltaPhi="10" resTheta="1" resPhi="1">
+									<MLSPoints>
+										<DartDocumentTemplateNode type='list' min='2'>
+											<MLSPoint x='0' y='0' />
+										</DartDocumentTemplateNode>
+									</MLSPoints>
+									<MLSImportPulse isMLSPulsesImport="0">
+										<DartDocumentTemplateNode test="parent.isMLSPulsesImport==1">
+											<importedMLSSwath MLSPulsesFile="Lidar_Files/Swath_MLS.txt" />			
+										</DartDocumentTemplateNode>
+									</MLSImportPulse>
+								</MLS>   
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.lsMode==3">
+								<UAV TerrainFollowing="1" UAValtitude="100" FlightlineResolution="1.0" begainPhi="90" endPhi="270" resPhi="1">
+									<UAVPoints>
+										<DartDocumentTemplateNode type='list' min='2'>
+											<UAVPoint FlightX='0' FlightY='0' />
+										</DartDocumentTemplateNode>
+									</UAVPoints>
+									<UAVEulerrotation UseEulerrotation="0">
+										<DartDocumentTemplateNode test="parent.UseEulerrotation==1">
+											<EulerrotationMode rotationMode = "parent.rotationMode==3" EulerX='0' EulerY='0' EulerZ='0'/>	
+													
+										</DartDocumentTemplateNode>
+									</UAVEulerrotation>
+									<UAVImportPulse isUAVPulsesImport="0">
+										<DartDocumentTemplateNode test="parent.isUAVPulsesImport==1">
+											<importedUAVSwath UAVPulsesFile="Lidar_Files/Swath_UAV.txt" />			
+										</DartDocumentTemplateNode>
+									</UAVImportPulse>
+								</UAV>
+							</DartDocumentTemplateNode>
+						</LidarGeometry>
+						<LidarIlluminationIntensity
+							numberofPhotons="10000" isImportPulseSpatial="0">
+							<DartDocumentTemplateNode test="parent.isImportPulseSpatial==1">
+								<ImportedPulse pulseSpatialFile="Lidar_Files/Impulse_spatial.txt"
+									resolution="1.0" offsetX="0.0" offsetY="0.0" />
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.isImportPulseSpatial==0">
+								<GaussianSigmaIllumination gaussian_sigma_illu="0.368" />
+							</DartDocumentTemplateNode>
+						</LidarIlluminationIntensity>
+						<LidarAcquisitionParameters
+							freq_recepteur_signal_LIDAR="1" DART_simulation_identical="0" calculatorMaximumRAM="1000"
+							LIDAR_filter="0" />
+					</Lidar>
+				</DartDocumentTemplateNode>
+				<DartDocumentTemplateNode test="parent.parent.calculatorMethod==0">
+					<SpectralDomainTir temperatureMode="0">
+						<DartDocumentTemplateNode test="parent.temperatureMode==1 or parent.temperatureMode==2">
+							<TemperatureFile temperatureFileName="temperatures.txt" />
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.temperatureMode==4">
+							<TriangleTemperatureFile triangleTemperatureFileName="temperaturesPerTriangle.txt" />
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.temperatureMode==0 or parent.temperatureMode==5">
+							<skylTemperature SKYLForTemperatureAssignation="0.0" histogramThreshold="5.0" distanceBetweenIlluminationSubCenters="0.1"/>
+						</DartDocumentTemplateNode>
+					</SpectralDomainTir>
+				</DartDocumentTemplateNode>
+				<SpectralIntervals>
+					<DartDocumentTemplateNode type="list" min="1">
+						<SpectralIntervalsProperties
+							deltaLambda="0.02" meanLambda="0.56" bandNumber="0"
+							spectralDartMode="0">
+							<DartDocumentTemplateNode test="parent.spectralDartMode==2">
+								<emissionLawNode emissionLaw="1" />
+							</DartDocumentTemplateNode>
+						</SpectralIntervalsProperties>
+					</DartDocumentTemplateNode>
+				</SpectralIntervals>
+				<DartDocumentTemplateNode test="parent.parent.AtmosphereRadiativeTransfer.TOAtoBOA!=2">
+					<temperatureAtmosphere atmosphericApparentTemperature="288.0" />		
+				</DartDocumentTemplateNode>
+				<DartDocumentTemplateNode test="parent.parent.calculatorMethod!=2">
+					<ImageSideIllumination sideIlluminationEnabled="0" disableThermalEmission="0" disableSolarIllumination="0">
+						<DartDocumentTemplateNode test="parent.sideIlluminationEnabled==1">
+							<TopSide storeExitingEnergy="0" provideIllumination="0" disableOtherSideConnection="0">
+								<DartDocumentTemplateNode test="parent.provideIllumination==1">
+									<SideIlluminationFile sideIlluminationFileName="bottomZExitEnergy.bin"/>
+								</DartDocumentTemplateNode>
+							</TopSide>
+							<BottomSide storeExitingEnergy="0" provideIllumination="0" disableOtherSideConnection="0">
+								<DartDocumentTemplateNode test="parent.provideIllumination==1">
+									<SideIlluminationFile sideIlluminationFileName="topZExitEnergy.bin"/>
+								</DartDocumentTemplateNode>
+							</BottomSide>
+							<RightSide storeExitingEnergy="0" provideIllumination="0" disableOtherSideConnection="0">
+								<DartDocumentTemplateNode test="parent.provideIllumination==1">
+									<SideIlluminationFile sideIlluminationFileName="bottomYExitEnergy.bin"/>
+								</DartDocumentTemplateNode>
+							</RightSide>
+							<LeftSide storeExitingEnergy="0" provideIllumination="0" disableOtherSideConnection="0">
+								<DartDocumentTemplateNode test="parent.provideIllumination==1">
+									<SideIlluminationFile sideIlluminationFileName="topYExitEnergy.bin"/>
+								</DartDocumentTemplateNode>
+							</LeftSide>
+							<FrontSide storeExitingEnergy="0" provideIllumination="0" disableOtherSideConnection="0">
+								<DartDocumentTemplateNode test="parent.provideIllumination==1">
+									<SideIlluminationFile sideIlluminationFileName="bottomXExitEnergy.bin"/>
+								</DartDocumentTemplateNode>
+							</FrontSide>
+							<BackSide storeExitingEnergy="0" provideIllumination="0" disableOtherSideConnection="0">
+								<DartDocumentTemplateNode test="parent.provideIllumination==1">
+									<SideIlluminationFile sideIlluminationFileName="topXExitEnergy.bin"/>
+								</DartDocumentTemplateNode>
+							</BackSide>
+						</DartDocumentTemplateNode>
+					</ImageSideIllumination>
+				</DartDocumentTemplateNode>
+
+				<DartDocumentTemplateNode test="parent.parent.calculatorMethod!=2">
+					<nodeIlluminationMode irradianceMode="0"> <!-- illuminationMode="0" -->						
+						<!--DartDocumentTemplateNode test="parent.illuminationMode==1"-->
+							<!--DiscreteIllumination sizeX="0.2" sizeY="0.3" centerX="10.0" centerY="10.0" /-->
+						<!--/DartDocumentTemplateNode-->
+						<DartDocumentTemplateNode test="parent.irradianceMode==0">
+							<irradianceDatabaseNode databaseName="Solar_constant.db"
+								irradianceTable="TOASolar_THKUR" irradianceColumn="irradiance"
+								weightAtmosphereParameters="1" weightReflectanceParameters="1">
+								<DartDocumentTemplateNode test="parent.weightReflectanceParameters==1">
+									<WeightingParameters sceneAverageTemperatureForPonderation="300"/>
+								</DartDocumentTemplateNode>
+							</irradianceDatabaseNode>
+						</DartDocumentTemplateNode>
+						
+						<DartDocumentTemplateNode test="parent.irradianceMode==3">
+							<BandIrradianceFileNode bandIrradianceFile="sunIrradiance.txt"/>
+						</DartDocumentTemplateNode>
+						
+						<DartDocumentTemplateNode test="parent.irradianceMode==2">
+							<illumination illuminationFileName="atmosphere_radiance_before_coupling.binary" />
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode
+							test="parent.irradianceMode==2 and parent.parent.parent.AtmosphereRadiativeTransfer.TOAtoBOA==2">
+							<ftiImportation ftiFileName="atmosphere_transfer_function_from_MA.binary" />
+						</DartDocumentTemplateNode>
+						<SpectralIrradiance>
+							<CommonParameters commonSkylCheckBox="1"
+								commonIrradianceCheckBox="1" irraDef="0"/>
+							<DartDocumentTemplateNode type="list"
+								min="1" static="1">
+								<SpectralIrradianceValue bandNumber="0"
+									irradiance="1000" Skyl="0" />
+							</DartDocumentTemplateNode>
+						</SpectralIrradiance>
+					</nodeIlluminationMode>
+				</DartDocumentTemplateNode>
+			</DartInputParameters>
+			<EngineParameter>
+				<DartDocumentTemplateNode test="parent.parent.accelerationEngine==0">
+					<EmbreeEngineParameters linkDartFt="" numberOfIteration="5" triangleStorageMode="0">
+					</EmbreeEngineParameters>
+				</DartDocumentTemplateNode>
+				<DartDocumentTemplateNode test="parent.parent.accelerationEngine==2">
+					<LuxCoreRenderEngineParameters linkDartLux="" pixelSize="1" targetRayDensityPerPixel="50"
+						maximumRenderingTime="60" nbSceneRepetition="1" atmosphericRadiativeTransfer="0">
+						<LuxCoreRenderExecutionParameters maximumScatteringOrder="80" checkFrequency="1000" sampler="1" 
+							russianRouletteEnable="0" lightPropagationThreshold="1E-5">										
+							<DartDocumentTemplateNode test="parent.sampler==2">
+								<MetropolisSamplerProperties largeMutationRate="0.4" maxConsecutiveReject="512" mutationRange="0.1"/>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.sampler==0 or parent.sampler==1">
+								<SamplerProperties adaptativeStrength="0.0"/>
+							</DartDocumentTemplateNode>	
+							<DartDocumentTemplateNode test="parent.russianRouletteEnable==1">
+								<RussianRouletteParameters russianRouletteDepth="6" russianRouletteThreshold="0.5"/>
+							</DartDocumentTemplateNode>
+						</LuxCoreRenderExecutionParameters>
+						<PeriodicSave periodicSaveMethod="1">				
+							<DartDocumentTemplateNode test="parent.periodicSaveMethod==1">
+								<PeriodicSaveByTime periodicSaveTime="20"/>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.periodicSaveMethod==2">
+								<PeriodicSaveBySample periodicSaveSample="50"/>
+							</DartDocumentTemplateNode>	
+						</PeriodicSave>
+						<DartDocumentTemplateNode test="parent.atmosphericRadiativeTransfer==1">
+							<Atmosphere atmosphereGeometry="0" >
+								<DartDocumentTemplateNode test="parent.atmosphereGeometry==0" >
+									<AtmosphereHorizontal atmosphereFinite="1" >
+										<DartDocumentTemplateNode test="parent.atmosphereFinite==1" >
+											<Finite atmosphereDimension="500" />
+										</DartDocumentTemplateNode>
+									</AtmosphereHorizontal>
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.atmosphereGeometry==1" >
+									<AtmosphereSphere atmosphereRadius="6371" />								
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.atmosphereGeometry==2" >
+									<AtmosphereEllipsoid>
+										<AtmosphereEllipsoidAxes directionX="6371" directionY="6371" directionZ="6371"/>
+										<AtmosphereEllipsoidRotation rotationZ1="0" rotationY="0" rotationZ2="0"/>
+									</AtmosphereEllipsoid>
+								</DartDocumentTemplateNode>
+								<AtmosphereBackgroundProperties>
+									<OpticalPropertyLink type="0" indexFctPhase="0" ident="Lambertian_Phase_Function_1"/>
+									<ThermalPropertyLink indexTemperature="0" idTemperature="Temperature_290_310" />
+								</AtmosphereBackgroundProperties>
+							</Atmosphere>
+						</DartDocumentTemplateNode>	
+						<DartDocumentTemplateNode test="parent.atmosphericRadiativeTransfer==0 and parent.parent.parent.AtmosphereRadiativeTransfer.TOAtoBOA==2">
+							<HybridAtmosphereBRFMap brfResolution="1" targetRayDensityPerDirection="50" />
+						</DartDocumentTemplateNode>	
+						<RadiativeBudget meshGridXY="0.1" meshGridZ="0.1" nbIncidentDirections="50" subZoneRB="0">
+							<DartDocumentTemplateNode test="parent.subZoneRB==1">
+								<SubZonesRB>
+									<DartDocumentTemplateNode type="list" min="1">
+										<Parallelepiped>
+											<!-- UpperLeft -->
+											<UpperLeft upperLeftX="10" upperLeftY="10" upperLeftZ="0"/>
+											<!-- LowerRight -->
+											<LowerRight lowerRightX="20.0" lowerRightY="20" lowerRightZ="10"/>
+										</Parallelepiped>
+									</DartDocumentTemplateNode>
+								</SubZonesRB>
+							</DartDocumentTemplateNode>
+						</RadiativeBudget>
+					</LuxCoreRenderEngineParameters>
+				</DartDocumentTemplateNode>
+			</EngineParameter>
+			<DartProduct>
+				<dartModuleProducts>
+					<CommonProducts radiativeBudgetProducts="0" polarizationProducts="0" perLightSource="0" JacobianProducts="0">					
+						<DartDocumentTemplateNode test="parent.radiativeBudgetProducts==1">
+							<radiativeBudgetProperties
+								fIRfARfSRfINTR1DProducts="1" fIRfARfSRfINTR2DProducts="1" fIRfARfSRfINTR3DProducts="1"
+								extrapolation="1" budgetTotalParType="0" profileParType="0" budget2DParType="0" budget3DParType="0"
+								budget3DParSurface="0" budgetUnitModeR="0" binaryFormat="0">
+									<Components>
+										<CellComponents intercepted="1" scattered="1" emitted="1" absorbed="1"
+										 bottomExit="0" bottomEntry="0" topExit="1" topEntry="1"
+										  frontExit="0" frontEntry="0" rightExit="0" rightEntry="0"
+										 backExit="0" backEntry="0" leftExit="0" leftEntry="0"
+										  totalExit="0" totalEntry="0"/>
+										<ElementComponents intercepted="1" scattered="1" emitted="1" absorbed="1"/>
+									</Components>
+								</radiativeBudgetProperties>
+						</DartDocumentTemplateNode>
+						<DartDocumentTemplateNode test="parent.JacobianProducts==1">
+							<jacobianProperties jacobianImage="1" jacobianData="0" >
+							<DartDocumentTemplateNode test="parent.jacobianData==1">
+								<jacobianDataProperties window="1"/>
+							</DartDocumentTemplateNode>		
+							</jacobianProperties>					
+						</DartDocumentTemplateNode>			
+					</CommonProducts>
+					<DartDocumentTemplateNode test="parent.parent.parent.calculatorMethod!=2">
+						<FluxTrackingModeProducts brfProducts="1" temperaturePerTrianglePerCell="0" >
+							<DartDocumentTemplateNode test="parent.parent.parent.parent.accelerationEngine!=2">
+								<FluxTrackingForwardProducts order1Products="0" allIterationsProducts="0">
+									<DartDocumentTemplateNode test="parent.order1Products==1">
+										<Order1Options order1Only="0" imagesOnly="0"/>				
+									</DartDocumentTemplateNode>
+								</FluxTrackingForwardProducts>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.parent.parent.parent.accelerationEngine==2">
+								<FluxTrackingBiDirectionalProducts sunlitPerTrianglePerCell="0" sunlitPerCell='0'/>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.brfProducts==1">
+								<BrfProductsProperties image="2" writeBrf="1" maximalThetaImages="1.0"
+									sensorPlaneprojection="1" projection="0" luminanceProducts="0" transmittanceImages="0" 
+									pixelToSceneCorrespondences="0" pixelDirectionImageGeneration="0" generatePerTypeProduct="0">
+									<DartDocumentTemplateNode test="parent.image!=0 and parent.parent.parent.parent.parent.accelerationEngine!=2" >
+										<ExpertModeZone_Etalement etalement="2">
+											<DartDocumentTemplateNode test="parent.parent.sensorPlaneprojection==1">
+												<ExpertModeZone_Projection keepNonProjectedImage="0" />
+											</DartDocumentTemplateNode>
+										</ExpertModeZone_Etalement>
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.writeBrf==1">
+										<BRFParameters brfFileType="0">
+											<DartDocumentTemplateNode test="parent.brfFileType==1 or parent.brfFileType==2">
+												<BRFTextParameters brfProduct="1" centralizedBrfProduct="1" />
+											</DartDocumentTemplateNode>
+											<DartDocumentTemplateNode test="parent.parent.parent.parent.parent.parent.accelerationEngine==2">
+												<BRFBiDirParameters brfMap="1" brfResolution="1" targetRayDensityPerDirection="50" >
+												</BRFBiDirParameters>
+											</DartDocumentTemplateNode>
+										</BRFParameters>
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode
+										test="parent.projection!=0 and parent.parent.parent.parent.parent.accelerationEngine!=2">
+										<ExpertModeZone_maskProjection
+											albedoImages="0"/>
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.parent.parent.parent.parent.accelerationEngine!=2">
+										<BRFProductForwardProperties extrapolation="1" horizontalOversampling="1" sensorOversampling="1" nb_scene="1">
+										</BRFProductForwardProperties>
+									</DartDocumentTemplateNode>
+								</BrfProductsProperties>
+							</DartDocumentTemplateNode>							
+						</FluxTrackingModeProducts>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.parent.parent.calculatorMethod==2">
+						<LidarGeneralOutput lidarNetcdfFormat="1"/>
+					</DartDocumentTemplateNode>	
+					<DartDocumentTemplateNode test="parent.parent.parent.calculatorMethod==2 and parent.parent.parent.DartInputParameters.Lidar.simulateImage==0">
+						<LidarSinglePulseProducts convolvedWaveform="1" groundSensorImage="0" photonInformations="0" photonImagePerBin="0" perSceneType="0"/>
+					</DartDocumentTemplateNode>						
+					<DartDocumentTemplateNode test="parent.parent.parent.calculatorMethod==2 and parent.parent.parent.DartInputParameters.Lidar.simulateImage==1 and parent.parent.parent.DartInputParameters.Lidar.PhotonCounting.pcDef==0 and parent.parent.parent.DartInputParameters.Lidar.LidarGeometry.lsMode==0">
+						<lidarALSMultiPulseWaveformProducts lidarImagePanelInformation="1" groundSensorImage="0" photonInformations="0" photonImagePerBin="0" perSceneType="0">
+							<ImageBinaryProducts ifOutputFirstOrderWaveform="1" ifOutputNonConvolveWaveform="1" ifOutputStaticSection="1" outputFloatFormat="1"/>
+						</lidarALSMultiPulseWaveformProducts>
+					</DartDocumentTemplateNode>		
+					<DartDocumentTemplateNode test="parent.parent.parent.calculatorMethod==2 and parent.parent.parent.DartInputParameters.Lidar.simulateImage==1 and parent.parent.parent.DartInputParameters.Lidar.PhotonCounting.pcDef==0 and parent.parent.parent.DartInputParameters.Lidar.LidarGeometry.lsMode==1">
+						<lidarTLSMultiPulseWaveformProducts lidarImagePanelInformation="1" photonInformations="0" photonImagePerBin="0" perSceneType="0">
+							<ImageBinaryProducts ifOutputFirstOrderWaveform="1" ifOutputNonConvolveWaveform="1"	ifOutputStaticSection="1" outputFloatFormat="1"/>
+						</lidarTLSMultiPulseWaveformProducts>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.parent.parent.calculatorMethod==2 and parent.parent.parent.DartInputParameters.Lidar.simulateImage==1 and parent.parent.parent.DartInputParameters.Lidar.PhotonCounting.pcDef==0 and parent.parent.parent.DartInputParameters.Lidar.LidarGeometry.lsMode==2">
+						<lidarMLSMultiPulseWaveformProducts lidarImagePanelInformation="1" photonInformations="0" photonImagePerBin="0" perSceneType="0">
+							<ImageBinaryProducts ifOutputFirstOrderWaveform="1" ifOutputNonConvolveWaveform="1"	ifOutputStaticSection="1" outputFloatFormat="1"/>
+						</lidarMLSMultiPulseWaveformProducts>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.parent.parent.calculatorMethod==2 and parent.parent.parent.DartInputParameters.Lidar.simulateImage==1 and parent.parent.parent.DartInputParameters.Lidar.PhotonCounting.pcDef==0 and parent.parent.parent.DartInputParameters.Lidar.LidarGeometry.lsMode==3">
+						<lidarUAVMultiPulseWaveformProducts lidarImagePanelInformation="1" photonInformations="0" photonImagePerBin="0" perSceneType="0">
+							<ImageBinaryProducts ifOutputFirstOrderWaveform="1" ifOutputNonConvolveWaveform="1"	ifOutputStaticSection="1" outputFloatFormat="1"/>
+						</lidarUAVMultiPulseWaveformProducts>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.parent.parent.calculatorMethod==2 and parent.parent.parent.DartInputParameters.Lidar.simulateImage==1 and parent.parent.parent.DartInputParameters.Lidar.PhotonCounting.pcDef!=0 and parent.parent.parent.DartInputParameters.Lidar.LidarGeometry.lsMode==0">
+						<lidarALSMultiPulseDiscreteReturnOrPhotonCountingProducts lidarImagePanelInformation="1" groundSensorImage="0" detectedPoints="1" perSceneType="0"/>
+					</DartDocumentTemplateNode>		
+					<DartDocumentTemplateNode test="parent.parent.parent.calculatorMethod==2 and parent.parent.parent.DartInputParameters.Lidar.simulateImage==1 and parent.parent.parent.DartInputParameters.Lidar.PhotonCounting.pcDef!=0 and parent.parent.parent.DartInputParameters.Lidar.LidarGeometry.lsMode==1">
+						<lidarTLSMultiPulseDiscreteReturnOrPhotonCountingProducts lidarImagePanelInformation="1" detectedPoints="1" perSceneType="0"/>
+					</DartDocumentTemplateNode>	
+					<DartDocumentTemplateNode test="parent.parent.parent.calculatorMethod==2 and parent.parent.parent.DartInputParameters.Lidar.simulateImage==1 and parent.parent.parent.DartInputParameters.Lidar.PhotonCounting.pcDef!=0 and parent.parent.parent.DartInputParameters.Lidar.LidarGeometry.lsMode==2">
+						<lidarMLSMultiPulseDiscreteReturnOrPhotonCountingProducts lidarImagePanelInformation="1" detectedPoints="1" perSceneType="0"/>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.parent.parent.calculatorMethod==2 and parent.parent.parent.DartInputParameters.Lidar.simulateImage==1 and parent.parent.parent.DartInputParameters.Lidar.PhotonCounting.pcDef!=0 and parent.parent.parent.DartInputParameters.Lidar.LidarGeometry.lsMode==3">
+						<lidarUAVMultiPulseDiscreteReturnOrPhotonCountingProducts lidarImagePanelInformation="1" detectedPoints="1" perSceneType="0"/>
+					</DartDocumentTemplateNode>								
+				</dartModuleProducts>
+				<maketModuleProducts linkMaketProducts="" laiProducts="0" areaMaketProducts="0" objectGeneration="0">
+					<DartDocumentTemplateNode test="parent.parent.parent.accelerationEngine!=2">
+						<MaketForwardProducts coverRateProducts="0" MNEProducts="0">
+							<DartDocumentTemplateNode test="parent.coverRateProducts==1">
+								<coverRateProductsProperties totalMaketCoverRate="1" coverRatePerType="0" coverRatePrecision="0.1" />
+							</DartDocumentTemplateNode>
+						</MaketForwardProducts>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.areaMaketProducts==1">
+						<areaMaketProductsProperties
+							totalMaketArea="1" areaMaketPerType="0" areaMaket1DProducts="1" areaMaket3DProducts="1"/>
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.laiProducts==1">
+						<LaiProductsProperties nonEmptyCellsLayer="1"
+							lai1DProducts="1" lai2DProducts="1" lai3DProducts="1" />
+					</DartDocumentTemplateNode>
+				</maketModuleProducts>
+			</DartProduct>
+			
+			<DartDocumentTemplateNode test="parent.calculatorMethod==0">
+				<SensorImageSimulation importMultipleSensors="0">
+					<DartDocumentTemplateNode test="parent.importMultipleSensors==1">
+						<SensorsImportation fileN="sensors.txt" />
+					</DartDocumentTemplateNode>
+					
+					<DartDocumentTemplateNode type="list">					
+						<Sensor sensorDisabled="0" sensorConfiguration="2" sensorName="Camera" customImageName="0" autoFOV="0" autoCropImage="0" keepOnlyCentralScene="0" defineRandomSeed="0">						
+							<DartDocumentTemplateNode test="parent.customImageName==1">
+								<SensorImageName imageName="image1"/>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.defineRandomSeed==1">
+								<SensorRandomSeed seed="16648915"/>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.autoFOV==1 or parent.autoCropImage==1 or parent.keepOnlyCentralScene==1">
+								<SensorAutoConfigParameters targetScene="0"/>
+							</DartDocumentTemplateNode>
+							<SensorCommonConfiguration directionDefinition="0">								
+								<SensorOrientation orientationAngle="0.0"/>
+								
+								<DartDocumentTemplateNode test="parent.directionDefinition==0 or parent.directionDefinition==1">
+									<SensorPosition sensorPositionDefinition="0" sensorPosX="36" sensorPosY="36" sensorPosZ="1.6"/>
+								</DartDocumentTemplateNode>
+								
+								<DartDocumentTemplateNode test="parent.directionDefinition==1 or parent.directionDefinition==2">
+									<CameraTarget targetX="20.0" targetY="20.0" targetZ="0.0"/>
+								</DartDocumentTemplateNode>
+								<DartDocumentTemplateNode test="parent.directionDefinition==2">
+									<CameraAltitude altitudeDefinition="0" cameraDistance="100"/>
+								</DartDocumentTemplateNode>
+																	
+								<DartDocumentTemplateNode test="parent.directionDefinition==0 or parent.directionDefinition==2">
+									<SensorView viewDefinition="0">
+										<DartDocumentTemplateNode test="parent.viewDefinition==0">
+											<SensorViewDirection sensorDirectionX="-0.7" sensorDirectionY="-0.7" sensorDirectionZ="0.15"/>
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.viewDefinition==1">
+											<SensorAngleDirection sensorDirectionTheta="98" sensorDirectionPhi="45"/>
+										</DartDocumentTemplateNode>
+										<DartDocumentTemplateNode test="parent.viewDefinition==2">
+											<CameraOrientYPR rotDefBT="5" yaw="0" pitch="-90" roll="180"/>
+										</DartDocumentTemplateNode>
+									</SensorView>
+								</DartDocumentTemplateNode>
+							</SensorCommonConfiguration>
+							
+							<DartDocumentTemplateNode test="parent.parent.parent.accelerationEngine==0">
+								<SensorForwardParameters nbSceneRepetitionFT="0"/>
+							</DartDocumentTemplateNode>
+														
+							<DartDocumentTemplateNode test="parent.parent.parent.accelerationEngine==2">
+								<SensorLuxCoreParameters targetRayDensityPerPixel="50"/>
+							</DartDocumentTemplateNode>
+						
+							<DartDocumentTemplateNode test="parent.sensorConfiguration==0">
+								<Pinhole fieldOfViewDefinition="0">
+									<SensorDimensions width="0.064" height="0.036"/>
+									<FocaleDistance focaleDistance="0.05"/>
+									<FieldOfView aovWidth="32" aovHeight="18"/>
+									<ImageResolution nbPixelsWidth="1280" nbPixelsHeight="720"/>
+								</Pinhole>
+							</DartDocumentTemplateNode>
+							
+							<DartDocumentTemplateNode test="parent.sensorConfiguration==1">
+								<Hemisphere>
+									<ZenithalRange zenithMinimum="0" zenithMaximum="90"/>
+									<HemisphereImageResolution projectionMode="0" nbPixelsPerAxis="1000"/>
+									<SphereGeometry radius="0.1"/>
+								</Hemisphere>
+							</DartDocumentTemplateNode>
+							
+							<DartDocumentTemplateNode test="parent.sensorConfiguration==2">
+								<Orthographic>
+									<OrthoFOV width="1.28" height="0.72"/>
+									<ImageResolution nbPixelsWidth="1280" nbPixelsHeight="720"/>
+								</Orthographic>
+							</DartDocumentTemplateNode>
+						
+							<DartDocumentTemplateNode test="parent.sensorConfiguration==3">					
+								<Pushbroom flightPathDefinition="0">
+									<PushbroomAOV fieldOfViewDefinition="1" aovWidth="30" focaleDistance="0.01" arrayWidth="0.0053589"/>
+									<DartDocumentTemplateNode test="parent.flightPathDefinition==0">
+										<PushbroomFlightPath pathAzimuthalDirection="25" pathTravelDistance="40"/>
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.flightPathDefinition==1">
+										<PushbroomFlightTarget flightTargetX="5" flightTargetY="0" flightTargetZ="1.6"/>
+									</DartDocumentTemplateNode>
+									<ImageResolution nbPixelsWidth="1280" nbPixelsHeight="720"/>
+								</Pushbroom>
+							</DartDocumentTemplateNode>
+						</Sensor>
+						
+						<VisibilityCheckUp sensorDisabled="0" userVisibilityDirectionsFile="0">
+							<SensorCentralPosition sensorPosX="36" sensorPosY="36" sensorPosZ="1.6"/>
+							<DartDocumentTemplateNode test="parent.userVisibilityDirectionsFile==1">
+								<UserDirectionFile visibilityDirectionsDefinition="0" visibilityDirectionFilePath="directions.txt"/>
+							</DartDocumentTemplateNode>
+						</VisibilityCheckUp>
+						
+						<BRFCamera sensorDisabled="0" sensorName="BRF" customImageName="0" defineCustomPlane="0" camera_Definition="0" camera_nbOfSamplesPerPixel="50" defineRandomSeed="0">
+							<DartDocumentTemplateNode test="parent.camera_Definition==0">
+								<BRFCamera_subregion>
+									<BRFCamera_subregion_position camera_theta1="0" camera_phi1="0" camera_theta2="90" camera_phi2="360" />
+									<BRFCamera_subregion_resolution camera_resolution="1" />
+								</BRFCamera_subregion>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.camera_Definition==1">
+								<BRFCamera_oversampled camera_fixedAngleType="0">
+									<DartDocumentTemplateNode test="parent.camera_fixedAngleType==0">
+										<BRFCamera_oversampled_thetaFixed camera_phi1="0" camera_phi2="180" camera_stepPhi="1" camera_fixedTheta="0" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.camera_fixedAngleType==1">
+										<BRFCamera_oversampled_phiFixed camera_theta1="-90" camera_theta2="90" camera_stepTheta="1" camera_fixedPhi="0" />
+									</DartDocumentTemplateNode>
+								</BRFCamera_oversampled>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.defineCustomPlane==1">
+								<CustomPlane customPlaneX="20" customPlaneY="20" customPlaneHeight="20" customPlaneDX="40" customPlaneDY="40" domeType="1" customPlaneDirectionX="0" customPlaneDirectionY="0" customPlaneDirectionZ="-1">
+									<DartDocumentTemplateNode test="parent.domeType==0">
+										<HemisphericalDome dome_distance="0" />
+									</DartDocumentTemplateNode>
+									<DartDocumentTemplateNode test="parent.domeType==1">
+										<HorizontalDome dome_height="0" />
+									</DartDocumentTemplateNode>
+								</CustomPlane>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.defineRandomSeed==1">
+								<SensorRandomSeed seed="16648915"/>
+							</DartDocumentTemplateNode>
+							<DartDocumentTemplateNode test="parent.customImageName==1">
+								<SensorImageName imageName="brf1"/>
+							</DartDocumentTemplateNode>
+						</BRFCamera>
+					</DartDocumentTemplateNode>
+				</SensorImageSimulation>
+			</DartDocumentTemplateNode>
+			<DartDocumentTemplateNode test="parent.ExpertModeZone.useExternalScripts==1">
+				<ExternalScripts>
+					<DartDocumentTemplateNode type="list">
+						<ExternalScript>
+							<ScriptDefinition sourceAbsolutePath="script.py" arguments=""/>
+							<ScriptLaunchPosition launchPosition="1">
+								<DartDocumentTemplateNode test="parent.launchPosition==1">
+									<LaunchBetweenDartModules betweenModules="1"/>
+								</DartDocumentTemplateNode>
+							</ScriptLaunchPosition>
+						</ExternalScript>
+					</DartDocumentTemplateNode>
+				</ExternalScripts>
+			</DartDocumentTemplateNode>
+		</Phase>
+	</DartFile>
+</DartDocumentTemplateNode>

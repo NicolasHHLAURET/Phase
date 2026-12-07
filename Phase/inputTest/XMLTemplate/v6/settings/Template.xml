@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<DartDocumentTemplateNode type="header" version="1.0">
+	<DartFile version="6.0.0" build="0">
+		<Settings nbThreads="4" useExternalScripts="0">
+			<LuxCoreRenderEngineParameters maximumScatteringOrder="80">
+				<LuxCoreRenderExecutionParameters useLuxCoreRandomGenerationSeed="0" checkFrequency="1000" sampler="1" russianRouletteEnable="0" lightPropagationThreshold="1E-5">										
+					<DartDocumentTemplateNode test="parent.sampler==2">
+						<MetropolisSamplerProperties largeMutationRate="0.4" maxConsecutiveReject="512" mutationRange="0.1" />
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.sampler==0 or parent.sampler==1">
+						<SamplerProperties adaptativeStrength="0.0" />
+					</DartDocumentTemplateNode>	
+					<DartDocumentTemplateNode test="parent.russianRouletteEnable==1">
+						<RussianRouletteParameters russianRouletteDepth="6" russianRouletteThreshold="0.5" />
+					</DartDocumentTemplateNode>
+					<DartDocumentTemplateNode test="parent.useLuxCoreRandomGenerationSeed==0">
+						<LuxCoreGenerationSeed generationSeed="0" />
+					</DartDocumentTemplateNode>
+				</LuxCoreRenderExecutionParameters>
+				<CellDimensions roundToExact="0" cellX="1" cellZ="1" />
+			</LuxCoreRenderEngineParameters>		
+			<DartDocumentTemplateNode test="parent.useExternalScripts==1">
+				<ExternalScripts>
+					<DartDocumentTemplateNode type="list">
+						<ExternalScript>
+							<ScriptDefinition sourceAbsolutePath="script.py" arguments="" />
+							<ScriptLaunchPosition launchPosition="1">
+								<DartDocumentTemplateNode test="parent.launchPosition==1">
+									<LaunchBetweenDartModules betweenModules="1" />
+								</DartDocumentTemplateNode>
+							</ScriptLaunchPosition>
+						</ExternalScript>
+					</DartDocumentTemplateNode>
+				</ExternalScripts>
+			</DartDocumentTemplateNode>
+		</Settings>
+	</DartFile>
+</DartDocumentTemplateNode>
