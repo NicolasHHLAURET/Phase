@@ -106,6 +106,7 @@ bool PhaseDAO::readPhaseParameters(PhaseGeneralParametersDTO & genDTO) {
 	readSpectralBandsXML(genDTO);
 	readMaterials(genDTO);
 	parseAtmosphere(genDTO);
+	parseSources(genDTO);
 
 
 	if (genDTO.isThermalEmissionEnabled) {
@@ -873,184 +874,86 @@ void PhaseDAO::readTOABOAFromFile(	const string& preGeneratedBoaFile,
 }
 
 // -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 bool PhaseDAO::readIrradianceParameters(PhaseGeneralParametersDTO & genDTO,
 										vector<double> & irradianceVector,
 										vector<double> & skylVector) {
-		return readIrradianceParametersXML(genDTO, irradianceVector, skylVector);
-}
-bool PhaseDAO::readIrradianceParametersXML(	PhaseGeneralParametersDTO & genDTO,
-											vector<double> & irradianceVector,
-											vector<double> & skylVector) {
 	/*
-	 * Old 0:[TOA] Irradiance spectra;1:[TOA] Irradiance per band;2:[BOA] Irradiance spectra;3:[BOA] Irradiance per band;4:[BOA] Anisotropic radiance
-	 * 	irradianceMode  0:Irradiance spectra;1:Irradiance per band;2:Anisotropic radiance
-	 TOAtoBOA        0:Empty atmosphere;1:Analytic model;2:Radiative transfer simulation
-
+	 * Loads irradianceVector / skylVector from the v6 sources structure
+	 * (genDTO._sources, parsed by parseSources) and the atmosphere mode
+	 * (genDTO._atmosphere). Mode tests live here, after both XML readers.
+	 *
+	 * irradianceMode  0:Irradiance spectra (database);1:Irradiance per band;2:Anisotropic radiance;3:Band irradiance file (like 1, from a file)
+	 * transfer_TOAtoBOA 0:Empty atmosphere;1:Analytic model;2:Radiative transfer simulation
 	 */
-	int computationMethodeOfToaToBoa = 0;
+	const phsdata::NodeIlluminationMode & illuminationMode = genDTO._sources.primaryIlluminationSource.nodeIlluminationMode;
+	int computationMethodeOfToaToBoa = genDTO._atmosphere.transferTOAtoBOA;
 	string databaseName;
 	string databaseSolarTable;
 	string databaseSolarColumn;
 	string preGeneratedBoaFile;
-	unsigned int weightingOfAtmosphereParameters;
-	unsigned int weightingOfReflectanceParameters;
 
-// Override band irradiance (if irradianceMode == userDefined && user check override band irradiance)
 	vector<vector<double> > overrideBandRadianceFileContent = vector<vector<double> >();
 	vector<vector<double> > overrideBandRadianceResult = vector<vector<double> >();
 
 	try {
-		int LidarMode;
-		int irradianceFromDatabase = -1;
-		DartSAParameters::get("Phase.calculatorMethod", LidarMode);
-		DartSAParameters::get("Phase.AtmosphereRadiativeTransfer.TOAtoBOA", computationMethodeOfToaToBoa);
-		if (LidarMode != 2 || PhaseProperty::getIfSimuSolarNoise()) { //si on n'est pas en lidar'
-			if (PhaseProperty::getIfSimuSolarNoise()) {
-				DartSAParameters::get("Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.irradianceMode",
-					irradianceFromDatabase);
-			} else {
-				DartSAParameters::get("Phase.DartInputParameters.nodeIlluminationMode.irradianceMode", irradianceFromDatabase);
+		int irradianceFromDatabase = illuminationMode.irradianceMode;
+		if (irradianceFromDatabase == 3) {
+			// Mode 3 works like mode 1, except where it gets its radiation data from (from a file instead of from the xml)
+			irradianceFromDatabase = 1;
+		}
+		bool overrideBandIrradiance = (illuminationMode.irradianceMode == 3);
+		PhaseProperty::setIrradianceFromDatabaseComputationMethod(irradianceFromDatabase);
+		if (irradianceFromDatabase == 0) {
+			databaseName = illuminationMode.irradianceDatabaseNode.databaseName;
+			databaseSolarTable = illuminationMode.irradianceDatabaseNode.irradianceTable + "_oIRR";
+			databaseSolarColumn = illuminationMode.irradianceDatabaseNode.irradianceColumn;
+			PhaseProperty::setWeightingOfAtmosphereParameters(illuminationMode.irradianceDatabaseNode.weightAtmosphereParameters);
+			PhaseProperty::setWeightingOfReflectanceParameters(illuminationMode.irradianceDatabaseNode.weightReflectanceParameters);
+		} else if (irradianceFromDatabase == 1) {
+			unsigned int irraDefinition = illuminationMode.irraDef;
+
+			if (overrideBandIrradiance) {
+				readOverrideBandRadianceFile(illuminationMode.bandIrradianceFile, overrideBandRadianceFileContent);
+				overrideBandRadianceResult = vector<vector<double> >(overrideBandRadianceFileContent.size() + 2, vector<double>(3));
 			}
-			if (irradianceFromDatabase == 3) {
-				// Mode 3 works like mode 1, except with where it gets its radiation data from (from a file instead of from the xml)
-				irradianceFromDatabase = 1;
-			}
-			genDTO.irradianceModeFromSources = irradianceFromDatabase;
-			genDTO.hasIlluminationFile = DartSAParameters::exists("Phase.DartInputParameters.nodeIlluminationMode.illumination.illuminationFileName");
-			genDTO.hasFtiFile = DartSAParameters::exists("Phase.DartInputParameters.nodeIlluminationMode.ftiImportation.ftiFileName");
-			PhaseProperty::setIrradianceFromDatabaseComputationMethod(irradianceFromDatabase);
-			if (irradianceFromDatabase == 0) {
-				if (PhaseProperty::getIfSimuSolarNoise()) {
 
-					DartSAParameters::get(
-						"Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.irradianceDatabaseNode.databaseName",
-						databaseName);
-					DartSAParameters::get(
-						"Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.irradianceDatabaseNode.irradianceTable",
-						databaseSolarTable);
-					databaseSolarTable = databaseSolarTable + "_oIRR";
-					DartSAParameters::get(
-						"Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.irradianceDatabaseNode.irradianceColumn",
-						databaseSolarColumn);
-					DartSAParameters::get(
-						"Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.irradianceDatabaseNode.weightAtmosphereParameters",
-						weightingOfAtmosphereParameters);
-					DartSAParameters::get(
-						"Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.irradianceDatabaseNode.weightReflectanceParameters",
-						weightingOfReflectanceParameters);
-
+			for (unsigned int i = 0; i < genDTO.numberOfSpectralBands; i++) {
+				double irradianceValue = 0.0;
+				if (!overrideBandIrradiance) {
+					if (i < illuminationMode.spectralIrradianceValues.size())
+						irradianceValue = illuminationMode.spectralIrradianceValues[i].irradiance;
 				} else {
-					DartSAParameters::get("Phase.DartInputParameters.nodeIlluminationMode.irradianceDatabaseNode.databaseName", databaseName);
-					DartSAParameters::get("Phase.DartInputParameters.nodeIlluminationMode.irradianceDatabaseNode.irradianceTable",
-						databaseSolarTable);
-					databaseSolarTable = databaseSolarTable + "_oIRR";
-					DartSAParameters::get("Phase.DartInputParameters.nodeIlluminationMode.irradianceDatabaseNode.irradianceColumn",
-						databaseSolarColumn);
-
-					DartSAParameters::get("Phase.DartInputParameters.nodeIlluminationMode.irradianceDatabaseNode.weightAtmosphereParameters",
-						weightingOfAtmosphereParameters);
-					DartSAParameters::get("Phase.DartInputParameters.nodeIlluminationMode.irradianceDatabaseNode.weightReflectanceParameters",
-						weightingOfReflectanceParameters);
-				}
-				if (weightingOfAtmosphereParameters == 0) {
-					PhaseProperty::setWeightingOfAtmosphereParameters(false);
-				} else {
-					PhaseProperty::setWeightingOfAtmosphereParameters(true);
-				}
-
-				if (weightingOfReflectanceParameters == 0) {
-					PhaseProperty::setWeightingOfReflectanceParameters(false);
-				} else {
-					PhaseProperty::setWeightingOfReflectanceParameters(true);
-				}
-
-			} else if (irradianceFromDatabase == 1) {
-				unsigned int irraDefinition = 0;
-				if (PhaseProperty::getIfSimuSolarNoise()) {
-					DartSAParameters::get(
-						"Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.SpectralIrradiance.CommonParameters.irraDef",
-						irraDefinition);
-				} else {
-					DartSAParameters::get("Phase.DartInputParameters.nodeIlluminationMode.SpectralIrradiance.CommonParameters.irraDef",
-						irraDefinition);
-				}
-
-				if (isOverrideBandIrradiance()) {
-					string overrideFileParameter = "";
-					string overrideFilePathKey = "Phase.DartInputParameters.nodeIlluminationMode.BandIrradianceFileNode.bandIrradianceFile";
-					//	Récupération du fichier override & du paramètre check si on override l'irradiance
-					if (DartSAParameters::exists(overrideFilePathKey)) {
-						DartSAParameters::get(overrideFilePathKey, overrideFileParameter);
-					}
-					readOverrideBandRadianceFile(overrideFileParameter, overrideBandRadianceFileContent);
-					overrideBandRadianceResult = vector<vector<double> >(overrideBandRadianceFileContent.size() + 2, vector<double>(3));
-				}
-
-				for (unsigned int i = 0; i < genDTO.numberOfSpectralBands; i++) {
-
-					double irradianceValue = 0.0;
-					if (!isOverrideBandIrradiance()) {
-						ostringstream oss;
-						oss << i;
-						string temp;
-						if (PhaseProperty::getIfSimuSolarNoise()) {
-							temp =
-									"Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.SpectralIrradiance.SpectralIrradianceValue["
-											+ oss.str();
-						} else {
-							temp = "Phase.DartInputParameters.nodeIlluminationMode.SpectralIrradiance.SpectralIrradianceValue[" + oss.str();
-						}
-
-						DartSAParameters::get(temp + "].irradiance", irradianceValue);
-					} else {
-						Interpolation_Trapeze(PhaseProperty::getLowerBandWavelength(i), PhaseProperty::getUpperBandWavelength(i),
+					Interpolation_Trapeze(PhaseProperty::getLowerBandWavelength(i), PhaseProperty::getUpperBandWavelength(i),
 							overrideBandRadianceFileContent.size(), 2, overrideBandRadianceFileContent, overrideBandRadianceResult);
-						irradianceValue = overrideBandRadianceResult[overrideBandRadianceResult.size() - 1][1];
-					}
-					if (irraDefinition == 1) {
-						irradianceValue = irradianceValue / fabs(cos(PhaseProperty::getSunZenithAngleInRadians()));
-					}
-					irradianceVector.push_back(irradianceValue);
+					irradianceValue = overrideBandRadianceResult[overrideBandRadianceResult.size() - 1][1];
 				}
-			} else if (irradianceFromDatabase == 2) {
-				unsigned int numberOfSpectralBands = DartSAParameters::getNbOf(
-					"Phase.DartInputParameters.SpectralIntervals.SpectralIntervalsProperties");
-
-				if (PhaseProperty::getIfSimuSolarNoise()) {
-					DartSAParameters::get(
-						"Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.illumination.illuminationFileName",
-						preGeneratedBoaFile);
-				} else {
-					DartSAParameters::get("Phase.DartInputParameters.nodeIlluminationMode.illumination.illuminationFileName", preGeneratedBoaFile);
+				if (irraDefinition == 1) {
+					irradianceValue = irradianceValue / fabs(cos(PhaseProperty::getSunZenithAngleInRadians()));
 				}
-				readTOABOAFromFile(preGeneratedBoaFile, numberOfSpectralBands);
-
-				//TODO 2:Anisotropic radiance
-			} else {
-				cout << "Unknown type of irradiance : " << irradianceFromDatabase << endl;
+				irradianceVector.push_back(irradianceValue);
 			}
-			if (computationMethodeOfToaToBoa != 2 && irradianceFromDatabase != 2) {
-				for (unsigned int i = 0; i < genDTO.numberOfSpectralBands; i++) {
-					double skylValue = 0.0;
-					if (!isOverrideBandIrradiance()) {
-						ostringstream oss;
-						oss << i;
-						string temp;
-						if (PhaseProperty::getIfSimuSolarNoise()) {
-							temp =
-									"Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.SpectralIrradiance.SpectralIrradianceValue["
-											+ oss.str();
-						} else {
-							temp = "Phase.DartInputParameters.nodeIlluminationMode.SpectralIrradiance.SpectralIrradianceValue[" + oss.str();
-						}
-						DartSAParameters::get(temp + "].Skyl", skylValue);
-					} else {
-						Interpolation_Trapeze(PhaseProperty::getLowerBandWavelength(i), PhaseProperty::getUpperBandWavelength(i),
+		} else if (irradianceFromDatabase == 2) {
+			unsigned int numberOfSpectralBands = genDTO.numberOfSpectralBands;
+			preGeneratedBoaFile = illuminationMode.illuminationFileName;
+			readTOABOAFromFile(preGeneratedBoaFile, numberOfSpectralBands);
+
+			//TODO 2:Anisotropic radiance
+		} else {
+			cout << "Unknown type of irradiance : " << irradianceFromDatabase << endl;
+		}
+		if (computationMethodeOfToaToBoa != 2 && irradianceFromDatabase != 2) {
+			for (unsigned int i = 0; i < genDTO.numberOfSpectralBands; i++) {
+				double skylValue = 0.0;
+				if (!overrideBandIrradiance) {
+					if (i < illuminationMode.spectralIrradianceValues.size())
+						skylValue = illuminationMode.spectralIrradianceValues[i].skyl;
+				} else {
+					Interpolation_Trapeze(PhaseProperty::getLowerBandWavelength(i), PhaseProperty::getUpperBandWavelength(i),
 							overrideBandRadianceFileContent.size(), 3, overrideBandRadianceFileContent, overrideBandRadianceResult);
-						skylValue = overrideBandRadianceResult[overrideBandRadianceResult.size() - 1][2];
-					}
-					skylVector.push_back(skylValue);
+					skylValue = overrideBandRadianceResult[overrideBandRadianceResult.size() - 1][2];
 				}
+				skylVector.push_back(skylValue);
 			}
 		}
 		PhaseProperty::setSolarConstantDatabaseParameters(databaseSolarTable, databaseSolarColumn, databaseName, computationMethodeOfToaToBoa);
@@ -1227,23 +1130,6 @@ bool PhaseDAO::readSecondarySourcesOfLightXML(LightsContainer & lightsContainer)
 		return false;
 	}
 	return true;
-}
-
-bool PhaseDAO::isOverrideBandIrradiance() {
-	/**
-	 * Glossaire (On s'le fait à l'ancienne ~~ )
-	 */
-	int irradianceMode = 0;
-	string irradianceModeKey = "Phase.DartInputParameters.nodeIlluminationMode.irradianceMode";
-	if (DartSAParameters::exists(irradianceModeKey)) {
-		DartSAParameters::get(irradianceModeKey, irradianceMode);
-	} else {
-		irradianceModeKey = "Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.irradianceMode";
-		if (DartSAParameters::exists(irradianceModeKey)) {
-			DartSAParameters::get(irradianceModeKey, irradianceMode);
-		}
-	}
-	return irradianceMode == 3;
 }
 
 /**

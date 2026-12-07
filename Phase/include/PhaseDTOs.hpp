@@ -18,6 +18,7 @@
 #include <string>
 
 #include "inputs/storage/Atmosphere.hpp"
+#include "inputs/storage/Sources.hpp"
 #include "inputs/storage/EmissionMaterials.hpp"
 #include "inputs/storage/DirectionSet.hpp"
 #include "inputs/storage/opticalMaterials/SurfacesMaterials.hpp"
@@ -76,15 +77,12 @@ struct PhaseGeneralParametersDTO {
 	phsdata::VolumesMaterials _volumesMaterials;
 	phsdata::EmissionMaterials _emissionMaterials;
 	phsdata::Atmosphere _atmosphere;
+	phsdata::Sources _sources;
 	std::vector<phsdata::DirectionSet> _directionSet;
 
-	// Temporary staging for cross-file atmosphere inputs (v6: sceneGeometry.xml
-	// and sources.xml); proper homes are the future phsdata scene-geometry and
-	// sources structures (see docs/TODO.md).
+	// Temporary staging for the scene altitude (v6: sceneGeometry.xml LatLon);
+	// proper home is the future phsdata scene-geometry structure (see docs/TODO.md).
 	double sceneAltitude = 0.0;
-	int irradianceModeFromSources = -1;
-	bool hasIlluminationFile = false;
-	bool hasFtiFile = false;
 
 	phsdata::CellDimensions globalCellDimensions;
 

@@ -701,3 +701,22 @@
     hasIlluminationFile / hasFtiFile. fullyPrecomputed is now EVALUATED IN
     processingAtmosphere (Phase.cpp) after both readers, instead of inside the
     v5 atmosphere reader.
+51. V6 SOURCES / IRRADIANCE READER SPLIT (this session, owner-approved diagnostic):
+    new phsdata::Sources / PrimaryIlluminationSource / NodeIlluminationMode /
+    IrradianceDatabaseNode / SpectralIrradianceValue storage
+    (Phase/include/inputs/storage/Sources.hpp) reading the v6 sources.xml root
+    node, loaded via new PhaseDAO::parseSources(genDTO)
+    (src/inputs/PhaseIOSources.cpp, called in readPhaseParameters after
+    parseAtmosphere). Only the NodeIlluminationMode subtree is modeled (the sun
+    definition and secondary sources stay with their future readers).
+    v6 mapping notes: SpectralIrradiance.CommonParameters flattened into
+    SpectralIrradiance attributes (irraDef etc.), SpectralIrradianceValue "Skyl"
+    renamed "skyl". PhaseDAO::readIrradianceParameters is now the pure LOADER:
+    readIrradianceParametersXML is deleted, the mode tests
+    (irradianceMode, transfer_TOAtoBOA from genDTO._atmosphere) and the
+    PhaseProperty::set* side effects live in the loader, and the dead
+    isOverrideBandIrradiance() helper + solar-noise branches are gone.
+    The temporary genDTO staging fields irradianceModeFromSources /
+    hasIlluminationFile / hasFtiFile are removed; fullyPrecomputed in
+    processingAtmosphere now reads genDTO._sources directly. genDTO.sceneAltitude
+    staging remains (sceneGeometry reader is a later task).

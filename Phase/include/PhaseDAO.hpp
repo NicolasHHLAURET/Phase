@@ -91,10 +91,9 @@ public:
 	static bool readAtmosphereParameters(PhaseGeneralParametersDTO & genDTO, AtmosphereParameters& atmosphereParameters);
 	static bool readAtmosphereParametersXML(PhaseGeneralParametersDTO & genDTO, AtmosphereParameters& atmosphereParameters);
 
+	static void parseSources(PhaseGeneralParametersDTO & genDTO);
+
 	static bool readIrradianceParameters(	PhaseGeneralParametersDTO & genDTO,
-											std::vector<double> & irradiance,
-											std::vector<double> & skyl);
-	static bool readIrradianceParametersXML(PhaseGeneralParametersDTO & genDTO,
 											std::vector<double> & irradiance,
 											std::vector<double> & skyl);
 
@@ -221,7 +220,6 @@ public:
 
 	static void readTOABOAFromFile(	const std::string & preGeneratedBoaFile, unsigned int & numberOfSpectralBands);
 
-	static bool isOverrideBandIrradiance();
 	static void readOverrideBandRadianceFile(const std::string & overrideFileParameter, vector<vector<double> > & overrideBandRadianceFileContent);
 
 	static bool skipBOM(std::istream & in);

@@ -17,6 +17,7 @@ add_executable(phase
 	src/inputs/PhaseIODirections.cpp
 	src/inputs/PhaseIOEmissionMaterial.cpp
 	src/inputs/PhaseIOOpticalMaterial.cpp
+	src/inputs/PhaseIOSources.cpp
 	src/inputs/PhaseIOSpectralBands.cpp
 	src/materials/DiscreteBSDFMaterialWriter.cpp
 	src/materials/Hapke1981MaterialWriter.cpp

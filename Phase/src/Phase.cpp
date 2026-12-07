@@ -985,8 +985,9 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 
 	genDTO.computationMethodTOAtoBOA = atmosphereParameters.computationMethodTOAtoBOA; // transfer this parameter for dart lux atmos
 
-	atmosphereParameters.fullyPrecomputed = (atmosphereParameters.computationMethodTOAtoBOA == 2 && genDTO.irradianceModeFromSources == 2
-			&& genDTO._atmosphere.hasImportedTransferFunctionsFile && genDTO.hasIlluminationFile && genDTO.hasFtiFile);
+	const phsdata::NodeIlluminationMode & illuminationMode = genDTO._sources.primaryIlluminationSource.nodeIlluminationMode;
+	atmosphereParameters.fullyPrecomputed = (atmosphereParameters.computationMethodTOAtoBOA == 2 && illuminationMode.irradianceMode == 2
+			&& genDTO._atmosphere.hasImportedTransferFunctionsFile && !illuminationMode.illuminationFileName.empty() && illuminationMode.hasFtiFile);
 
 	if (genDTO.radiativeTransferMethod == PhaseGeneralParametersDTO::LIDAR && atmosphereParameters.fullyPrecomputed) {
 		cerr << "Error: LiDAR can not be simulated with precomputed atmospheric radiative transfer files." << endl;
