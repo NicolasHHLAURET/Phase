@@ -51,6 +51,8 @@ void PhaseDAO::initXMLs(bool fromStream) {
 		DartSAParameters::openFile("coeff_diff.xml");
 		DartSAParameters::openFile("phase.xml");
 		DartSAParameters::openFile("maket.xml");
+		DartSAParameters::openFile("sceneGeometry.xml");
+		DartSAParameters::openFile("sources.xml");
 		DartSAParameters::openFile("trees.xml");
 		DartSAParameters::openFile("plots.xml");
 	} else {
@@ -74,6 +76,14 @@ void PhaseDAO::initXMLs(bool fromStream) {
 		DartSAParameters::parseStream(maketStream, "maket.xml");
 		maketStream.close();
 
+		ifstream sceneGeometryStream((DartEnv::getCurrentSimulationInputPath() + "sceneGeometry.xml").c_str());
+		DartSAParameters::parseStream(sceneGeometryStream, "sceneGeometry.xml");
+		sceneGeometryStream.close();
+
+		ifstream sourcesStream((DartEnv::getCurrentSimulationInputPath() + "sources.xml").c_str());
+		DartSAParameters::parseStream(sourcesStream, "sources.xml");
+		sourcesStream.close();
+
 		ifstream treesStream((DartEnv::getCurrentSimulationInputPath() + "trees.xml").c_str());
 		DartSAParameters::parseStream(treesStream, "trees.xml");
 		maketStream.close();
@@ -95,6 +105,7 @@ void PhaseDAO::closePhase() {
 bool PhaseDAO::readPhaseParameters(PhaseGeneralParametersDTO & genDTO) {
 	readSpectralBandsXML(genDTO);
 	readMaterials(genDTO);
+	parseAtmosphere(genDTO);
 
 
 	if (genDTO.isThermalEmissionEnabled) {
@@ -265,6 +276,12 @@ bool PhaseDAO::readPhaseParametersXML(PhaseGeneralParametersDTO & genDTO) {
 				readPlotTxt(DartSAParameters::get<std::string>("Plots.ExtraPlotsTextFileDefinition.extraPlotsFileName"), genDTO);
 			}
 		}
+		// Scene altitude (v6: sceneGeometry.xml LatLon; v5 fallback: maket.xml)
+		if (DartSAParameters::exists("SceneGeometry.LatLon.altitude")) {
+			DartSAParameters::get("SceneGeometry.LatLon.altitude", genDTO.sceneAltitude);
+		} else if (DartSAParameters::exists("Maket.LatLon.altitude")) {
+			DartSAParameters::get("Maket.LatLon.altitude", genDTO.sceneAltitude);
+		}
 	} catch (DartException &E) {
 		cerr << E.getOriginMessage() << endl;
 		return false;
@@ -321,232 +338,113 @@ bool PhaseDAO::readPlotTxt(	const std::string & fileName,
 	return true;
 }
 
-bool PhaseDAO::readAtmosphereParameters(AtmosphereParameters& atmosphereParameters) {
-		return readAtmosphereParametersXML(atmosphereParameters);
+bool PhaseDAO::readAtmosphereParameters(PhaseGeneralParametersDTO & genDTO, AtmosphereParameters& atmosphereParameters) {
+	return readAtmosphereParametersXML(genDTO, atmosphereParameters);
 }
 
-bool PhaseDAO::readAtmosphereParametersXML(AtmosphereParameters& atmosphereParameters) {
+bool PhaseDAO::readAtmosphereParametersXML(PhaseGeneralParametersDTO & genDTO, AtmosphereParameters& atmosphereParameters) {
 	try {
-		/*
-		 * isAtmosphereDatabase 0:User defined parameters - Atmosphere radiative transfer (Monospectral);1:Atmospheric database;2:No radiative transfer or only within the air of Bottom Atmosphere (BA)
-		 */
-		//		DartSAParameters::initialize(DartEnv::getCurrentSimulationInputPath()) ;
-		DartSAParameters::get("Phase.AtmosphereRadiativeTransfer.TOAtoBOA", atmosphereParameters.computationMethodTOAtoBOA);
-		int atmosphereRTmode = 0;
-		double gas_u = 0.5;
-		double aerosols_u = 0.16667;
-		if(DartSAParameters::exists("Phase.EngineParameter.LuxCoreRenderEngineParameters.atmosphericRadiativeTransfer"))
-			atmosphereRTmode = DartSAParameters::get<unsigned int>("Phase.EngineParameter.LuxCoreRenderEngineParameters.atmosphericRadiativeTransfer");
+		const phsdata::Atmosphere & atm = genDTO._atmosphere;
 
+		atmosphereParameters.computationMethodTOAtoBOA = atm.transferTOAtoBOA;
 		if (atmosphereParameters.computationMethodTOAtoBOA == 0) {
 			atmosphereParameters.isAtmosphereDefined = 0;
 		} else {
 			atmosphereParameters.isAtmosphereDefined = 1;
 		}
-		if (atmosphereParameters.computationMethodTOAtoBOA == 1)
-		{
-			if(DartSAParameters::exists("Phase.AtmosphereRadiativeTransfer.ForwardScatteringFunction.gas_u"))
-			{
-				DartSAParameters::get("Phase.AtmosphereRadiativeTransfer.ForwardScatteringFunction.gas_u", gas_u);
-			}
-			if(DartSAParameters::exists("Phase.AtmosphereRadiativeTransfer.ForwardScatteringFunction.aerosols_u"))
-			{
-				DartSAParameters::get("Phase.AtmosphereRadiativeTransfer.ForwardScatteringFunction.aerosols_u", aerosols_u);
-			}
-		}
-		atmosphereParameters.gas_u = gas_u;
-		atmosphereParameters.aerosols_u = aerosols_u;
-
-		DartSAParameters::get("Maket.LatLon.altitude", atmosphereParameters.sceneAltitude);
-
-		DartSAParameters::get("Atmosphere.isRadiativeTransfertInBottomAtmosphereDefined",
-			atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer);
-		int irradianceFromDatabase = 0;
-		std::string illuminationNodeKey;
-		if (PhaseProperty::getIfSimuSolarNoise()) {
-			illuminationNodeKey = "Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.";
-		} else {
-			illuminationNodeKey = "Phase.DartInputParameters.nodeIlluminationMode.";
-		}
-		if (DartSAParameters::exists(illuminationNodeKey + "irradianceMode")) {
-			DartSAParameters::get(illuminationNodeKey + "irradianceMode", irradianceFromDatabase);
-			if (irradianceFromDatabase == 3) {
-				// Mode 3 works like mode 1, except with where it gets its radiation data from (from a file instead of from the xml)
-				irradianceFromDatabase = 1;
-			}
-		}
-
-		if (atmosphereParameters.computationMethodTOAtoBOA == 2 && irradianceFromDatabase == 2) {
-			atmosphereParameters.fullyPrecomputed = DartSAParameters::exists(
-				"Atmosphere.IsAtmosphere.AtmosphereIterations.AtmosphereTransfertFunctions.ImportedTransferFunctions.transferFunctionsFile")
-					&& DartSAParameters::exists(illuminationNodeKey + "illumination.illuminationFileName")
-					&& DartSAParameters::exists(illuminationNodeKey + "ftiImportation.ftiFileName");
-		} else {
-			atmosphereParameters.fullyPrecomputed = false;
-		}
+		atmosphereParameters.gas_u = atm.gas_u;
+		atmosphereParameters.aerosols_u = atm.aerosols_u;
+		atmosphereParameters.sceneAltitude = genDTO.sceneAltitude;
+		atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer = atm.isRadiativeTransfertInBottomAtmosphereDefined ? 1 : 0;
+		if (atm.transferTOAtoBOA == 2)
+			genDTO.atmosphereRTmode = atm.atmosphericRadiativeTransfer;
+		atmosphereParameters._directionSetIndex = atm.directionSetLink.indexDirectionSetLink;
 
 		if (atmosphereParameters.isAtmosphereDefined == 1 || atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer == 1) {
 
-			DartSAParameters::get("Atmosphere.IsAtmosphere.typeOfAtmosphere", atmosphereParameters.isAtmosphereDatabase);
+			atmosphereParameters.isAtmosphereDatabase = atm.typeOfAtmosphere;
 
 			if (atmosphereParameters.isAtmosphereDatabase == 1) {
 
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.databaseName", atmosphereParameters.databaseName);
-
-//				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.aerosolOptDepthFactor",
-//					atmosphereParameters.aerosolOpticalDepthFactor);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.co2MixRate", atmosphereParameters.co2MixRate);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.scaleOtherGases",
-					atmosphereParameters.ifDefAmountOtherGases);
-
+				atmosphereParameters.databaseName = atm.databaseName;
+				atmosphereParameters.co2MixRate = atm.co2MixRate;
+				atmosphereParameters.ifDefAmountOtherGases = atm.scaleOtherGases;
 				if (atmosphereParameters.ifDefAmountOtherGases) {
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.coMulFactor",
-						atmosphereParameters.coMulFactor);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.ch4MulFactor",
-						atmosphereParameters.ch4MulFactor);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.n2oMulFactor",
-						atmosphereParameters.n2oMulFactor);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.o2MulFactor",
-						atmosphereParameters.o2MulFactor);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.n2MulFactor",
-						atmosphereParameters.n2MulFactor);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.o3MulFactor",
-						atmosphereParameters.o3MulFactor);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.nh3MulFactor",
-						atmosphereParameters.nh3MulFactor);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.noMulFactor",
-						atmosphereParameters.noMulFactor);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.no2MulFactor",
-						atmosphereParameters.no2MulFactor);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.so2MulFactor",
-						atmosphereParameters.so2MulFactor);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.hno3MulFactor",
-						atmosphereParameters.hno3MulFactor);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.othersMulFactor",
-						atmosphereParameters.othersMulFactor);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.OtherGasesScale.scatMulFactor",
-						atmosphereParameters.mulScatMulFactor);
+					atmosphereParameters.coMulFactor = atm.coMulFactor;
+					atmosphereParameters.ch4MulFactor = atm.ch4MulFactor;
+					atmosphereParameters.n2oMulFactor = atm.n2oMulFactor;
+					atmosphereParameters.o2MulFactor = atm.o2MulFactor;
+					atmosphereParameters.n2MulFactor = atm.n2MulFactor;
+					atmosphereParameters.o3MulFactor = atm.o3MulFactor;
+					atmosphereParameters.nh3MulFactor = atm.nh3MulFactor;
+					atmosphereParameters.noMulFactor = atm.noMulFactor;
+					atmosphereParameters.no2MulFactor = atm.no2MulFactor;
+					atmosphereParameters.so2MulFactor = atm.so2MulFactor;
+					atmosphereParameters.hno3MulFactor = atm.hno3MulFactor;
+					atmosphereParameters.othersMulFactor = atm.othersMulFactor;
+					atmosphereParameters.mulScatMulFactor = atm.scatMulFactor;
 				}
-				atmosphereParameters.numberOfAerosol = DartSAParameters::getNbOf("Atmosphere.Aerosol.AerosolProperties");
-				std::string aerosolsModelName, aerosolCumulativeModelName, hgParametersModelName;
-				double aerosolOptDepthFactor;
-				for (int index = 0; index < atmosphereParameters.numberOfAerosol; index++) {
-					ostringstream oss;
-					oss << index;
-					string temp = "Atmosphere.Aerosol.AerosolProperties[" + oss.str();
-					DartSAParameters::get(temp + "].aerosolCumulativeModelName", aerosolCumulativeModelName);
-					DartSAParameters::get(temp + "].aerosolOptDepthFactor", aerosolOptDepthFactor);
-					DartSAParameters::get(temp + "].aerosolsModelName", aerosolsModelName);
-					DartSAParameters::get(temp + "].hgParametersModelName", hgParametersModelName);
-					atmosphereParameters.aerosolsModelName.push_back(aerosolsModelName);
-					atmosphereParameters.aerosolCumulativeModelName.push_back(aerosolCumulativeModelName);
-					atmosphereParameters.hgParametersModelName.push_back(hgParametersModelName);
-					atmosphereParameters.aerosolOpticalDepthFactor.push_back(aerosolOptDepthFactor);
+				atmosphereParameters.numberOfAerosol = (int) atm.aerosols.size();
+				for (const phsdata::AtmosphereAerosol & aerosol : atm.aerosols) {
+					atmosphereParameters.aerosolsModelName.push_back(aerosol.aerosolsModelName);
+					atmosphereParameters.aerosolCumulativeModelName.push_back(aerosol.aerosolCumulativeModelName);
+					atmosphereParameters.hgParametersModelName.push_back(aerosol.hgParametersModelName);
+					atmosphereParameters.aerosolOpticalDepthFactor.push_back(aerosol.aerosolOptDepthFactor);
 				}
 
-//				for(int i=0;i<atmosphereParameters.numberOfAerosol;i++){
-//					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.aerosolsModelName",
-//						aerosolsModelName);
-//					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.aerosolCumulativeModelName",
-//						aerosolCumulativeModelName);
-//					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.hgParametersModelName",
-//						hgParametersModelName);
-//					atmosphereParameters.aerosolsModelName.push_back(aerosolsModelName);
-//					atmosphereParameters.aerosolCumulativeModelName.push_back(aerosolCumulativeModelName);
-//					atmosphereParameters.hgParametersModelName.push_back(hgParametersModelName);
-//				}
-
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.gasModelName", atmosphereParameters.gasModelName);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.gasCumulativeModelName",
-					atmosphereParameters.gasCumulativeModelName);
-//				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.gasParametersModelName",
-//					atmosphereParameters.gasParametersModelName);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.temperatureModelName",
-					atmosphereParameters.temperatureModelName);
-
-//				cout<<"atmosphereParameters.temperatureModelName: "<<atmosphereParameters.temperatureModelName<<endl;
-
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.precipitableWaterAmountCkeckbox",
-					atmosphereParameters.h2oAmountCkeckbox);
-//				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.aerosolsModelName",
-//					atmosphereParameters.aerosolsModelName);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.redefTemperature",
-					atmosphereParameters.redefTemperature);
+				atmosphereParameters.gasModelName = atm.gasModelName;
+				atmosphereParameters.gasCumulativeModelName = atm.gasCumulativeModelName;
+				atmosphereParameters.temperatureModelName = atm.temperatureModelName;
+				atmosphereParameters.h2oAmountCkeckbox = atm.precipitableWaterAmountCkeckbox;
+				atmosphereParameters.redefTemperature = atm.redefTemperature;
 				if (atmosphereParameters.redefTemperature) {
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.tempParameters.temp",
-						atmosphereParameters.redef_temp);
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.tempParameters.altitude",
-						atmosphereParameters.redef_altitude);
+					atmosphereParameters.redef_temp = atm.redefTemp;
+					atmosphereParameters.redef_altitude = atm.redefAltitude;
 				}
 
 				if (atmosphereParameters.h2oAmountCkeckbox) {
-					DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.WaterAmount.defWaterAmount",
-						atmosphereParameters.h2oAmountDef);
+					atmosphereParameters.h2oAmountDef = atm.defWaterAmount;
 					switch (atmosphereParameters.h2oAmountDef) {
-						case 0:
-							cout << "Defining water vapour amount by multiplicative factor" << endl;
-							DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.WaterAmount.M_factor.mulFactorH2O",
-								atmosphereParameters.mulFactorH2O);
-							break;
-						case 1:
-							cout << "Defining water vapour amount in g/cm2" << endl;
-							DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.WaterAmount.Amount_g_per_cm2.g_per_cm2",
-								atmosphereParameters.def_amount_H2O_g_per_cm2);
-							break;
-						case 2:
-							cout << "Defining water vapour amount in atm-cm" << endl;
-							DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.WaterAmount.Amount_atm_cm.atm_cm",
-								atmosphereParameters.def_amount_H2O_atm_cm);
-							break;
-						case 3:
-							cout << "Defining water vapour density in atm-cm/km" << endl;
-							DartSAParameters::get(
-								"Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.WaterAmount.Density_atm_cm_per_km_altitude.atm_cm_per_km",
-								atmosphereParameters.def_density_atm_cm_per_km);
-							DartSAParameters::get(
-								"Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.WaterAmount.Density_atm_cm_per_km_altitude.altitude",
-								atmosphereParameters.def_altitude);
-							break;
-						case 4:
-							cout << "Defining water vapour density with relative humidity" << endl;
-							DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.WaterAmount.Density_RH_temp_altitude.rh",
-								atmosphereParameters.def_rh);
-							DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.WaterAmount.Density_RH_temp_altitude.temp",
-								atmosphereParameters.def_temp);
-							DartSAParameters::get(
-								"Atmosphere.IsAtmosphere.AtmosphericOpticalPropertyModel.WaterAmount.Density_RH_temp_altitude.altitude",
-								atmosphereParameters.def_altitude);
-							break;
-						default:
-							cerr << "Option is not implemented" << endl;
-							abort();
+					case 0:
+						atmosphereParameters.mulFactorH2O = atm.mulFactorH2O;
+						break;
+					case 1:
+						atmosphereParameters.def_amount_H2O_g_per_cm2 = atm.amountGPerCm2;
+						break;
+					case 2:
+						atmosphereParameters.def_amount_H2O_atm_cm = atm.amountAtmCm;
+						break;
+					case 3:
+						atmosphereParameters.def_density_atm_cm_per_km = atm.densityAtmCmPerKm;
+						atmosphereParameters.def_altitude = atm.waterAltitude;
+						break;
+					case 4:
+						atmosphereParameters.def_rh = atm.relativeHumidity;
+						atmosphereParameters.def_temp = atm.waterTemperature;
+						atmosphereParameters.def_altitude = atm.waterAltitude;
+						break;
+					default:
+						cerr << "Option is not implemented" << endl;
+						abort();
 					}
-
 				}
 			} else {
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalProperty.aerosolScaleFactor",
-					atmosphereParameters.aerosolScaleFactor);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalProperty.aerosolOpticalDepth",
-					atmosphereParameters.aerosolOpticalDepthForScattering);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalProperty.aerosolAlbedo",
-					atmosphereParameters.aerosolSingleScatteringAlbedo);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalProperty.g1", atmosphereParameters.henleyGreensteinParameters[0].g1);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalProperty.g2", atmosphereParameters.henleyGreensteinParameters[0].g2);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalProperty.a_HG",
-					atmosphereParameters.henleyGreensteinParameters[0].a);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalProperty.gasOpticalDepth",
-					atmosphereParameters.gasOpticalDepthForScattering);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalProperty.gasScaleFactor", atmosphereParameters.gasScaleFactor);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphericOpticalProperty.transmittanceOfGases",
-					atmosphereParameters.gasTotalTransmittanceForAbsoption);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.TemperatureFile.atmosphereTemperatureFileName",
-					atmosphereParameters.atmosphereTemperatureFileName);
+				atmosphereParameters.aerosolScaleFactor = atm.aerosolScaleFactor;
+				atmosphereParameters.aerosolOpticalDepthForScattering = atm.aerosolOpticalDepth;
+				atmosphereParameters.aerosolSingleScatteringAlbedo = atm.aerosolAlbedo;
+				atmosphereParameters.henleyGreensteinParameters.resize(1);
+				atmosphereParameters.henleyGreensteinParameters[0].g1 = atm.g1;
+				atmosphereParameters.henleyGreensteinParameters[0].g2 = atm.g2;
+				atmosphereParameters.henleyGreensteinParameters[0].a = atm.a_HG;
+				atmosphereParameters.gasOpticalDepthForScattering = atm.gasOpticalDepth;
+				atmosphereParameters.gasScaleFactor = atm.gasScaleFactor;
+				atmosphereParameters.gasTotalTransmittanceForAbsoption = atm.transmittanceOfGases;
+				atmosphereParameters.atmosphereTemperatureFileName = atm.atmosphereTemperatureFileName;
 			}
 			if (atmosphereParameters.isAtmosphereDefined) {
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphereGeometry.heightOfSensor", atmosphereParameters.sensorHeight);
-				DartSAParameters::get("Atmosphere.IsAtmosphere.AtmosphereGeometry.minimumNumberOfDivisions",
-					atmosphereParameters.minimumNumberOfDivisions);
-
+				atmosphereParameters.sensorHeight = atm.heightOfSensor;
+				if (!atm.aerosols.empty())
+					atmosphereParameters.minimumNumberOfDivisions = atm.aerosols[0].minimumNumberOfDivisions;
 			}
 
 		} else {
@@ -1017,6 +915,9 @@ bool PhaseDAO::readIrradianceParametersXML(	PhaseGeneralParametersDTO & genDTO,
 				// Mode 3 works like mode 1, except with where it gets its radiation data from (from a file instead of from the xml)
 				irradianceFromDatabase = 1;
 			}
+			genDTO.irradianceModeFromSources = irradianceFromDatabase;
+			genDTO.hasIlluminationFile = DartSAParameters::exists("Phase.DartInputParameters.nodeIlluminationMode.illumination.illuminationFileName");
+			genDTO.hasFtiFile = DartSAParameters::exists("Phase.DartInputParameters.nodeIlluminationMode.ftiImportation.ftiFileName");
 			PhaseProperty::setIrradianceFromDatabaseComputationMethod(irradianceFromDatabase);
 			if (irradianceFromDatabase == 0) {
 				if (PhaseProperty::getIfSimuSolarNoise()) {

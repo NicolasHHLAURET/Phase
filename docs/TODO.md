@@ -1,5 +1,18 @@
 # Known TODOs / open points (next sessions)
 
+- V6 ATMOSPHERE READER (item 50): temporary cross-file staging lives in
+  PhaseGeneralParametersDTO (sceneAltitude, irradianceModeFromSources,
+  hasIlluminationFile, hasFtiFile) and must move into proper phsdata structures
+  when readIrradianceParametersXML (sources.xml) and the sceneGeometry reader
+  are reworked; fullyPrecomputed is evaluated in processingAtmosphere meanwhile.
+  minimumNumberOfDivisions is now per-aerosol in v6 (AerosolProperties) but
+  AtmosphereParameters keeps a single value (first aerosol's) -- decide the
+  proper semantics. phsdata::Atmosphere does not yet read the v6-only subtrees:
+  IgnoredGas/FillH2O, AtmosphereComponents, AtmosphereExpertModeZone,
+  HybridAtmosphere CellDimensions, IsRadiativeTransfertInBottomAtmosphere,
+  HybridAtmosphereBRFMap, MonteCarloAtmosphere/AtmosphereBackgroundProperties,
+  gasGroup/correctionBandModel/ignoreGasForExtrapolation.
+
 - EQUIVALENT-LAMBERTIAN FROM VEGETATION: DONE (this session). treatFoliar now
   builds front/back PropertyLambertian vectors and calls the public
   LambertianMaterialWriter::writeLuxCoreMaterial(genDTO, materialIndex,

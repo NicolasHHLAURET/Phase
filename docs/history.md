@@ -672,3 +672,32 @@
     counter now seeded from SurfacesMaterials::nextFreeIndexOfType(Lambertian)
     (max index + 1) instead of countOfType, and the BOA atmosphere counter from
     VolumesMaterials::nextFreeAirIndex() instead of airMultiFunctions.size().
+50. V6 ATMOSPHERE READER (this session, owner-approved diagnostic): new
+    phsdata::Atmosphere / phsdata::AtmosphereAerosol storage
+    (Phase/include/inputs/storage/Atmosphere.hpp) with loadFromParameters
+    reading the v6 atmosphere.xml root node (Atmosphere.* keys), loaded via
+    new PhaseDAO::parseAtmosphere(genDTO) (src/inputs/PhaseIOAtmosphere.cpp,
+    called in readPhaseParameters after readMaterials). Covers everything the
+    v5 reader read plus the new v6 items: indexTypeLink, DirectionSetLink
+    (transfer_TOAtoBOA==2 branch), atmosphericRadiativeTransfer,
+    hasImportedTransferFunctionsFile, AtmosphereGeometry (heightOfSensor +
+    flattened MidAtmosphere zAI/hCFAI, UpperAtmosphere zHA/hCFHA), HybridAtmosphere
+    isRadiativeTransfertInBottomAtmosphereDefined, and per-aerosol databaseName /
+    minimumNumberOfDivisions. NOT yet read (v6-only subtrees, see TODO): IgnoredGas
+    / FillH2O, AtmosphereComponents, AtmosphereExpertModeZone, HybridAtmosphere
+    CellDimensions, IsRadiativeTransfertInBottomAtmosphere, HybridAtmosphereBRFMap,
+    MonteCarloAtmosphere / AtmosphereBackgroundProperties, AtmosphericOpticalPropertyModel
+    gasGroup / correctionBandModel / ignoreGasForExtrapolation, AtmosphereBOAIA is
+    stored but unused downstream.
+    PhaseDAO::readAtmosphereParameters[XML] now takes genDTO and maps
+    genDTO._atmosphere onto the legacy AtmosphereParameters (consumers
+    unchanged); the dead local atmosphereRTmode read is gone -- genDTO.atmosphereRTmode
+    is now set from the v6 AtmosphereRadiativeTransfer key, and
+    atmosphereParameters._directionSetIndex from DirectionSetLink.
+    Cross-file staging in genDTO (temporary, see TODO): sceneAltitude (read in
+    readPhaseParametersXML from SceneGeometry.LatLon.altitude, v5 fallback
+    Maket.LatLon.altitude; sceneGeometry.xml + sources.xml added to initXMLs),
+    and in readIrradianceParametersXML the raw pieces irradianceModeFromSources /
+    hasIlluminationFile / hasFtiFile. fullyPrecomputed is now EVALUATED IN
+    processingAtmosphere (Phase.cpp) after both readers, instead of inside the
+    v5 atmosphere reader.

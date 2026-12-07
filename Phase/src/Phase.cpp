@@ -979,11 +979,14 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 	AtmosphereParameters atmosphereParameters;
 	setDefaultAtmosphereParameters(atmosphereParameters);
 	cout << "   -> Reading atmosphere.xml" << endl;
-	EXIT_IF(!PhaseDAO::readAtmosphereParameters(atmosphereParameters), "");
+	EXIT_IF(!PhaseDAO::readAtmosphereParameters(genDTO, atmosphereParameters), "");
 
 	const vector<DirectionCartesienne> & listDirections = genDTO._directionSet[atmosphereParameters._directionSetIndex]._directions;
 
 	genDTO.computationMethodTOAtoBOA = atmosphereParameters.computationMethodTOAtoBOA; // transfer this parameter for dart lux atmos
+
+	atmosphereParameters.fullyPrecomputed = (atmosphereParameters.computationMethodTOAtoBOA == 2 && genDTO.irradianceModeFromSources == 2
+			&& genDTO._atmosphere.hasImportedTransferFunctionsFile && genDTO.hasIlluminationFile && genDTO.hasFtiFile);
 
 	if (genDTO.radiativeTransferMethod == PhaseGeneralParametersDTO::LIDAR && atmosphereParameters.fullyPrecomputed) {
 		cerr << "Error: LiDAR can not be simulated with precomputed atmospheric radiative transfer files." << endl;

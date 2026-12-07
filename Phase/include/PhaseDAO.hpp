@@ -86,8 +86,10 @@ public:
 	static bool readPhaseParameters(PhaseGeneralParametersDTO & genDTO);
 	static bool readPhaseParametersXML(PhaseGeneralParametersDTO & genDTO);
 
-	static bool readAtmosphereParameters(AtmosphereParameters& atmosphereParameters);
-	static bool readAtmosphereParametersXML(AtmosphereParameters& atmosphereParameters);
+	static void parseAtmosphere(PhaseGeneralParametersDTO & genDTO);
+
+	static bool readAtmosphereParameters(PhaseGeneralParametersDTO & genDTO, AtmosphereParameters& atmosphereParameters);
+	static bool readAtmosphereParametersXML(PhaseGeneralParametersDTO & genDTO, AtmosphereParameters& atmosphereParameters);
 
 	static bool readIrradianceParameters(	PhaseGeneralParametersDTO & genDTO,
 											std::vector<double> & irradiance,
