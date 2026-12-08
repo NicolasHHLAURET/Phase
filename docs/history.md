@@ -739,3 +739,22 @@
     zeroed transfer_TOAtoBOA like v5. PHASE 2 (see TODO): switch those callees
     and the ~15 PhaseProperty functions to phsdata::Atmosphere, then delete the
     adapter, setDefaultAtmosphereParameters and the AtmosphereParameters struct.
+53. PHASE 2a OF AtmosphereParameters REMOVAL (this session): phsdata::Atmosphere
+    completed for phase 2 -- added sceneAltitude (read in parseAtmosphere from
+    SceneGeometry.LatLon.altitude, v5 fallback Maket.LatLon.altitude; the
+    genDTO.sceneAltitude staging is deleted), the water runtime state
+    (userDefinedWaterTable/Following, userDefinedWaterFactor/Following,
+    userDefinedWaterIsLowerThanFirstDBValue, ref_amount_H2O_*, ref_density_H2O_*,
+    ref_temp_K_*) and the struct methods moved over from AtmosphereParameters
+    (processMulFactorForH2O, linearInterpolateDensity_Atm_cm_per_km,
+    linearInterpolateTemperature, calculateOffSetDefTemperature, with the
+    defWaterAmount/amount*/waterAltitude/relativeHumidity/waterTemperature field
+    renames). First leaf migrated: PhaseProperty::getIdsInAtmosphericTablesFromGasTable
+    now takes const phsdata::Atmosphere& and processingAtmosphere passes atm
+    directly (the legacy adapter no longer feeds it). NOTE for 2b-2d: the
+    remaining leaves (findWaterColumn, treatWater, readAndProcessGroundH2Oparameters,
+    computeSpectralTransmittance*, computeMPrime*, save/readHenyeyGreensteinParameters,
+    readAndWriteOzone/Temperature, initializeAerosolPropertyVector) are called from
+    the still-legacy executeAtmosphere*/writeAtmosphereNc* functions, so they can
+    only migrate together with those callers -- the remaining sub-phases are
+    file-level units, not leaf-level.

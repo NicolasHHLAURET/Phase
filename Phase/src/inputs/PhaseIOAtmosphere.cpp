@@ -8,6 +8,12 @@
 void PhaseDAO::parseAtmosphere(PhaseGeneralParametersDTO & genDTO) {
 	if (DartSAParameters::exists("Atmosphere"))
 		genDTO._atmosphere.loadFromParameters("Atmosphere");
+	// Scene altitude (v6: sceneGeometry.xml LatLon; v5 fallback: maket.xml)
+	if (DartSAParameters::exists("SceneGeometry.LatLon.altitude")) {
+		genDTO._atmosphere.sceneAltitude = DartSAParameters::get<double>("SceneGeometry.LatLon.altitude");
+	} else if (DartSAParameters::exists("Maket.LatLon.altitude")) {
+		genDTO._atmosphere.sceneAltitude = DartSAParameters::get<double>("Maket.LatLon.altitude");
+	}
 }
 
 void PhaseDAO::mapLegacyAtmosphereParameters(const PhaseGeneralParametersDTO & genDTO, AtmosphereParameters& atmosphereParameters) {
@@ -21,7 +27,7 @@ void PhaseDAO::mapLegacyAtmosphereParameters(const PhaseGeneralParametersDTO & g
 		}
 		atmosphereParameters.gas_u = atm.gas_u;
 		atmosphereParameters.aerosols_u = atm.aerosols_u;
-		atmosphereParameters.sceneAltitude = genDTO.sceneAltitude;
+		atmosphereParameters.sceneAltitude = atm.sceneAltitude;
 		atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer = atm.isRadiativeTransfertInBottomAtmosphereDefined ? 1 : 0;
 		atmosphereParameters._directionSetIndex = atm.directionSetLink.indexDirectionSetLink;
 

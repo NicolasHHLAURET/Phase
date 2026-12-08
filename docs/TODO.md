@@ -1,5 +1,17 @@
 # Known TODOs / open points (next sessions)
 
+- PHASE 2b-2d OF AtmosphereParameters REMOVAL (items 52-53): migrate, as
+  file-level units (leaves cannot move without their callers): PhaseProperty.hpp
+  + AtmosphereComposition.hpp (findWaterColumn, treatWater,
+  readAndProcessGroundH2Oparameters, computeSpectralTransmittance{,PerThread,PerBand},
+  computeMPrimeGasAndAerosolsForAnalyticalTemperature -- fix its by-value
+  boost::thread arg to cref, save/readHenyeyGreensteinParameters,
+  readAndWriteOzone, readAndWriteTemperature, getNumberOfValuesInAllTable-area,
+  initializeAerosolPropertyVector), then the Phase.cpp callees
+  (executeAtmosphereWithDatabase, executeAtmosphereNcWithoutDatabase,
+  writeAtmosphereNcWithDatabase); finally delete legacyAtmosphereParameters,
+  mapLegacyAtmosphereParameters, setDefaultAtmosphereParameters and the
+  AtmosphereParameters struct (PhaseStructure.hpp).
 - PHASE 2 OF AtmosphereParameters REMOVAL (item 52): switch the atmosphere
   callees (PhaseProperty::getIdsInAtmosphericTablesFromGasTable,
   executeAtmosphereWithDatabase, executeAtmosphereNcWithoutDatabase,

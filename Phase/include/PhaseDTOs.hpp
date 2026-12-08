@@ -80,10 +80,6 @@ struct PhaseGeneralParametersDTO {
 	phsdata::Sources _sources;
 	std::vector<phsdata::DirectionSet> _directionSet;
 
-	// Temporary staging for the scene altitude (v6: sceneGeometry.xml LatLon);
-	// proper home is the future phsdata scene-geometry structure (see docs/TODO.md).
-	double sceneAltitude = 0.0;
-
 	phsdata::CellDimensions globalCellDimensions;
 
 	bool isAskedForWritingLadResultsCheck;

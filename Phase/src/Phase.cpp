@@ -1034,7 +1034,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 			PhaseProperty::getIdsInAtmosphericTablesMultiThread();
 		} else {
 			if (isAtmosphereDatabaseCheck) {
-				PhaseProperty::getIdsInAtmosphericTablesFromGasTable(legacyAtmosphereParameters);
+				PhaseProperty::getIdsInAtmosphericTablesFromGasTable(atm);
 			}
 		}
 	}

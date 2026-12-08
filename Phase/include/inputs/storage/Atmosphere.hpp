@@ -8,6 +8,8 @@
 #ifndef INCLUDE_INPUTS_STORAGE_ATMOSPHERE_HPP_
 #define INCLUDE_INPUTS_STORAGE_ATMOSPHERE_HPP_
 
+#include <cmath>
+#include <iostream>
 #include <string>
 #include <vector>
 
@@ -130,6 +132,69 @@ public:
 	double mPrimeAerosols = 0.0;
 	std::vector<double> mPrimeGazPerDirection;
 	std::vector<double> mPrimeAerosolsPerDirection;
+
+	// Scene altitude (v6: sceneGeometry.xml LatLon; v5 fallback: maket.xml)
+	double sceneAltitude = 0.0;
+
+	// Water runtime state (computed from the atmospheric database, not from XML)
+	std::string userDefinedWaterTable;
+	std::string userDefinedWaterTableFollowing;
+	double userDefinedWaterFactor = 0.0;
+	double userDefinedWaterFactorFollowing = 0.0;
+	bool userDefinedWaterIsLowerThanFirstDBValue = false;
+	double ref_amount_H2O_atm_cm = 0.0;
+	double ref_amount_H2O_g_per_cm2 = 0.0;
+	double ref_density_H2O_atm_cm_per_km_0 = 0.0;
+	double ref_density_H2O_atm_cm_per_km_1 = 0.0;
+	double ref_temp_K_0 = 0.0;
+	double ref_temp_K_1 = 0.0;
+
+	void processMulFactorForH2O() {
+		switch (defWaterAmount) {
+		case 0: //define by multiplicative factor
+			return;
+		case 1: //define by amount in g/cm2
+			mulFactorH2O = amountGPerCm2 / ref_amount_H2O_g_per_cm2;
+			break;
+		case 2: //define by amount in atm-cm
+			mulFactorH2O = amountAtmCm / ref_amount_H2O_atm_cm;
+			break;
+		case 3: //define by density in atm-cm/km
+			mulFactorH2O = densityAtmCmPerKm / linearInterpolateDensity_Atm_cm_per_km(waterAltitude);
+			break;
+		case 4: //define by relative humidity
+		{
+			double pressure_saturation_H2O = 6.112 * exp((17.62 * (waterTemperature - 273.15)) / (243.12 + waterTemperature - 273.15));
+			double pressure_H2O = relativeHumidity / 100 * pressure_saturation_H2O;
+			double density_km_per_m3 = pressure_H2O * 216.67 / waterTemperature / 1000;
+			double density_mol_per_cm3 = density_km_per_m3 / 18000;
+			double density_mol_per_cm2_per_km = density_mol_per_cm3 * 100 * 1000;
+			double cal_density_atm_cm_per_km = density_mol_per_cm2_per_km / 2.69e19;
+			mulFactorH2O = cal_density_atm_cm_per_km / linearInterpolateDensity_Atm_cm_per_km(waterAltitude);
+		}
+			break;
+		default:
+			mulFactorH2O = 1;
+			std::cout << "Option water vapour amount not defined..." << std::endl;
+			break;
+		}
+		std::cout << "H2O scale factor: " << mulFactorH2O << std::endl;
+	}
+
+	double linearInterpolateDensity_Atm_cm_per_km(double const& altitude) const {
+		return (ref_density_H2O_atm_cm_per_km_1 - ref_density_H2O_atm_cm_per_km_0) / 1000 * altitude + ref_density_H2O_atm_cm_per_km_0;
+	}
+
+	double linearInterpolateTemperature(double const& altitude) const {
+		return (ref_temp_K_1 - ref_temp_K_0) / 1000 * altitude + ref_temp_K_0;
+	}
+
+	double calculateOffSetDefTemperature() const {
+		if (redefTemperature) {
+			return redefTemp - linearInterpolateTemperature(redefAltitude);
+		}
+		return 0;
+	}
 
 	bool isAtmosphereDefined() const {
 		return transferTOAtoBOA != 0;

@@ -280,7 +280,7 @@ public:
 		_solarIrradianceValues[spectralBandIndex].temperatureAtmosphereAbsorptionVector.resize(numberOfSpectralValues, 1.);
 	}
 
-	static void getIdsInAtmosphericTablesFromGasTable(const AtmosphereParameters& atmosphereParameters) {
+	static void getIdsInAtmosphericTablesFromGasTable(const phsdata::Atmosphere& atmosphere) {
 		int min = 0;
 		int max = 0;
 		unsigned int numberOfSpectralValues = 0;
@@ -294,16 +294,16 @@ public:
 				min = 0;
 				max = 0;
 
-				PhaseDatabaseDAO::getIdSpectralBand(databaseManager, atmosphereParameters.gasModelName + gasModelExtension,
+				PhaseDatabaseDAO::getIdSpectralBand(databaseManager, atmosphere.gasModelName + gasModelExtension,
 					_userSpectralBands[spectralBandIndex], min, max);
 
 				if (min < 1) {
 					PhaseDatabaseDAO::getMaxIdSpectralBandIfEndingOfBeginingOfTable(databaseManager,
-						atmosphereParameters.gasModelName + gasModelExtension, _userSpectralBands[spectralBandIndex], min);
+						atmosphere.gasModelName + gasModelExtension, _userSpectralBands[spectralBandIndex], min);
 				}
 				if (max < 1) {
 					PhaseDatabaseDAO::getMaxIdSpectralBandIfEndingOfEndingOfTable(databaseManager,
-						atmosphereParameters.gasModelName + gasModelExtension, _userSpectralBands[spectralBandIndex], max);
+						atmosphere.gasModelName + gasModelExtension, _userSpectralBands[spectralBandIndex], max);
 				}
 				if (min < max) {
 					max = 1;

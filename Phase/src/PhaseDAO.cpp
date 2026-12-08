@@ -277,12 +277,6 @@ bool PhaseDAO::readPhaseParametersXML(PhaseGeneralParametersDTO & genDTO) {
 				readPlotTxt(DartSAParameters::get<std::string>("Plots.ExtraPlotsTextFileDefinition.extraPlotsFileName"), genDTO);
 			}
 		}
-		// Scene altitude (v6: sceneGeometry.xml LatLon; v5 fallback: maket.xml)
-		if (DartSAParameters::exists("SceneGeometry.LatLon.altitude")) {
-			DartSAParameters::get("SceneGeometry.LatLon.altitude", genDTO.sceneAltitude);
-		} else if (DartSAParameters::exists("Maket.LatLon.altitude")) {
-			DartSAParameters::get("Maket.LatLon.altitude", genDTO.sceneAltitude);
-		}
 	} catch (DartException &E) {
 		cerr << E.getOriginMessage() << endl;
 		return false;
