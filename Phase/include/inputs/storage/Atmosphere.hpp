@@ -122,9 +122,8 @@ public:
 	double hCFHA = 0.0;
 
 	// Runtime/derived values (not read from XML), filled by processingAtmosphere
-	// and the atmosphere writers. Kept here so the callees still on the legacy
-	// AtmosphereParameters can migrate to this struct incrementally (phase 2,
-	// see docs/TODO.md).
+	// and the atmosphere writers. The legacy AtmosphereParameters struct was
+	// deleted in item 54; all its former users read this struct now.
 	bool fullyPrecomputed = false;
 	int numberOfAbsorbingGas = 0;
 	double hgG1 = 0.0;

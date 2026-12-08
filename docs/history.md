@@ -758,3 +758,22 @@
     the still-legacy executeAtmosphere*/writeAtmosphereNc* functions, so they can
     only migrate together with those callers -- the remaining sub-phases are
     file-level units, not leaf-level.
+54. PHASE 2b COMPLETE - AtmosphereParameters REMOVED FROM USE (this session):
+    all remaining holders migrated to phsdata::Atmosphere in one mechanical pass
+    (the leaves could not move without their Phase.cpp callers, so PhaseProperty.hpp
+    + AtmosphereComposition.hpp + the 3 Phase.cpp functions moved together):
+    HenyeyGreensteinParameters moved from PhaseStructure.hpp into Atmosphere.hpp,
+    phsdata::Atmosphere gained the per-aerosol DB-filled henleyGreensteinParameters
+    vector; field renames applied (isAtmosphereDatabase->typeOfAtmosphere,
+    isAtmosphereDefined()->isAtmosphereDefined(), numberOfAerosol->numberOfAerosol(),
+    minimumNumberOfDivisions->minNumberOfDivisions(), h2oAmountCkeckbox->
+    precipitableWaterAmountCkeckbox, ifDefAmountOtherGases->scaleOtherGases,
+    mulScatMulFactor->scatMulFactor, aerosol*ForScattering/Albedo->v6 names,
+    def_* water fields->v6 names, aerosol vectors->aerosols[i].*, sensorHeight->
+    heightOfSensor, _directionSetIndex->directionSetLink.indexDirectionSetLink);
+    the by-value boost::thread arg (PhaseProperty.hpp:1887) is now boost::cref.
+    mapLegacyAtmosphereParameters, setDefaultAtmosphereParameters and the
+    legacyAtmosphereParameters local are deleted; processingAtmosphere passes atm
+    to executeAtmosphereWithDatabase / executeAtmosphereNcWithoutDatabase.
+55. TEARDOWN: the legacy AtmosphereParameters struct is deleted from
+    PhaseStructure.hpp (zero references left outside PhaseOld/).

@@ -118,7 +118,7 @@ public:
 		initializeCrossSectionVector(atmosphere.numberOfAbsorbingGas);
 
 		for(int i = 0; i < atmosphere.numberOfAerosol(); i++){
-			_aerosol_tau[i] = rowAerosols[i].at(1) * atmosphere.aerosolOpticalDepthFactor.at(i);
+			_aerosol_tau[i] = rowAerosols[i].at(1) * atmosphere.aerosols[i].aerosolOptDepthFactor;
 			_aerosol_beta[i] = rowAerosols[i].at(2);
 		}
 

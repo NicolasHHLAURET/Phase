@@ -1422,7 +1422,7 @@ void executeAtmosphereNcWithoutDatabase(	phsdata::Atmosphere& atmosphere,
 	atmosphereNcFile.putAtt(ATM_ATT_HgG2, ncDouble, atmosphere.henleyGreensteinParameters[0].g2);
 	atmosphereNcFile.putAtt(ATM_ATT_HgA, ncDouble, atmosphere.henleyGreensteinParameters[0].a);
 
-	atmosphereNcFile.putAtt(ATM_ATT_GasOpticalDepth, ncDouble, atmosphere.gasOpticalDepthForScattering);
+	atmosphereNcFile.putAtt(ATM_ATT_GasOpticalDepth, ncDouble, atmosphere.gasOpticalDepth);
 	atmosphereNcFile.putAtt(ATM_ATT_GasScaleFactor, ncDouble, atmosphere.gasScaleFactor);
 	atmosphereNcFile.putAtt(ATM_ATT_TransmittanceOfGasses, ncDouble, atmosphere.transmittanceOfGases);
 
@@ -1471,7 +1471,7 @@ void executeAtmosphereNcWithoutDatabase(	phsdata::Atmosphere& atmosphere,
 
 	PhaseProperty::computeMPrimeGasAndAerosolsForAnalyticalTemperature(atmosphere, listDirections);
 
-	gasFactorForAnalyticalTransmittance = atmosphere.gas_u * atmosphere.gasOpticalDepthForScattering / atmosphere.muPrimeGaz;
+	gasFactorForAnalyticalTransmittance = atmosphere.gas_u * atmosphere.gasOpticalDepth / atmosphere.muPrimeGaz;
 
 	double aerosolFactorForAnalyticalTransmittance = atmosphere.aerosolOpticalDepth
 			* atmosphere.aerosolAlbedo / atmosphere.muPrimeAerosols * atmosphere.aerosols_u;
@@ -1491,8 +1491,8 @@ void executeAtmosphereNcWithoutDatabase(	phsdata::Atmosphere& atmosphere,
 	atmosphereComposition.setAerosolSingleScatteringAlbedoPerIndex(0, atmosphere.aerosolAlbedo);
 	atmosphereComposition.setGasFactorForAnalyticalTransmittance(gasFactorForAnalyticalTransmittance);
 	atmosphereComposition.setGasTransmittanceForAbsoption(atmosphere.transmittanceOfGases);
-	atmosphereComposition.setGasOpticalDepthForScattering(atmosphere.gasOpticalDepthForScattering);
-	atmosphereComposition.setGasTransmittanceForScattering(exp(-atmosphere.gasOpticalDepthForScattering));
+	atmosphereComposition.setGasOpticalDepthForScattering(atmosphere.gasOpticalDepth);
+	atmosphereComposition.setGasTransmittanceForScattering(exp(-atmosphere.gasOpticalDepth));
 
 	for (unsigned int k = 0; k < PhaseProperty::getNumberOfSpectralBands(); k++) {
 		computedBOA = PhaseProperty::computeBOA(computedSKYL, temperatureAtmosphereAbsorption, PhaseProperty::getMeanIrradianceTopOfAtmosphere(k), atmosphereComposition, atmosphere);
