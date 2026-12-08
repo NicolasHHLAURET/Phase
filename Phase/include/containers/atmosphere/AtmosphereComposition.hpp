@@ -10,6 +10,7 @@
 
 #include <vector>
 #include "../../PhaseStructure.hpp"
+#include "inputs/storage/Atmosphere.hpp"
 using namespace std;
 
 class AtmosphereComposition {
@@ -309,63 +310,63 @@ public:
 	/**************************
 	 * Getters des composants *
 	 **************************/
-	const double & getH2oTransmittanceAbs() {
+	const double & getH2oTransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_H2O_ABS];
 	}
 
-	const double & getOtherGasTransmittanceAbs() {
+	const double & getOtherGasTransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_OTHERS_ABS];
 	}
 
-	const double & getO3TransmittanceAbs() {
+	const double & getO3TransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_O3_ABS];
 	}
 
-	const double & getN2TransmittanceAbs() {
+	const double & getN2TransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_N2_ABS];
 	}
 
-	const double & getO2TransmittanceAbs() {
+	const double & getO2TransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_O2_ABS];
 	}
 
-	const double & getN2oTransmittanceAbs() {
+	const double & getN2oTransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_N2O_ABS];
 	}
 
-	const double & getCh4TransmittanceAbs() {
+	const double & getCh4TransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_CH4_ABS];
 	}
 
-	const double & getCoTransmittanceAbs() {
+	const double & getCoTransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_CO_ABS];
 	}
 
-	const double & getCo2TransmittanceAbs() {
+	const double & getCo2TransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_CO2_ABS];
 	}
 
-	const double & getNH3TransmittanceAbs() {
+	const double & getNH3TransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_NH3_ABS];
 	}
 
-	const double & getNOTransmittanceAbs() {
+	const double & getNOTransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_NO_ABS];
 	}
 
-	const double & getNO2TransmittanceAbs() {
+	const double & getNO2TransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_NO2_ABS];
 	}
 
-	const double & getSO2TransmittanceAbs() {
+	const double & getSO2TransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_SO2_ABS];
 	}
 
-	const double & getHNO3TransmittanceAbs() {
+	const double & getHNO3TransmittanceAbs() const {
 		return _atmosphereMoleculeComponents[T_HNO3_ABS];
 	}
 
-	const double & getGasTransmittanceAbsUpDown() {
+	const double & getGasTransmittanceAbsUpDown() const {
 		return _atmosphereMoleculeComponents[T_TOTAL_UD_ABS];
 	}
 

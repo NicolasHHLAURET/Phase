@@ -58,7 +58,7 @@ public:
 		_opticalPropertyParameters.push_back(databaseModelProperty);
 	}
 
-	const unsigned int getNbDatabaseForProperty() {
+	const unsigned int getNbDatabaseForProperty() const {
 		return _opticalPropertyParameters.size();
 	}
 
