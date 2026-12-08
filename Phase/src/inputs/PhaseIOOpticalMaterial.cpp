@@ -18,6 +18,8 @@ void PhaseDAO::parseOpticalMaterials(PhaseGeneralParametersDTO & genDTO) {
 		genDTO._surfaceMaterials.loadFromParameters("Materials.Surfaces");
 	if (DartSAParameters::exists("Materials.Volumes"))
 		genDTO._volumesMaterials.loadFromParameters("Materials.Volumes");
+	if (DartSAParameters::exists("Materials.Types"))
+		genDTO._types.loadFromParameters("Materials.Types");
 }
 
 namespace {

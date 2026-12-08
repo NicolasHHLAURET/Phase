@@ -92,9 +92,12 @@ public:
 
 class PrimaryIlluminationSource {
 public:
+	unsigned int indexTypeLink = 0;
 	NodeIlluminationMode nodeIlluminationMode;
 
 	void loadFromParameters(const std::string & prefix) {
+		if (DartSAParameters::exists(prefix + ".indexTypeLink"))
+			indexTypeLink = DartSAParameters::get<unsigned int>(prefix + ".indexTypeLink");
 		if (DartSAParameters::exists(prefix + ".NodeIlluminationMode"))
 			nodeIlluminationMode.loadFromParameters(prefix + ".NodeIlluminationMode");
 	}

@@ -788,3 +788,14 @@
     SpectralIrradiances->SecondarySpectralIrradiance. indexTypeLink is stored but
     not yet resolved (needs the <Types> content of materials.xml -- next task).
     commonSkylCheckBox/commonIrradianceCheckBox deliberately skipped (GUI-only).
+57. V6 MATERIAL TYPES (this session): new phsdata::MaterialType / phsdata::Types
+    (Phase/include/inputs/storage/Types.hpp) loading Materials.Types of
+    materials.xml (Type[i].indexType + typeName; typeColor skipped, GUI-only),
+    stored as genDTO._types and loaded in parseOpticalMaterials.
+    PrimaryIlluminationSource now also stores indexTypeLink. The secondary-light
+    id/name at writeSecondarySourcesOfLight (Phase.cpp:1669) now resolve through
+    indexTypeLink -> Types -> (indexType, typeName), falling back to the old
+    OTHER_LIGHT/"OtherLight" when the link is absent or not found (guarded by
+    list size, since a light can be dropped on a missing irradiance file).
+    NOTE: indexType="-1" in the template is the XML placeholder (parses as
+    UINT_MAX), same as indexFunction in item 49 -- no validation yet.

@@ -1,12 +1,11 @@
 # Known TODOs / open points (next sessions)
 
-- TYPES LINKS (item 56 follow-up): phsdata::SecondaryIlluminationSource::
-  indexTypeLink (and Atmosphere::indexTypeLink, PrimaryIlluminationSource's
-  indexTypeLink=21) are index-links into the <Types> content of materials.xml,
-  which is not loaded yet. Load materials.xml Types (id + name) into a phsdata
-  structure and resolve the links (replaces the old
-  [globalReferences::OTHER_LIGHT, "OtherLight"] hard-coded light ID at old
-  Phase.cpp:1669).
+- TYPES LINKS: DONE for loading + secondary lights (item 57): genDTO._types
+  (Materials.Types) loaded in parseOpticalMaterials; secondary-light id/name
+  resolve via indexTypeLink. REMAINING: resolve the other indexTypeLink holders
+  when their readers are reworked (atmosphere=20, sensors/lidar=23, object3d=101,
+  sceneGeometry soil/walls/roofs); validate the indexType="-1" placeholder like
+  item 49's indexFunction.
 
 - AtmosphereParameters REMOVAL: DONE (items 52-55). The legacy struct is deleted;
   everything reads phsdata::Atmosphere (genDTO._atmosphere).

@@ -1665,9 +1665,17 @@ void writeSecondarySourcesOfLight(PhaseGeneralParametersDTO & genDTO, ofstream &
 	for (unsigned int lightIndex = 0; lightIndex < lightsContainer.getNbLights(); ++lightIndex) {
 		const Light & currentLight = lightsContainer.getLight(lightIndex);
 		std::string currentLightKeyRoot = "scene.lights.sl" + boost::lexical_cast<std::string>(lightIndex) + ".";
-//			if(genDTO.isSimulatedSolarNoiseCheck){
-		genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "id", std::to_string(getLightIDFromType(genDTO, globalReferences::OTHER_LIGHT, "OtherLight")));
-//			}
+		unsigned int lightTypeId = globalReferences::OTHER_LIGHT;
+		std::string lightName = "OtherLight";
+		if (lightIndex < genDTO._sources.secondaryIlluminationSources.size()) {
+			unsigned int indexTypeLink = genDTO._sources.secondaryIlluminationSources[lightIndex].indexTypeLink;
+			const phsdata::MaterialType * type = genDTO._types.findByIndexType(indexTypeLink);
+			if (type != nullptr) {
+				lightTypeId = type->indexType;
+				lightName = type->typeName;
+			}
+		}
+		genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "id", std::to_string(getLightIDFromType(genDTO, lightTypeId, lightName)));
 		double irradianceFactor = 1.;
 		if (currentLight.getClass() == Light::UNIDIRECTIONAL) {
 			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "type", "sharpdistant");
