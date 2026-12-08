@@ -1,5 +1,13 @@
 # Known TODOs / open points (next sessions)
 
+- TYPES LINKS (item 56 follow-up): phsdata::SecondaryIlluminationSource::
+  indexTypeLink (and Atmosphere::indexTypeLink, PrimaryIlluminationSource's
+  indexTypeLink=21) are index-links into the <Types> content of materials.xml,
+  which is not loaded yet. Load materials.xml Types (id + name) into a phsdata
+  structure and resolve the links (replaces the old
+  [globalReferences::OTHER_LIGHT, "OtherLight"] hard-coded light ID at old
+  Phase.cpp:1669).
+
 - AtmosphereParameters REMOVAL: DONE (items 52-55). The legacy struct is deleted;
   everything reads phsdata::Atmosphere (genDTO._atmosphere).
 - V6 ATMOSPHERE/SOURCES READERS (items 50-51): only genDTO.sceneAltitude still

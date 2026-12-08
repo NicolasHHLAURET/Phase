@@ -839,26 +839,20 @@ bool PhaseDAO::readIrradianceParameters(PhaseGeneralParametersDTO & genDTO,
 	return true;
 }
 
-bool PhaseDAO::readSecondarySourcesOfLight(LightsContainer & lightsContainer) {
-		return readSecondarySourcesOfLightXML(lightsContainer);
-}
-
-bool PhaseDAO::readSecondarySourcesOfLightXML(LightsContainer & lightsContainer) {
+bool PhaseDAO::readSecondarySourcesOfLight(PhaseGeneralParametersDTO & genDTO, LightsContainer & lightsContainer) {
 	try {
-		std::string lightFunctionRootNode = "Directions.SecondaryIlluminationSource";
-		unsigned int nbLights = DartSAParameters::getNbOf(lightFunctionRootNode);
-		for (unsigned int lightIndex = 0; lightIndex < nbLights; ++lightIndex) {
-			std::string currentLightString = lightFunctionRootNode + "[" + boost::lexical_cast<string>(lightIndex) + "].";
-			// Light Type: 0=Unidirectional; 1=Sphere
-			unsigned int lightType = DartSAParameters::get<unsigned int>(currentLightString + "type");
+		for (unsigned int lightIndex = 0; lightIndex < genDTO._sources.secondaryIlluminationSources.size(); ++lightIndex) {
+			const phsdata::SecondaryIlluminationSource & source = genDTO._sources.secondaryIlluminationSources[lightIndex];
+			unsigned int lightType = source.type;
 
 			if (lightType == Light::UNIDIRECTIONAL) {
-				unsigned int frameDefinition = DartSAParameters::get<unsigned int>(currentLightString + "InfiniteUnidirectionalIlluminationSource.frameDefinition");
-				unsigned int directionDefinition = DartSAParameters::get<unsigned int>(currentLightString + "InfiniteUnidirectionalIlluminationSource.directionDefinition");
+				const phsdata::InfiniteUnidirectionalIlluminationSource & sourceNode = *source.infiniteUnidirectionalIlluminationSource;
+				unsigned int frameDefinition = sourceNode.frameDefinition;
+				unsigned int directionDefinition = sourceNode.directionDefinition;
 				if (directionDefinition == 0) {
-					double x = DartSAParameters::get<double>(currentLightString + "InfiniteUnidirectionalIlluminationSource.CarthesianDirection.directionX");
-					double y = DartSAParameters::get<double>(currentLightString + "InfiniteUnidirectionalIlluminationSource.CarthesianDirection.directionY");
-					double z = DartSAParameters::get<double>(currentLightString + "InfiniteUnidirectionalIlluminationSource.CarthesianDirection.directionZ");
+					double x = sourceNode.carthesianDirection->directionX;
+					double y = sourceNode.carthesianDirection->directionY;
+					double z = sourceNode.carthesianDirection->directionZ;
 					if (frameDefinition == 0) {
 						x = -x;
 						y = -y;
@@ -866,56 +860,56 @@ bool PhaseDAO::readSecondarySourcesOfLightXML(LightsContainer & lightsContainer)
 					}
 					lightsContainer.addLight(UnidirectionalLight(Vecteur<double>(x, y, z)));
 				} else if (directionDefinition == 1) {
-					double zenith = DartSAParameters::get<double>(currentLightString + "InfiniteUnidirectionalIlluminationSource.SphericalDirection.directionTheta");
-					double azimuth = DartSAParameters::get<double>(currentLightString + "InfiniteUnidirectionalIlluminationSource.SphericalDirection.directionPhi");
+					double zenith = sourceNode.sphericalDirection->directionTheta;
+					double azimuth = sourceNode.sphericalDirection->directionPhi;
 					if (frameDefinition == 0) {
 						zenith = 180. - zenith;
 						azimuth = WrapTo360(azimuth + 180.);
 					}
 					lightsContainer.addLight(UnidirectionalLight(zenith, azimuth));
 				} else if (directionDefinition == 2) {
-					unsigned int eulerAngleDefinition = DartSAParameters::get<unsigned int>(currentLightString + "InfiniteUnidirectionalIlluminationSource.EulerAngles.angleDefinition");
-					double angle1 = DartSAParameters::get<double>(currentLightString + "InfiniteUnidirectionalIlluminationSource.EulerAngles.angle1");
-					double angle2 = DartSAParameters::get<double>(currentLightString + "InfiniteUnidirectionalIlluminationSource.EulerAngles.angle2");
-					double angle3 = DartSAParameters::get<double>(currentLightString + "InfiniteUnidirectionalIlluminationSource.EulerAngles.angle3");
-
-					lightsContainer.addLight(UnidirectionalLight((DirectionCartesienne::ModeTaitBryan)eulerAngleDefinition, angle1, angle2, angle3, frameDefinition));
+					lightsContainer.addLight(
+							UnidirectionalLight((DirectionCartesienne::ModeTaitBryan) sourceNode.eulerAngles->angleDefinition, sourceNode.eulerAngles->angle1,
+									sourceNode.eulerAngles->angle2, sourceNode.eulerAngles->angle3, frameDefinition));
 				}
 			} else if (lightType == Light::SPHERE) {
-				double radius = DartSAParameters::get<double>(currentLightString + "SphereIlluminationSource.sphereRadius");
-				unsigned int sampling = DartSAParameters::get<double>(currentLightString + "SphereIlluminationSource.sampling");
-				unsigned int spherePositionDefinition = DartSAParameters::get<unsigned int>(currentLightString + "SphereIlluminationSource.positionDefinition");
+				const phsdata::SphereIlluminationSource & sourceNode = *source.sphereIlluminationSource;
+				double radius = sourceNode.sphereRadius;
+				unsigned int sampling = sourceNode.sampling;
+				unsigned int spherePositionDefinition = sourceNode.positionDefinition;
 				if (spherePositionDefinition == 0) {
-					double zenith = DartSAParameters::get<double>(currentLightString + "SphereIlluminationSource.SphereDirection.secondarySourceZenithAngle");
-					double azimuth = DartSAParameters::get<double>(currentLightString + "SphereIlluminationSource.SphereDirection.secondarySourceAzimuthAngle");
-					unsigned int angleDefinition = DartSAParameters::get<double>(currentLightString + "SphereIlluminationSource.SphereDirection.directionDefinition");
+					double zenith = sourceNode.sphereDirection->secondarySourceZenithAngle;
+					double azimuth = sourceNode.sphereDirection->secondarySourceAzimuthAngle;
+					unsigned int angleDefinition = sourceNode.sphereDirection->directionDefinition;
 					if (angleDefinition == 0) {
 						zenith = 180. - zenith;
 						azimuth = WrapTo360(azimuth + 180.);
 					}
-					double distance = DartSAParameters::get<double>(currentLightString + "SphereIlluminationSource.SphereDirection.distance");
+					double distance = sourceNode.sphereDirection->distance;
 
 					lightsContainer.addLight(LightSphere(radius, zenith, azimuth, distance, sampling));
 				} else {
-					double posX = DartSAParameters::get<double>(currentLightString + "SphereIlluminationSource.SphereIlluminationSourcePosition.secondarySourcePositionX");
-					double posY = DartSAParameters::get<double>(currentLightString + "SphereIlluminationSource.SphereIlluminationSourcePosition.secondarySourcePositionY");
-					double posZ = DartSAParameters::get<double>(currentLightString + "SphereIlluminationSource.SphereIlluminationSourcePosition.secondarySourcePositionZ");
-
-					lightsContainer.addLight(LightSphere(radius, Point3<double>(posX, posY, posZ), sampling));
+					lightsContainer.addLight(
+							LightSphere(radius,
+									Point3<double>(sourceNode.sphereIlluminationSourcePosition->secondarySourcePositionX,
+											sourceNode.sphereIlluminationSourcePosition->secondarySourcePositionY,
+											sourceNode.sphereIlluminationSourcePosition->secondarySourcePositionZ),
+									sampling));
 				}
 			} else if (lightType == Light::SPOT) {
-				double fov = DartSAParameters::get<unsigned int>(currentLightString + "SpotIlluminationSource.fov");
+				const phsdata::SpotIlluminationSource & sourceNode = *source.spotIlluminationSource;
+				double fov = sourceNode.fov;
 
-				double posX = DartSAParameters::get<double>(currentLightString + "SpotIlluminationSource.SpotPosition.secondarySourcePositionX");
-				double posY = DartSAParameters::get<double>(currentLightString + "SpotIlluminationSource.SpotPosition.secondarySourcePositionY");
-				double posZ = DartSAParameters::get<double>(currentLightString + "SpotIlluminationSource.SpotPosition.secondarySourcePositionZ");
+				double posX = sourceNode.spotPosition->secondarySourcePositionX;
+				double posY = sourceNode.spotPosition->secondarySourcePositionY;
+				double posZ = sourceNode.spotPosition->secondarySourcePositionZ;
 
-				unsigned int frameDefinition = DartSAParameters::get<unsigned int>(currentLightString + "SpotIlluminationSource.frameDefinition");
-				unsigned int directionDefinition = DartSAParameters::get<unsigned int>(currentLightString + "SpotIlluminationSource.directionDefinition");
+				unsigned int frameDefinition = sourceNode.frameDefinition;
+				unsigned int directionDefinition = sourceNode.directionDefinition;
 				if (directionDefinition == 0) {
-					double x = DartSAParameters::get<double>(currentLightString + "SpotIlluminationSource.CarthesianDirection.directionX");
-					double y = DartSAParameters::get<double>(currentLightString + "SpotIlluminationSource.CarthesianDirection.directionY");
-					double z = DartSAParameters::get<double>(currentLightString + "SpotIlluminationSource.CarthesianDirection.directionZ");
+					double x = sourceNode.carthesianDirection->directionX;
+					double y = sourceNode.carthesianDirection->directionY;
+					double z = sourceNode.carthesianDirection->directionZ;
 					if (frameDefinition == 0) {
 						x = -x;
 						y = -y;
@@ -923,33 +917,30 @@ bool PhaseDAO::readSecondarySourcesOfLightXML(LightsContainer & lightsContainer)
 					}
 					lightsContainer.addLight(SpotLight(Point3<double>(posX, posY, posZ), fov, Vecteur<double>(x, y, z)));
 				} else if (directionDefinition == 1) {
-					double zenith = DartSAParameters::get<double>(currentLightString + "SpotIlluminationSource.SphericalDirection.directionTheta");
-					double azimuth = DartSAParameters::get<double>(currentLightString + "SpotIlluminationSource.SphericalDirection.directionPhi");
+					double zenith = sourceNode.sphericalDirection->directionTheta;
+					double azimuth = sourceNode.sphericalDirection->directionPhi;
 					if (frameDefinition == 0) {
 						zenith = 180. - zenith;
 						azimuth = WrapTo360(azimuth + 180.);
 					}
 					lightsContainer.addLight(SpotLight(Point3<double>(posX, posY, posZ), fov, zenith, azimuth));
 				} else if (directionDefinition == 2) {
-					unsigned int eulerAngleDefinition = DartSAParameters::get<unsigned int>(currentLightString + "SpotIlluminationSource.EulerAngles.angleDefinition");
-					double angle1 = DartSAParameters::get<double>(currentLightString + "SpotIlluminationSource.EulerAngles.angle1");
-					double angle2 = DartSAParameters::get<double>(currentLightString + "SpotIlluminationSource.EulerAngles.angle2");
-					double angle3 = DartSAParameters::get<double>(currentLightString + "SpotIlluminationSource.EulerAngles.angle3");
-
-					lightsContainer.addLight(SpotLight(Point3<double>(posX, posY, posZ), fov, (DirectionCartesienne::ModeTaitBryan)eulerAngleDefinition, angle1, angle2, angle3, frameDefinition));
+					lightsContainer.addLight(
+							SpotLight(Point3<double>(posX, posY, posZ), fov, (DirectionCartesienne::ModeTaitBryan) sourceNode.eulerAngles->angleDefinition,
+									sourceNode.eulerAngles->angle1, sourceNode.eulerAngles->angle2, sourceNode.eulerAngles->angle3, frameDefinition));
 				}
 			}
 			Light & currentLight = lightsContainer.getModifiableLight(lightsContainer.getNbLights() - 1);
 
 			// Irradiance Mode: 0=database; 1=XML attributes; 3=CSV File. 2 is for precomputed files and unimplemented yet.
-			unsigned int irradianceMode = DartSAParameters::get<unsigned int>(currentLightString + "irradianceMode");
+			unsigned int irradianceMode = source.irradianceMode;
 
 			if (irradianceMode == 0) {
-				std::string irradianceDatabaseFileName = DartSAParameters::get<std::string>(currentLightString + "irradianceDatabaseNode.databaseName");
+				std::string irradianceDatabaseFileName = source.secondaryIrradianceDatabaseNode->databaseName;
 				std::string irradianceDatabaseFilePath = DartEnv::getFilePathForRead(INPUT_DIR, irradianceDatabaseFileName);
 				if (irradianceDatabaseFilePath != "") {
-					std::string irradianceDatabaseTable = DartSAParameters::get<std::string>(currentLightString + "irradianceDatabaseNode.irradianceTable") + "_oIRR";
-					std::string irradianceDatabaseColumn = DartSAParameters::get<std::string>(currentLightString + "irradianceDatabaseNode.irradianceColumn");
+					std::string irradianceDatabaseTable = source.secondaryIrradianceDatabaseNode->irradianceTable + "_oIRR";
+					std::string irradianceDatabaseColumn = source.secondaryIrradianceDatabaseNode->irradianceColumn;
 
 					currentLight.initIrradianceThroughDatabase(irradianceDatabaseFilePath, irradianceDatabaseTable, irradianceDatabaseColumn);
 				} else {
@@ -957,22 +948,22 @@ bool PhaseDAO::readSecondarySourcesOfLightXML(LightsContainer & lightsContainer)
 					lightsContainer.removeLight(lightsContainer.getNbLights() - 1);
 				}
 			} else if (irradianceMode == 1) {
-				unsigned int irradianceDefinition = DartSAParameters::getNbOf(currentLightString + "SpectralIrradiances.irraDef");
+				unsigned int irradianceDefinition = source.secondarySpectralIrradiance->irraDef;
 
 				double factor = 1;
 				if (irradianceDefinition == 1) {
 					factor /= fabs(currentLight.getDirection().getZ()); // Cos(theta)
 				}
 
-				unsigned int nbIrradianceValues = DartSAParameters::getNbOf(currentLightString + "SpectralIrradiances.SpectralIrradianceValue");
-				std::vector<double> irradianceValues(nbIrradianceValues);
-				for (unsigned int irradianceValueIndex = 0; irradianceValueIndex < nbIrradianceValues; ++irradianceValueIndex) {
-					irradianceValues[irradianceValueIndex] = DartSAParameters::get<double>(currentLightString + "SpectralIrradiances.SpectralIrradianceValue[" + boost::lexical_cast<string>(irradianceValueIndex) + "].irradiance") * factor;
+				const std::vector<phsdata::SecondarySpectralIrradianceValue> & irradianceValuesNode = source.secondarySpectralIrradiance->values;
+				std::vector<double> irradianceValues(irradianceValuesNode.size());
+				for (unsigned int irradianceValueIndex = 0; irradianceValueIndex < irradianceValuesNode.size(); ++irradianceValueIndex) {
+					irradianceValues[irradianceValueIndex] = irradianceValuesNode[irradianceValueIndex].irradiance * factor;
 				}
 				currentLight.setIrradiances(irradianceValues);
 			} else if (irradianceMode == 3) {
-				unsigned int irradianceDefinition = DartSAParameters::getNbOf(currentLightString + "SpectralIrradiances.irraDef");
-				std::string csvIrradianceFileName = DartSAParameters::get<std::string>(currentLightString + "BandIrradianceFileNode.bandIrradianceFile");
+				unsigned int irradianceDefinition = source.secondarySpectralIrradiance->irraDef;
+				std::string csvIrradianceFileName = *source.bandIrradianceFile;
 				std::string csvIrradianceFilePath = DartEnv::getFilePathForRead(INPUT_DIR, csvIrradianceFileName);
 				if (csvIrradianceFilePath != "") {
 					std::vector<std::vector<double> > fileData;
@@ -1006,6 +997,7 @@ bool PhaseDAO::readSecondarySourcesOfLightXML(LightsContainer & lightsContainer)
 	}
 	return true;
 }
+
 
 /**
  * Matrice

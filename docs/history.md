@@ -777,3 +777,14 @@
     to executeAtmosphereWithDatabase / executeAtmosphereNcWithoutDatabase.
 55. TEARDOWN: the legacy AtmosphereParameters struct is deleted from
     PhaseStructure.hpp (zero references left outside PhaseOld/).
+56. V6 SECONDARY SOURCES (this session): phsdata::Sources extended with the full
+    SecondaryIlluminationSource list (type/irradianceMode/indexTypeLink + the
+    unidirectional/sphere/spot geometry variants + SecondaryIrradianceDatabaseNode /
+    BandIrradianceFileNode / SecondarySpectralIrradiance variants), loaded by
+    parseSources. readSecondarySourcesOfLightXML is deleted;
+    PhaseDAO::readSecondarySourcesOfLight(genDTO, lightsContainer) is now the pure
+    loader over genDTO._sources (single caller Phase.cpp updated). v6 node renames:
+    irradianceDatabaseNode->SecondaryIrradianceDatabaseNode,
+    SpectralIrradiances->SecondarySpectralIrradiance. indexTypeLink is stored but
+    not yet resolved (needs the <Types> content of materials.xml -- next task).
+    commonSkylCheckBox/commonIrradianceCheckBox deliberately skipped (GUI-only).

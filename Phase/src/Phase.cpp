@@ -1194,7 +1194,7 @@ void execute_batchPhase(PhaseGeneralParametersDTO & genDTO,
 
 	// Light Sources
 	LightsContainer secondarySourcesOfLight;
-	PhaseDAO::readSecondarySourcesOfLight(secondarySourcesOfLight);
+	PhaseDAO::readSecondarySourcesOfLight(genDTO, secondarySourcesOfLight);
 	writeSecondarySourcesOfLight(genDTO, outCoeffSpecProperties, secondarySourcesOfLight); // TODO: Make it work with the atmosphere
 
 	/* ATMOSPHERE */

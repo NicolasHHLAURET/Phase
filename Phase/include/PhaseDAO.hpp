@@ -207,8 +207,7 @@ public:
 
 	static bool readAndStoreDirections(PhaseGeneralParametersDTO & genDTO);
 
-	static bool readSecondarySourcesOfLight(LightsContainer & lightsContainer);
-	static bool readSecondarySourcesOfLightXML(LightsContainer & lightsContainer);
+	static bool readSecondarySourcesOfLight(PhaseGeneralParametersDTO & genDTO, LightsContainer & lightsContainer);
 
 
 	static bool readDirectionalDirectTransmittance(	const std::string & nodeXMLPath,
