@@ -195,12 +195,6 @@ struct SolarIrradianceValues {
 	unsigned int numberOfGasSpectralValue;
 };
 
-struct HenyeyGreensteinParameters {
-	double g1;
-	double g2;
-	double a;
-};
-
 struct UserSpectralBand {
 	double lowerLambdaValue;
 	double upperLambdaValue;

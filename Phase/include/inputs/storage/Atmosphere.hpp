@@ -16,6 +16,12 @@
 #include "DartSAParameters.h"
 #include "DirectionSetLink.hpp"
 
+struct HenyeyGreensteinParameters {
+	double g1;
+	double g2;
+	double a;
+};
+
 namespace phsdata {
 
 class AtmosphereAerosol {
@@ -124,6 +130,7 @@ public:
 	double hgG1 = 0.0;
 	double hgG2 = 0.0;
 	double hgA = 0.0;
+	std::vector<HenyeyGreensteinParameters> henleyGreensteinParameters; // per-aerosol, DB-filled
 	bool aerosolProfil = true;
 	double mus = 0.0;
 	double muPrimeGaz = 0.0;

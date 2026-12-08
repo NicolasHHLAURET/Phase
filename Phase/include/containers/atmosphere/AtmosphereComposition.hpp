@@ -113,16 +113,16 @@ public:
 	void setAtmosphericComponentsFromDatabase(	const vector<vector<double> > & rowAerosols,
 												const vector<double> & rowGas,
 												const vector<vector<double> > & rowCroSec,
-												const AtmosphereParameters & atmosPara) {
-		initializeAerosolPropertyVector(atmosPara.numberOfAerosol);
-		initializeCrossSectionVector(atmosPara.numberOfAbsorbingGas);
+												const phsdata::Atmosphere& atmosphere) {
+		initializeAerosolPropertyVector(atmosphere.numberOfAerosol());
+		initializeCrossSectionVector(atmosphere.numberOfAbsorbingGas);
 
-		for(int i = 0; i < atmosPara.numberOfAerosol; i++){
-			_aerosol_tau[i] = rowAerosols[i].at(1) * atmosPara.aerosolOpticalDepthFactor.at(i);
+		for(int i = 0; i < atmosphere.numberOfAerosol(); i++){
+			_aerosol_tau[i] = rowAerosols[i].at(1) * atmosphere.aerosolOpticalDepthFactor.at(i);
 			_aerosol_beta[i] = rowAerosols[i].at(2);
 		}
 
-		for(int i = 0; i < atmosPara.numberOfAbsorbingGas; i++){
+		for(int i = 0; i < atmosphere.numberOfAbsorbingGas; i++){
 			for(int j = 0; j < 36; j++){//36 altitudes
 				_gasCroSec[i][j] = rowCroSec[i][j+1];
 			}
@@ -131,51 +131,51 @@ public:
 		_atmosphereMoleculeComponents.at(T_TOTAL_UD_ABS) = rowGas.at(1);
 		double multi_factorUpdown_abs = 1.0;
 
-		_atmosphereMoleculeComponents.at(T_CO2_ABS) = pow(rowGas.at(3),atmosPara.co2MixRate/365.0);
+		_atmosphereMoleculeComponents.at(T_CO2_ABS) = pow(rowGas.at(3),atmosphere.co2MixRate/365.0);
 		multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_CO2_ABS)/rowGas.at(3);
 
-		if (atmosPara.ifDefAmountOtherGases) {
+		if (atmosphere.scaleOtherGases) {
 
 			_atmosphereMoleculeComponents.at(T_H2O_ABS) = rowGas.at(10)*rowGas.at(11);
 			//H2O is scaled somewhere else since the line broadening is not simulated by DART
 
-			_atmosphereMoleculeComponents.at(T_MOL_SCAT) = pow(rowGas.at(2),atmosPara.mulScatMulFactor);
+			_atmosphereMoleculeComponents.at(T_MOL_SCAT) = pow(rowGas.at(2),atmosphere.scatMulFactor);
 			//T_MOL_SCAT does not matter since only updown absorption is rescaled.
 
-			_atmosphereMoleculeComponents.at(T_CO_ABS) = pow(rowGas.at(4),atmosPara.coMulFactor);
+			_atmosphereMoleculeComponents.at(T_CO_ABS) = pow(rowGas.at(4),atmosphere.coMulFactor);
 			multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_CO_ABS)/rowGas.at(4);
 
-			_atmosphereMoleculeComponents.at(T_CH4_ABS) = pow(rowGas.at(5),atmosPara.ch4MulFactor);
+			_atmosphereMoleculeComponents.at(T_CH4_ABS) = pow(rowGas.at(5),atmosphere.ch4MulFactor);
 			multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_CH4_ABS)/rowGas.at(5);
 
-			_atmosphereMoleculeComponents.at(T_N2O_ABS) = pow(rowGas.at(6),atmosPara.n2oMulFactor);
+			_atmosphereMoleculeComponents.at(T_N2O_ABS) = pow(rowGas.at(6),atmosphere.n2oMulFactor);
 			multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_N2O_ABS)/rowGas.at(6);
 
-			_atmosphereMoleculeComponents.at(T_O2_ABS) = pow(rowGas.at(7),atmosPara.o2MulFactor);
+			_atmosphereMoleculeComponents.at(T_O2_ABS) = pow(rowGas.at(7),atmosphere.o2MulFactor);
 			multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_O2_ABS)/rowGas.at(7);
 
-			_atmosphereMoleculeComponents.at(T_N2_ABS) = pow(rowGas.at(8),atmosPara.n2MulFactor);
+			_atmosphereMoleculeComponents.at(T_N2_ABS) = pow(rowGas.at(8),atmosphere.n2MulFactor);
 			multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_N2_ABS)/rowGas.at(8);
 
-			_atmosphereMoleculeComponents.at(T_O3_ABS) = pow(rowGas.at(9),atmosPara.o3MulFactor);
+			_atmosphereMoleculeComponents.at(T_O3_ABS) = pow(rowGas.at(9),atmosphere.o3MulFactor);
 			multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_O3_ABS)/rowGas.at(9);
 
-			_atmosphereMoleculeComponents.at(T_NH3_ABS) = pow(rowGas.at(12),atmosPara.nh3MulFactor);
+			_atmosphereMoleculeComponents.at(T_NH3_ABS) = pow(rowGas.at(12),atmosphere.nh3MulFactor);
 			multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_NH3_ABS)/rowGas.at(12);
 
-			_atmosphereMoleculeComponents.at(T_NO_ABS) = pow(rowGas.at(13),atmosPara.noMulFactor);
+			_atmosphereMoleculeComponents.at(T_NO_ABS) = pow(rowGas.at(13),atmosphere.noMulFactor);
 			multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_NO_ABS)/rowGas.at(13);
 
-			_atmosphereMoleculeComponents.at(T_NO2_ABS) = pow(rowGas.at(14),atmosPara.no2MulFactor);
+			_atmosphereMoleculeComponents.at(T_NO2_ABS) = pow(rowGas.at(14),atmosphere.no2MulFactor);
 			multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_NO2_ABS)/rowGas.at(14);
 
-			_atmosphereMoleculeComponents.at(T_SO2_ABS) = pow(rowGas.at(15),atmosPara.so2MulFactor);
+			_atmosphereMoleculeComponents.at(T_SO2_ABS) = pow(rowGas.at(15),atmosphere.so2MulFactor);
 			multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_SO2_ABS)/rowGas.at(15);
 
-			_atmosphereMoleculeComponents.at(T_HNO3_ABS) = pow(rowGas.at(16),atmosPara.hno3MulFactor);
+			_atmosphereMoleculeComponents.at(T_HNO3_ABS) = pow(rowGas.at(16),atmosphere.hno3MulFactor);
 			multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_HNO3_ABS)/rowGas.at(16);
 
-			_atmosphereMoleculeComponents.at(T_OTHERS_ABS) = pow(rowGas.at(17),atmosPara.othersMulFactor);
+			_atmosphereMoleculeComponents.at(T_OTHERS_ABS) = pow(rowGas.at(17),atmosphere.othersMulFactor);
 			multi_factorUpdown_abs*=_atmosphereMoleculeComponents.at(T_OTHERS_ABS)/rowGas.at(17);
 
 			this->scaleGasTransmittanceAbsUpDown(multi_factorUpdown_abs);

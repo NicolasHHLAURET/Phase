@@ -1121,7 +1121,7 @@ public:
 		return atof(columnName.c_str()) * 0.1;
 	}
 
-	static void findWaterColumn(AtmosphereParameters & atmosphereParameters) {
+	static void findWaterColumn(phsdata::Atmosphere& atmosphere) {
 		std::string currentColumnName = "f1";
 		std::string previousColumnName = "f0";
 		unsigned int iterator = 0;
@@ -1130,17 +1130,17 @@ public:
 		std::vector<std::string> tableColumnsName;
 		DartDatabaseManager databaseManager(_atmosphericDatabasePath);
 		if (databaseManager.connectDatabase()) {
-			databaseManager.executePragmaInfo(atmosphereParameters.gasModelName + "_gH2O", tableColumnsName);
+			databaseManager.executePragmaInfo(atmosphere.gasModelName + "_gH2O", tableColumnsName);
 			databaseManager.deconnectDatabase();
 
-			atmosphereParameters.userDefinedWaterIsLowerThanFirstDBValue = true;
+			atmosphere.userDefinedWaterIsLowerThanFirstDBValue = true;
 			// Iterator = 2; on ignore les 2 premieres colonnes (id et wavelength) de la DB pour calculer le coef. multiplicatif
 			for (iterator = 2; iterator < tableColumnsName.size(); ++iterator) {
 				currentColumnName = tableColumnsName.at(iterator);
 				currentColumnValue = getValueColun(currentColumnName);
 
-				if (atmosphereParameters.mulFactorH2O > currentColumnValue) {
-					atmosphereParameters.userDefinedWaterIsLowerThanFirstDBValue = false;
+				if (atmosphere.mulFactorH2O > currentColumnValue) {
+					atmosphere.userDefinedWaterIsLowerThanFirstDBValue = false;
 				} else {
 					break;
 				}
@@ -1149,27 +1149,27 @@ public:
 				previousColumnName = currentColumnName;
 			}
 
-			if (!atmosphereParameters.userDefinedWaterIsLowerThanFirstDBValue && currentColumnValue >= atmosphereParameters.mulFactorH2O) {
-				atmosphereParameters.userDefinedWaterFactor = (currentColumnValue - atmosphereParameters.mulFactorH2O)
+			if (!atmosphere.userDefinedWaterIsLowerThanFirstDBValue && currentColumnValue >= atmosphere.mulFactorH2O) {
+				atmosphere.userDefinedWaterFactor = (currentColumnValue - atmosphere.mulFactorH2O)
 						/ (currentColumnValue - previousColumnValue);
-				atmosphereParameters.userDefinedWaterFactorFollowing = (atmosphereParameters.mulFactorH2O - previousColumnValue)
+				atmosphere.userDefinedWaterFactorFollowing = (atmosphere.mulFactorH2O - previousColumnValue)
 						/ (currentColumnValue - previousColumnValue);
-				atmosphereParameters.userDefinedWaterTable = previousColumnName;
-				atmosphereParameters.userDefinedWaterTableFollowing = currentColumnName;
-			} else if (!atmosphereParameters.userDefinedWaterIsLowerThanFirstDBValue) {
-				atmosphereParameters.userDefinedWaterFactor = 1;
-				atmosphereParameters.userDefinedWaterFactorFollowing = 0;
-				atmosphereParameters.userDefinedWaterTable = currentColumnName;
-				atmosphereParameters.userDefinedWaterTableFollowing = currentColumnName;
+				atmosphere.userDefinedWaterTable = previousColumnName;
+				atmosphere.userDefinedWaterTableFollowing = currentColumnName;
+			} else if (!atmosphere.userDefinedWaterIsLowerThanFirstDBValue) {
+				atmosphere.userDefinedWaterFactor = 1;
+				atmosphere.userDefinedWaterFactorFollowing = 0;
+				atmosphere.userDefinedWaterTable = currentColumnName;
+				atmosphere.userDefinedWaterTableFollowing = currentColumnName;
 			} else {
-				atmosphereParameters.userDefinedWaterFactor = (currentColumnValue - atmosphereParameters.mulFactorH2O) / currentColumnValue;
-				atmosphereParameters.userDefinedWaterFactorFollowing = atmosphereParameters.mulFactorH2O / currentColumnValue;
-				atmosphereParameters.userDefinedWaterTable = currentColumnName;
-				atmosphereParameters.userDefinedWaterTableFollowing = currentColumnName;
+				atmosphere.userDefinedWaterFactor = (currentColumnValue - atmosphere.mulFactorH2O) / currentColumnValue;
+				atmosphere.userDefinedWaterFactorFollowing = atmosphere.mulFactorH2O / currentColumnValue;
+				atmosphere.userDefinedWaterTable = currentColumnName;
+				atmosphere.userDefinedWaterTableFollowing = currentColumnName;
 			}
 		}
 
-		std::string waterColumnChoice = atmosphereParameters.userDefinedWaterTable + "," + atmosphereParameters.userDefinedWaterTableFollowing;
+		std::string waterColumnChoice = atmosphere.userDefinedWaterTable + "," + atmosphere.userDefinedWaterTableFollowing;
 		AtmosphericDatabaseStructure::setWaterAtmosphericTableStructure(waterColumnChoice, 2);
 	}
 
@@ -1332,7 +1332,7 @@ public:
 								double & temperatureAtmosphereAbsorption,
 								const double & irradianceTopOfAtmosphere,
 								const AtmosphereComposition & atmosphereValues,
-								const AtmosphereParameters & atmosphereParameters)
+								const phsdata::Atmosphere& atmosphere)
 	{
 		double aerosolTransmittanceForAbsoption = 1;
 		double aerosolFactorForAnalyticalTransmittance = 0;
@@ -1345,40 +1345,40 @@ public:
 					* atmosphereValues.getAerosolSingleScatteringAlbedo(i);
 		}
 
-		double numerator = pow(atmosphereValues.getGasTransmittanceForAbsoption(), atmosphereParameters.mPrimeGaz)
-				* pow(aerosolTransmittanceForAbsoption, atmosphereParameters.mPrimeAerosols);
+		double numerator = pow(atmosphereValues.getGasTransmittanceForAbsoption(), atmosphere.mPrimeGaz)
+				* pow(aerosolTransmittanceForAbsoption, atmosphere.mPrimeAerosols);
 		double denominator = 1.
-				+ atmosphereValues.getGasFactorForAnalyticalTransmittance() * atmosphereParameters.mPrimeGaz * atmosphereParameters.muPrimeGaz
-				+ aerosolFactorForAnalyticalTransmittance * atmosphereParameters.mPrimeAerosols * atmosphereParameters.muPrimeAerosols;
+				+ atmosphereValues.getGasFactorForAnalyticalTransmittance() * atmosphere.mPrimeGaz * atmosphere.muPrimeGaz
+				+ aerosolFactorForAnalyticalTransmittance * atmosphere.mPrimeAerosols * atmosphere.muPrimeAerosols;
 		double computedBOA = irradianceTopOfAtmosphere * numerator / denominator;
 
 		computedSkyl = (1.
-				- denominator * exp(-atmosphereValues.getGasOpticalDepthForScattering() * atmosphereParameters.mPrimeGaz)
-						* exp(-sumaerosolOpticalDepthSingleScatteringAlbedoProduct * atmosphereParameters.mPrimeAerosols));
+				- denominator * exp(-atmosphereValues.getGasOpticalDepthForScattering() * atmosphere.mPrimeGaz)
+						* exp(-sumaerosolOpticalDepthSingleScatteringAlbedoProduct * atmosphere.mPrimeAerosols));
 
 		// Analytical atmosphere temperature absoption coefficient, used in mode analytical + for band T or RT
 		double sumAnalyticalAbsorption = 0., tempAnalyticalAbsorption = 0.;
 		for (unsigned int thetaDir = 0; thetaDir < 89; thetaDir++)
 		{
-			tempAnalyticalAbsorption = pow(aerosolTransmittanceForAbsoption, atmosphereParameters.mPrimeAerosolsPerDirection[thetaDir]) * pow(atmosphereValues.getGasTransmittanceForScattering() * atmosphereValues.getGasTransmittanceForAbsoption(), atmosphereParameters.mPrimeGazPerDirection[thetaDir]);
+			tempAnalyticalAbsorption = pow(aerosolTransmittanceForAbsoption, atmosphere.mPrimeAerosolsPerDirection[thetaDir]) * pow(atmosphereValues.getGasTransmittanceForScattering() * atmosphereValues.getGasTransmittanceForAbsoption(), atmosphere.mPrimeGazPerDirection[thetaDir]);
 			sumAnalyticalAbsorption += (1 - tempAnalyticalAbsorption) * 0.5 * (cos(deg2rad(2 * thetaDir)) - cos(deg2rad(2 * (thetaDir + 1))));
 		}
 		temperatureAtmosphereAbsorption = sumAnalyticalAbsorption;
 		return computedBOA;
 	}
 
-	static void treatWater(	const AtmosphereParameters & atmosphereParameters,
+	static void treatWater(	const phsdata::Atmosphere& atmosphere,
 							const std::vector<std::vector<double> >::const_iterator & itWaterResults,
 							AtmosphereComposition & atmosphereComponents) {
 
 		double tWater = 0;
 		const std::vector<double> & rowWater = *itWaterResults;
-		if (!atmosphereParameters.userDefinedWaterIsLowerThanFirstDBValue) {
-			tWater = rowWater.at(1) * atmosphereParameters.userDefinedWaterFactor
-					+ rowWater.at(2) * atmosphereParameters.userDefinedWaterFactorFollowing;
+		if (!atmosphere.userDefinedWaterIsLowerThanFirstDBValue) {
+			tWater = rowWater.at(1) * atmosphere.userDefinedWaterFactor
+					+ rowWater.at(2) * atmosphere.userDefinedWaterFactorFollowing;
 		} else {
 			// Cas particulier d'une valeur < a la 1ere valeur de la DB, on interpole entre 1 et la 1ere valeur de la DB.
-			tWater = 1 * atmosphereParameters.userDefinedWaterFactor + rowWater.at(2) * atmosphereParameters.userDefinedWaterFactorFollowing;
+			tWater = 1 * atmosphere.userDefinedWaterFactor + rowWater.at(2) * atmosphere.userDefinedWaterFactorFollowing;
 		}
 		if (atmosphereComponents.getH2oTransmittanceAbs() > 0) {
 			atmosphereComponents.setGasTransmittanceAbsUpDown(
@@ -1505,7 +1505,7 @@ public:
 	}
 
 	static void computeSpectralTransmittancePerBand(PhaseGeneralParametersDTO & genDTO,
-													const AtmosphereParameters & atmosphereParameters,
+													const phsdata::Atmosphere& atmosphere,
 													AtmosphereComposition & atmospherePerBandMeanValues,
 													const unsigned int & spectralBandIndex,
 													DartDatabaseManager & databaseManager,
@@ -1520,37 +1520,37 @@ public:
 		std::vector<std::vector<std::vector<double> > > aerosolsParametersResult, crossSectionResult; //per type, per lamda, per item (optical properties or altitude)
 		std::vector<std::vector<double> >::const_iterator itWaterResults, itGasModelResults, itAerosolsResults;
 
-		atmospherePerBandMeanValues.initializeAerosolPropertyVector(atmosphereParameters.numberOfAerosol);
-		atmospherePerBandMeanValues.initializeCrossSectionVector(atmosphereParameters.numberOfAbsorbingGas);
+		atmospherePerBandMeanValues.initializeAerosolPropertyVector(atmosphere.numberOfAerosol());
+		atmospherePerBandMeanValues.initializeCrossSectionVector(atmosphere.numberOfAbsorbingGas);
 
 		AtmosphereComposition currentAtmosphereComponents = AtmosphereComposition();
-		currentAtmosphereComponents.initializeAerosolPropertyVector(atmosphereParameters.numberOfAerosol);
-		currentAtmosphereComponents.initializeCrossSectionVector(atmosphereParameters.numberOfAbsorbingGas);
+		currentAtmosphereComponents.initializeAerosolPropertyVector(atmosphere.numberOfAerosol());
+		currentAtmosphereComponents.initializeCrossSectionVector(atmosphere.numberOfAbsorbingGas);
 		AtmosphereComposition previousAtmosphereComponents(currentAtmosphereComponents);
 		AtmosphereComposition beginBandAtmosphereComponents(currentAtmosphereComponents);
 		AtmosphereComposition endBandAtmosphereComponents(currentAtmosphereComponents);
 
-		for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
-			PhaseDatabaseDAO::readAtmosphericParametersPerBand(databaseManager, atmosphereParameters.aerosolsModelName[i],
+		for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
+			PhaseDatabaseDAO::readAtmosphericParametersPerBand(databaseManager, atmosphere.aerosols[i].aerosolsModelName,
 				AtmosphericDatabaseStructure::getAtmosphericTableType(AtmosphericDatabaseStructure::AEROSOLS_MODEL),
 				_userSpectralBands[spectralBandIndex], aerosolsParametersResultPerAerosol);
 			aerosolsParametersResult.push_back(aerosolsParametersResultPerAerosol);
 		}
-		PhaseDatabaseDAO::readAtmosphericParametersPerBand(databaseManager, atmosphereParameters.gasModelName,
+		PhaseDatabaseDAO::readAtmosphericParametersPerBand(databaseManager, atmosphere.gasModelName,
 			AtmosphericDatabaseStructure::getAtmosphericTableType(AtmosphericDatabaseStructure::GAS_MODEL), _userSpectralBands[spectralBandIndex],
 			gasModelResult);
 
-		CrossSectionDatabaseDAO::readAtmosphericParametersPerBand(_croSecDBmanager, atmosphereParameters.gasModelName,
+		CrossSectionDatabaseDAO::readAtmosphericParametersPerBand(_croSecDBmanager, atmosphere.gasModelName,
 			_userSpectralBands[spectralBandIndex].lowerLambdaValue, _userSpectralBands[spectralBandIndex].upperLambdaValue, crossSectionResult);
 
 		// Si on n'utilise pas la DB solar_constant, on ne peut pas resampling la DB atmosphere dessus ...
 		if (PhaseProperty::getIrradianceFromDatabaseComputationMethod() == 0) {
-			for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
+			for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
 				resamplingDatabadeAtmophericValues(spectralBandIndex, aerosolsParametersResult[i]);
 			}
 
 			resamplingDatabadeAtmophericValues(spectralBandIndex, gasModelResult);
-			for (int i = 0; i < atmosphereParameters.numberOfAbsorbingGas; i++) {
+			for (int i = 0; i < atmosphere.numberOfAbsorbingGas; i++) {
 				resamplingDatabadeAtmophericValues(spectralBandIndex, crossSectionResult[i]);
 			}
 			// Verification si l'echantillonage des bandes spectrales est correct.
@@ -1564,14 +1564,14 @@ public:
 		// wavelength number of gas and cross section within one user-defined band maybe different
 		// (cross-secion introduced only in TIR domain)
 		if (PhaseProperty::getIrradianceFromDatabaseComputationMethod() != 0) {
-			for (int i = 0; i < atmosphereParameters.numberOfAbsorbingGas; i++){
+			for (int i = 0; i < atmosphere.numberOfAbsorbingGas; i++){
 				resamplingDatabaseAtmophericValuesWithGasDatabase(gasModelResult, crossSectionResult[i]);
 			}
 		}
 
 		// Lecture & resempling de la table h2o dans la DB atmosphere (_gh2o) pour un modele de gas donne
-		if (atmosphereParameters.h2oAmountCkeckbox) {
-			PhaseDatabaseDAO::readAtmosphericParametersPerBand(databaseManager, atmosphereParameters.gasModelName,
+		if (atmosphere.precipitableWaterAmountCkeckbox) {
+			PhaseDatabaseDAO::readAtmosphericParametersPerBand(databaseManager, atmosphere.gasModelName,
 				AtmosphericDatabaseStructure::getAtmosphericTableType(AtmosphericDatabaseStructure::WATER), _userSpectralBands[spectralBandIndex],
 				waterResult);
 			// Si on n'utilise pas la DB solar_constant, on ne peut pas resampling la DB dessus ...
@@ -1593,11 +1593,11 @@ public:
 			std::vector<std::vector<double> > rowAerosols;
 			std::vector<std::vector<double> > rowCroSec;
 
-			for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
+			for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
 				rowAerosols.push_back((aerosolsParametersResult[i][iterator]));
 			}
 
-			for (int i = 0; i < atmosphereParameters.numberOfAbsorbingGas; i++) {
+			for (int i = 0; i < atmosphere.numberOfAbsorbingGas; i++) {
 				rowCroSec.push_back((crossSectionResult[i][iterator]));
 			}
 
@@ -1608,15 +1608,15 @@ public:
 				//cout << "   -> compute1 begin  " <<iterator<< endl;
 				beginBandWavelength = firstAerosols.at(0);
 				currentWavelength = beginBandWavelength;
-				beginBandAtmosphereComponents.setAtmosphericComponentsFromDatabase(rowAerosols, rowGas, rowCroSec, atmosphereParameters);
+				beginBandAtmosphereComponents.setAtmosphericComponentsFromDatabase(rowAerosols, rowGas, rowCroSec, atmosphere);
 
 				computeTotalGasTransmittanceForAbsoption(beginBandAtmosphereComponents);
 
-				computeComplementaryAtmosphereParameters(beginBandAtmosphereComponents, atmosphereParameters.muPrimeGaz,
-					atmosphereParameters.muPrimeAerosols, atmosphereParameters.gas_u, atmosphereParameters.aerosols_u);
+				computeComplementaryAtmosphereParameters(beginBandAtmosphereComponents, atmosphere.muPrimeGaz,
+					atmosphere.muPrimeAerosols, atmosphere.gas_u, atmosphere.aerosols_u);
 
-				if (atmosphereParameters.h2oAmountCkeckbox) {
-					treatWater(atmosphereParameters, itWaterResults, beginBandAtmosphereComponents);
+				if (atmosphere.precipitableWaterAmountCkeckbox) {
+					treatWater(atmosphere, itWaterResults, beginBandAtmosphereComponents);
 				}
 				//cout << "   -> compute1 end  " <<iterator<< endl;
 
@@ -1625,15 +1625,15 @@ public:
 				//cout << "   -> compute2 begin  " <<iterator<< endl;
 				currentWavelength = firstAerosols.at(0);
 
-				currentAtmosphereComponents.setAtmosphericComponentsFromDatabase(rowAerosols, rowGas, rowCroSec, atmosphereParameters);
+				currentAtmosphereComponents.setAtmosphericComponentsFromDatabase(rowAerosols, rowGas, rowCroSec, atmosphere);
 
 				computeTotalGasTransmittanceForAbsoption(currentAtmosphereComponents);
 
-				computeComplementaryAtmosphereParameters(currentAtmosphereComponents, atmosphereParameters.muPrimeGaz,
-					atmosphereParameters.muPrimeAerosols, atmosphereParameters.gas_u, atmosphereParameters.aerosols_u);
+				computeComplementaryAtmosphereParameters(currentAtmosphereComponents, atmosphere.muPrimeGaz,
+					atmosphere.muPrimeAerosols, atmosphere.gas_u, atmosphere.aerosols_u);
 
-				if (atmosphereParameters.h2oAmountCkeckbox) {
-					treatWater(atmosphereParameters, itWaterResults, currentAtmosphereComponents);
+				if (atmosphere.precipitableWaterAmountCkeckbox) {
+					treatWater(atmosphere, itWaterResults, currentAtmosphereComponents);
 				}
 
 				// as the wavelengths and the associated spectral values are alreay resampled, I think:
@@ -1646,15 +1646,15 @@ public:
 
 				computeTotalGasTransmittanceForAbsoption(previousAtmosphereComponents);
 
-				computeComplementaryAtmosphereParameters(previousAtmosphereComponents, atmosphereParameters.muPrimeGaz,
-					atmosphereParameters.muPrimeAerosols, atmosphereParameters.gas_u, atmosphereParameters.aerosols_u);
+				computeComplementaryAtmosphereParameters(previousAtmosphereComponents, atmosphere.muPrimeGaz,
+					atmosphere.muPrimeAerosols, atmosphere.gas_u, atmosphere.aerosols_u);
 
 				if (!_isComputedIrradianceBottomOfAtmosphereCheck && _irradianceFromDatabaseComputationMethod != 1) {
 					_solarIrradianceValues[spectralBandIndex].irradianceBottomOfAtmosphereVector[0] = computeBOA(
 						_solarIrradianceValues[spectralBandIndex].skylVector[0],
 						_solarIrradianceValues[spectralBandIndex].temperatureAtmosphereAbsorptionVector[0],
 						_solarIrradianceValues[spectralBandIndex].irradianceTopOfAtmosphereVector[0], previousAtmosphereComponents,
-						atmosphereParameters);
+						atmosphere);
 					_solarIrradianceValues[spectralBandIndex].skylVector[0] *= _solarIrradianceValues[spectralBandIndex].irradianceBottomOfAtmosphereVector[0];
 					_solarIrradianceValues[spectralBandIndex].irradianceForPonderationVector[0] =
 							_solarIrradianceValues[spectralBandIndex].irradianceBottomOfAtmosphereVector[0];
@@ -1673,15 +1673,15 @@ public:
 
 				endBandWavelength = firstAerosols.at(0);
 
-				endBandAtmosphereComponents.setAtmosphericComponentsFromDatabase(rowAerosols, rowGas, rowCroSec, atmosphereParameters);
+				endBandAtmosphereComponents.setAtmosphericComponentsFromDatabase(rowAerosols, rowGas, rowCroSec, atmosphere);
 
 				computeTotalGasTransmittanceForAbsoption(endBandAtmosphereComponents);
 
-				computeComplementaryAtmosphereParameters(endBandAtmosphereComponents, atmosphereParameters.muPrimeGaz,
-					atmosphereParameters.muPrimeAerosols, atmosphereParameters.gas_u, atmosphereParameters.aerosols_u);
+				computeComplementaryAtmosphereParameters(endBandAtmosphereComponents, atmosphere.muPrimeGaz,
+					atmosphere.muPrimeAerosols, atmosphere.gas_u, atmosphere.aerosols_u);
 
-				if (atmosphereParameters.h2oAmountCkeckbox) {
-					treatWater(atmosphereParameters, itWaterResults, endBandAtmosphereComponents);
+				if (atmosphere.precipitableWaterAmountCkeckbox) {
+					treatWater(atmosphere, itWaterResults, endBandAtmosphereComponents);
 				}
 
 				if (previousWavelength != 0) {
@@ -1696,19 +1696,19 @@ public:
 
 				currentWavelength = _userSpectralBands[spectralBandIndex].upperLambdaValue;
 				computeTotalGasTransmittanceForAbsoption(currentAtmosphereComponents);
-				computeComplementaryAtmosphereParameters(currentAtmosphereComponents, atmosphereParameters.muPrimeGaz,
-					atmosphereParameters.muPrimeAerosols, atmosphereParameters.gas_u, atmosphereParameters.aerosols_u);
+				computeComplementaryAtmosphereParameters(currentAtmosphereComponents, atmosphere.muPrimeGaz,
+					atmosphere.muPrimeAerosols, atmosphere.gas_u, atmosphere.aerosols_u);
 			}
 
 			if (iterator != _solarIrradianceValues[spectralBandIndex].numberOfGasSpectralValue - 1 && iterator != 0 && iterator != 1) {
 
 				currentWavelength = firstAerosols.at(0);
-				currentAtmosphereComponents.setAtmosphericComponentsFromDatabase(rowAerosols, rowGas, rowCroSec, atmosphereParameters);
+				currentAtmosphereComponents.setAtmosphericComponentsFromDatabase(rowAerosols, rowGas, rowCroSec, atmosphere);
 				computeTotalGasTransmittanceForAbsoption(currentAtmosphereComponents);
-				computeComplementaryAtmosphereParameters(currentAtmosphereComponents, atmosphereParameters.muPrimeGaz,
-					atmosphereParameters.muPrimeAerosols, atmosphereParameters.gas_u, atmosphereParameters.aerosols_u);
-				if (atmosphereParameters.h2oAmountCkeckbox) {
-					treatWater(atmosphereParameters, itWaterResults, currentAtmosphereComponents);
+				computeComplementaryAtmosphereParameters(currentAtmosphereComponents, atmosphere.muPrimeGaz,
+					atmosphere.muPrimeAerosols, atmosphere.gas_u, atmosphere.aerosols_u);
+				if (atmosphere.precipitableWaterAmountCkeckbox) {
+					treatWater(atmosphere, itWaterResults, currentAtmosphereComponents);
 				}
 			}
 
@@ -1723,7 +1723,7 @@ public:
 						_solarIrradianceValues[spectralBandIndex].skylVector[iterator],
 						_solarIrradianceValues[spectralBandIndex].temperatureAtmosphereAbsorptionVector[iterator],
 						_solarIrradianceValues[spectralBandIndex].irradianceTopOfAtmosphereVector[iterator], currentAtmosphereComponents,
-						atmosphereParameters);
+						atmosphere);
 					_solarIrradianceValues[spectralBandIndex].skylVector[iterator] *= _solarIrradianceValues[spectralBandIndex].irradianceBottomOfAtmosphereVector[iterator];
 					_solarIrradianceValues[spectralBandIndex].irradianceForPonderationVector[iterator] =
 							_solarIrradianceValues[spectralBandIndex].irradianceBottomOfAtmosphereVector[iterator];
@@ -1741,7 +1741,7 @@ public:
 			previousAtmosphereComponents = currentAtmosphereComponents;
 			previousWavelength = currentWavelength;
 
-			if (atmosphereParameters.h2oAmountCkeckbox) {
+			if (atmosphere.precipitableWaterAmountCkeckbox) {
 				++itWaterResults;
 			}
 		}
@@ -1749,8 +1749,8 @@ public:
 		if (iterator == 1) {
 			atmospherePerBandMeanValues = beginBandAtmosphereComponents;
 			computeTotalGasTransmittanceForAbsoption(atmospherePerBandMeanValues);
-			computeComplementaryAtmosphereParameters(atmospherePerBandMeanValues, atmosphereParameters.muPrimeGaz,
-				atmosphereParameters.muPrimeAerosols, atmosphereParameters.gas_u, atmosphereParameters.aerosols_u);
+			computeComplementaryAtmosphereParameters(atmospherePerBandMeanValues, atmosphere.muPrimeGaz,
+				atmosphere.muPrimeAerosols, atmosphere.gas_u, atmosphere.aerosols_u);
 		} else if (iterator == 2
 				|| _userSpectralBands[spectralBandIndex].upperLambdaValue == _userSpectralBands[spectralBandIndex].lowerLambdaValue) {
 			for (int i = 0; i < AtmosphereComposition::NUMBER_OF_ATMOSPHERE_MOLECULE_COMPONENTS; ++i) {
@@ -1760,14 +1760,14 @@ public:
 									+ currentAtmosphereComponents.getAtmosphereComponentPerIndex(i)));
 			}
 
-			for (int i = 0; i < atmosphereParameters.numberOfAbsorbingGas; i++) {
+			for (int i = 0; i < atmosphere.numberOfAbsorbingGas; i++) {
 				for (int j = 0; j < 36; j++) {
 					atmospherePerBandMeanValues.setCroSec(i, j,
 						0.5 * (previousAtmosphereComponents.getCroSecPerIndex(i, j) + currentAtmosphereComponents.getCroSecPerIndex(i, j)));
 				}
 			}
 
-			for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
+			for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
 				atmospherePerBandMeanValues.setAerosolOpticalDepthPerIndex(i,
 					0.5 * (previousAtmosphereComponents.getAerosolOpticalDepth(i) + currentAtmosphereComponents.getAerosolOpticalDepth(i)));
 				atmospherePerBandMeanValues.setAerosolSingleScatteringAlbedoPerIndex(i,
@@ -1777,8 +1777,8 @@ public:
 			}
 			computeTotalGasTransmittanceForAbsoption(atmospherePerBandMeanValues);
 
-			computeComplementaryAtmosphereParameters(atmospherePerBandMeanValues, atmosphereParameters.muPrimeGaz,
-				atmosphereParameters.muPrimeAerosols, atmosphereParameters.gas_u, atmosphereParameters.aerosols_u);
+			computeComplementaryAtmosphereParameters(atmospherePerBandMeanValues, atmosphere.muPrimeGaz,
+				atmosphere.muPrimeAerosols, atmosphere.gas_u, atmosphere.aerosols_u);
 
 		} else {
 
@@ -1793,8 +1793,8 @@ public:
 
 			computeTotalGasTransmittanceForAbsoption(atmospherePerBandMeanValues);
 
-			computeComplementaryAtmosphereParameters(atmospherePerBandMeanValues, atmosphereParameters.muPrimeGaz,
-				atmosphereParameters.muPrimeAerosols, atmosphereParameters.gas_u, atmosphereParameters.aerosols_u);
+			computeComplementaryAtmosphereParameters(atmospherePerBandMeanValues, atmosphere.muPrimeGaz,
+				atmosphere.muPrimeAerosols, atmosphere.gas_u, atmosphere.aerosols_u);
 
 		}
 //		cout<<"iter = "<<iterator<<"\t meanValue_co2 = "<<atmospherePerBandMeanValues.getCo2TransmittanceAbs()<<"\t od = "<<-log(atmospherePerBandMeanValues.getCo2TransmittanceAbs())<<"\t total = "<<
@@ -1806,12 +1806,12 @@ public:
 				_solarIrradianceValues[spectralBandIndex].meanIrradianceBottomOfAtmosphere = computeBOA(
 					_solarIrradianceValues[spectralBandIndex].meanSKYL,
 					_solarIrradianceValues[spectralBandIndex].temperatureAtmosphereAbsorption,_solarIrradianceValues[spectralBandIndex].meanIrradianceTopOfAtmosphere,
-					atmospherePerBandMeanValues, atmosphereParameters);
+					atmospherePerBandMeanValues, atmosphere);
 			} else if (_irradianceFromDatabaseComputationMethod == 2) {
 				_solarIrradianceValues[spectralBandIndex].meanIrradianceBottomOfAtmosphere = computeBOA(
 					_solarIrradianceValues[spectralBandIndex].meanSKYL,
 					_solarIrradianceValues[spectralBandIndex].temperatureAtmosphereAbsorption, getMeanIrradianceTopOfAtmosphere(spectralBandIndex),
-					atmospherePerBandMeanValues, atmosphereParameters);
+					atmospherePerBandMeanValues, atmosphere);
 			} else if (!_isComputedIrradianceBottomOfAtmosphereCheck) {
 				_solarIrradianceValues[spectralBandIndex].meanIrradianceBottomOfAtmosphere = computeMeanIrradianceWithTrapezoidalMethode(
 					spectralBandIndex, _solarIrradianceValues[spectralBandIndex].irradianceSpectralWavelengthVector,
@@ -1828,13 +1828,13 @@ public:
 	}
 
 	static void computeSpectralTransmittancePerThread(	PhaseGeneralParametersDTO & genDTO,
-														const AtmosphereParameters & atmosphereParameters,
+														const phsdata::Atmosphere& atmosphere,
 														std::vector<AtmosphereComposition> & atmospherePerBandMeanValues,
 														const std::string & databasePath,
 														const unsigned int & threadNumber) {
 		unsigned int spectralBandIndex = 0;
 		session currentSession;
-		std::string completeNameDatabase = databasePath + atmosphereParameters.databaseName;
+		std::string completeNameDatabase = databasePath + atmosphere.databaseName;
 		DartDatabaseManager databaseManager(completeNameDatabase);
 		DartDatabaseManager _croSecDBmanager(DartEnv::getDatabasePath("equivalent_cross_section.db") + "equivalent_cross_section.db");
 		if (databaseManager.connectDatabase() and _croSecDBmanager.connectDatabase()) {
@@ -1842,7 +1842,7 @@ public:
 
 				spectralBandIndex = threadNumber + _numberOfThreads * i;
 				atmospherePerBandMeanValues[spectralBandIndex] = AtmosphereComposition();
-				computeSpectralTransmittancePerBand(genDTO, atmosphereParameters, atmospherePerBandMeanValues[spectralBandIndex], spectralBandIndex,
+				computeSpectralTransmittancePerBand(genDTO, atmosphere, atmospherePerBandMeanValues[spectralBandIndex], spectralBandIndex,
 					databaseManager, _croSecDBmanager);
 			}
 			databaseManager.deconnectDatabase();
@@ -1864,27 +1864,27 @@ public:
 	}
 
 	static void computeSpectralTransmittance(	PhaseGeneralParametersDTO & genDTO,
-												AtmosphereParameters & atmosphereParameters,
+												phsdata::Atmosphere& atmosphere,
 												std::vector<AtmosphereComposition> & atmospherePerBandMeanValues,
 												const vector<DirectionCartesienne> & listDirections) {
 
-		atmosphereParameters.mus = fabs(cos(_sunZenithAngleInRadians));
-		atmosphereParameters.muPrimeGaz = computeMuPrime(atmosphereParameters.sceneAltitude, atmosphereParameters.gasScaleFactor,
-			atmosphereParameters.mus);
-		atmosphereParameters.muPrimeAerosols = computeMuPrime(atmosphereParameters.sceneAltitude, atmosphereParameters.aerosolScaleFactor,
-			atmosphereParameters.mus);
-		atmosphereParameters.mPrimeGaz = exp(-atmosphereParameters.sceneAltitude / atmosphereParameters.gasScaleFactor)
-				/ atmosphereParameters.muPrimeGaz;
-		atmosphereParameters.mPrimeAerosols = exp(-atmosphereParameters.sceneAltitude / atmosphereParameters.aerosolScaleFactor)
-				/ atmosphereParameters.muPrimeAerosols;
-		std::string databasePath = DartEnv::getDatabasePath(atmosphereParameters.databaseName);
+		atmosphere.mus = fabs(cos(_sunZenithAngleInRadians));
+		atmosphere.muPrimeGaz = computeMuPrime(atmosphere.sceneAltitude, atmosphere.gasScaleFactor,
+			atmosphere.mus);
+		atmosphere.muPrimeAerosols = computeMuPrime(atmosphere.sceneAltitude, atmosphere.aerosolScaleFactor,
+			atmosphere.mus);
+		atmosphere.mPrimeGaz = exp(-atmosphere.sceneAltitude / atmosphere.gasScaleFactor)
+				/ atmosphere.muPrimeGaz;
+		atmosphere.mPrimeAerosols = exp(-atmosphere.sceneAltitude / atmosphere.aerosolScaleFactor)
+				/ atmosphere.muPrimeAerosols;
+		std::string databasePath = DartEnv::getDatabasePath(atmosphere.databaseName);
 
-		computeMPrimeGasAndAerosolsForAnalyticalTemperature(atmosphereParameters, listDirections);
+		computeMPrimeGasAndAerosolsForAnalyticalTemperature(atmosphere, listDirections);
 
 		boost::thread_group spectralTransmittanceThreads;
-		//cout << "   -> number of aerosol transmi  " <<atmosphereParameters.numberOfAerosol<< endl;
+		//cout << "   -> number of aerosol transmi  " <<atmosphere.numberOfAerosol()<< endl;
 		for (unsigned int threadNumber = 0; threadNumber < _numberOfThreads; threadNumber++) {
-			boost::thread *t = new boost::thread(computeSpectralTransmittancePerThread, boost::ref(genDTO), atmosphereParameters,
+			boost::thread *t = new boost::thread(computeSpectralTransmittancePerThread, boost::ref(genDTO), boost::cref(atmosphere),
 				boost::ref(atmospherePerBandMeanValues), databasePath, threadNumber);
 			spectralTransmittanceThreads.add_thread(t);
 		}
@@ -1896,21 +1896,21 @@ public:
 	/**
 	 * Compute mprimeGas & mprimeAerosol for each theta directions in order to be used for analytical temperature factor (mode T & RT)
 	 */
-	static void computeMPrimeGasAndAerosolsForAnalyticalTemperature(	AtmosphereParameters& atmosphereParameters,
+	static void computeMPrimeGasAndAerosolsForAnalyticalTemperature(	phsdata::Atmosphere& atmosphere,
 																		const std::vector<DirectionCartesienne> & listDirections)
 	{
 		double mus = 0, muPrimeGaz = 0, muPrimeAerosols = 0, mPrimeGaz = 0, mPrimeAerosols = 0;
-		atmosphereParameters.mPrimeGazPerDirection.resize(90, 1.);
-		atmosphereParameters.mPrimeAerosolsPerDirection.resize(90, 1.);
+		atmosphere.mPrimeGazPerDirection.resize(90, 1.);
+		atmosphere.mPrimeAerosolsPerDirection.resize(90, 1.);
 		for (unsigned int thetaDir = 0; thetaDir < 90; thetaDir++)
 		{
 			mus = fabs(cos(deg2rad(thetaDir)));
-			muPrimeGaz = PhaseProperty::computeMuPrime(atmosphereParameters.sceneAltitude, atmosphereParameters.gasScaleFactor,mus);
-			muPrimeAerosols = PhaseProperty::computeMuPrime(atmosphereParameters.sceneAltitude, atmosphereParameters.aerosolScaleFactor,mus);
-			mPrimeGaz = exp(-atmosphereParameters.sceneAltitude / atmosphereParameters.gasScaleFactor) / muPrimeGaz;
-			mPrimeAerosols = exp(-atmosphereParameters.sceneAltitude / atmosphereParameters.aerosolScaleFactor) / muPrimeAerosols;
-			atmosphereParameters.mPrimeGazPerDirection[thetaDir] = mPrimeGaz;
-			atmosphereParameters.mPrimeAerosolsPerDirection[thetaDir] = mPrimeAerosols;
+			muPrimeGaz = PhaseProperty::computeMuPrime(atmosphere.sceneAltitude, atmosphere.gasScaleFactor,mus);
+			muPrimeAerosols = PhaseProperty::computeMuPrime(atmosphere.sceneAltitude, atmosphere.aerosolScaleFactor,mus);
+			mPrimeGaz = exp(-atmosphere.sceneAltitude / atmosphere.gasScaleFactor) / muPrimeGaz;
+			mPrimeAerosols = exp(-atmosphere.sceneAltitude / atmosphere.aerosolScaleFactor) / muPrimeAerosols;
+			atmosphere.mPrimeGazPerDirection[thetaDir] = mPrimeGaz;
+			atmosphere.mPrimeAerosolsPerDirection[thetaDir] = mPrimeAerosols;
 		}
 	}
 
@@ -1997,44 +1997,44 @@ public:
 			}
 		}
 	}
-	static void saveHenyeyGreensteinParameters(const AtmosphereParameters& atmosphereParameters) {
-		unsigned int numberOfAerosol = atmosphereParameters.numberOfAerosol;
+	static void saveHenyeyGreensteinParameters(const phsdata::Atmosphere& atmosphere) {
+		unsigned int numberOfAerosol = atmosphere.numberOfAerosol();
 		_numberOfAerosols = numberOfAerosol;
 		_parameterForAerosolPhaseFunctionA.resize(numberOfAerosol, vector<double>(_numberOfSpectralBands));
 		_parameterForAerosolPhaseFunctionG1.resize(numberOfAerosol, vector<double>(_numberOfSpectralBands));
 		_parameterForAerosolPhaseFunctionG2.resize(numberOfAerosol, vector<double>(_numberOfSpectralBands));
 		for (unsigned int i = 0; i < numberOfAerosol; i++) {
 			for (unsigned int spectralBandIndex = 0; spectralBandIndex < _numberOfSpectralBands; spectralBandIndex++) {
-				_parameterForAerosolPhaseFunctionA[i][spectralBandIndex] = atmosphereParameters.henleyGreensteinParameters[i].a;
-				_parameterForAerosolPhaseFunctionG1[i][spectralBandIndex] = atmosphereParameters.henleyGreensteinParameters[i].g1;
-				_parameterForAerosolPhaseFunctionG2[i][spectralBandIndex] = atmosphereParameters.henleyGreensteinParameters[i].g2;
+				_parameterForAerosolPhaseFunctionA[i][spectralBandIndex] = atmosphere.henleyGreensteinParameters[i].a;
+				_parameterForAerosolPhaseFunctionG1[i][spectralBandIndex] = atmosphere.henleyGreensteinParameters[i].g1;
+				_parameterForAerosolPhaseFunctionG2[i][spectralBandIndex] = atmosphere.henleyGreensteinParameters[i].g2;
 			}
 		}
 	}
-	static void readHenyeyGreensteinParameters(	AtmosphereParameters & atmosphereParameters,
+	static void readHenyeyGreensteinParameters(	phsdata::Atmosphere& atmosphere,
 												std::vector<std::vector<HenyeyGreensteinParameters> > & henleyGreensteinMeanParameters) {
 		for (unsigned int spectralBandIndex = 0; spectralBandIndex < _numberOfSpectralBands; spectralBandIndex++) {
 
-			initializeHenyeyGreensteinParameters(henleyGreensteinMeanParameters, atmosphereParameters.numberOfAerosol, spectralBandIndex);
+			initializeHenyeyGreensteinParameters(henleyGreensteinMeanParameters, atmosphere.numberOfAerosol(), spectralBandIndex);
 			DartDatabaseManager databaseManager(_atmosphericDatabasePath);
 			if (databaseManager.connectDatabase()) {
 				std::vector<std::vector<std::vector<double> > > hgResults;
 				std::vector<std::vector<double> > hgResultsPerAerosol;
-				for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
+				for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
 
-					PhaseDatabaseDAO::readHgParametersPerBand(databaseManager, atmosphereParameters.hgParametersModelName[i],
+					PhaseDatabaseDAO::readHgParametersPerBand(databaseManager, atmosphere.aerosols[i].hgParametersModelName,
 						AtmosphericDatabaseStructure::getAtmosphericTableType(AtmosphericDatabaseStructure::HG_PARAMETERS),
 						_userSpectralBands[spectralBandIndex], hgResultsPerAerosol);
 					hgResults.push_back(hgResultsPerAerosol);
 //					for(int j = 0; j<hgResultsPerAerosol.size();j++){
-//						cout<<setprecision(8)<<"	aerosol "<<i <<" "<<atmosphereParameters.hgParametersModelName[i]<<": "<<spectralBandIndex<<" "
+//						cout<<setprecision(8)<<"	aerosol "<<i <<" "<<atmosphere.aerosols[i].hgParametersModelName<<": "<<spectralBandIndex<<" "
 //								<<" "<<hgResultsPerAerosol[j][0]<<"\t"<<hgResultsPerAerosol[j][1]<<"\t"<<hgResultsPerAerosol[j][2]
 //								<<"\t"<<hgResultsPerAerosol[j][3]<<endl;
 //					}
 				}
 
 				databaseManager.deconnectDatabase();
-				for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
+				for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
 					std::vector<std::vector<double> > res(hgResults[i]);
 					res.resize(res.size() + 2, res[0]);
 					Interpolation_Trapeze(_userSpectralBands[spectralBandIndex].lowerLambdaValue,
@@ -2047,11 +2047,11 @@ public:
 		}
 	}
 
-	static void readAndProcessGroundH2Oparameters(AtmosphereParameters & atmosphereParameters) {
+	static void readAndProcessGroundH2Oparameters(phsdata::Atmosphere& atmosphere) {
 		DartDatabaseManager databaseManager(_atmosphericDatabasePath);
 		if (databaseManager.connectDatabase()) {
 			std::vector<std::vector<double> > gasParametersResults;
-			PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphereParameters.gasModelName,
+			PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphere.gasModelName,
 				AtmosphericDatabaseStructure::getAtmosphericTableType(AtmosphericDatabaseStructure::WATER_AMOUNT_PARA), gasParametersResults);
 			databaseManager.deconnectDatabase();
 
@@ -2060,16 +2060,16 @@ public:
 				if (row.size() != 6) {
 					cerr << "Inconsistent size at WATER_AMOUNT_PARA" << endl;
 				}
-				atmosphereParameters.ref_amount_H2O_atm_cm = row.at(0);
-				atmosphereParameters.ref_amount_H2O_g_per_cm2 = row.at(1);
-				atmosphereParameters.ref_density_H2O_atm_cm_per_km_0 = row.at(2);
-				atmosphereParameters.ref_density_H2O_atm_cm_per_km_1 = row.at(3);
-				atmosphereParameters.ref_temp_K_0 = row.at(4);
-				atmosphereParameters.ref_temp_K_1 = row.at(5);
+				atmosphere.ref_amount_H2O_atm_cm = row.at(0);
+				atmosphere.ref_amount_H2O_g_per_cm2 = row.at(1);
+				atmosphere.ref_density_H2O_atm_cm_per_km_0 = row.at(2);
+				atmosphere.ref_density_H2O_atm_cm_per_km_1 = row.at(3);
+				atmosphere.ref_temp_K_0 = row.at(4);
+				atmosphere.ref_temp_K_1 = row.at(5);
 			}
 		}
-		if (atmosphereParameters.h2oAmountCkeckbox) {
-			atmosphereParameters.processMulFactorForH2O();
+		if (atmosphere.precipitableWaterAmountCkeckbox) {
+			atmosphere.processMulFactorForH2O();
 		}
 
 	}
@@ -2090,15 +2090,15 @@ public:
 	static void readAndWriteAtmosphereComponentAsNcdfGroup(
 			NcFile& ncFile,
 			vector<AtmosphereComposition>& atmospherePerBandMeanValues,
-			const AtmosphereParameters& atmosphereParameters) {
+			const phsdata::Atmosphere& atmosphere) {
 
 		/** GAS VERTICAL DISTRIBUTION **/
-		std::string table = atmosphereParameters.aerosolCumulativeModelName[0] + "_aECP";
+		std::string table = atmosphere.aerosols[0].aerosolCumulativeModelName + "_aECP";
 		unsigned int nbOfRows = getNumberOfValuesInAllTable(table);
 
 		NcGroup vertDistribGroup = ncFile.addGroup(ATM_GRP_VERTICALDISTRIBUTION);
 
-		NcDim gasAerosolsDimension = ncFile.addDim(ATM_DIM_ROWGASANDAEROSOL, 16+atmosphereParameters.numberOfAerosol);
+		NcDim gasAerosolsDimension = ncFile.addDim(ATM_DIM_ROWGASANDAEROSOL, 16+atmosphere.numberOfAerosol());
 		NcDim layerDimension = ncFile.addDim(ATM_DIM_LAYER, nbOfRows);
 
 		vector<NcDim> vector2d_verticalDistribDimension;
@@ -2114,14 +2114,14 @@ public:
 
 			std::vector<std::vector<double> > resultsPerAerosol;
 			std::vector<std::vector<std::vector<double> > > aerosolResults;
-			for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
-				PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphereParameters.aerosolCumulativeModelName[i],
+			for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
+				PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphere.aerosols[i].aerosolCumulativeModelName,
 					AtmosphericDatabaseStructure::getAtmosphericTableType(AtmosphericDatabaseStructure::AEROSOLS_CUMULATIVE), resultsPerAerosol);
 				aerosolResults.push_back(resultsPerAerosol);
 			}
 
 			std::vector<std::vector<double> > gasResults;
-			PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphereParameters.gasCumulativeModelName,
+			PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphere.gasCumulativeModelName,
 				AtmosphericDatabaseStructure::getAtmosphericTableType(AtmosphericDatabaseStructure::GAS_CUMLULATIVE), gasResults);
 			databaseManager.deconnectDatabase();
 
@@ -2133,7 +2133,7 @@ public:
 				for (int i = 0; i < 16; ++i) {
 					outData[iter][i] = rowGas.at(i);
 				}
-				for (int j = 0; j < atmosphereParameters.numberOfAerosol; j++) {
+				for (int j = 0; j < atmosphere.numberOfAerosol(); j++) {
 					outData[iter][j+16] = aerosolResults[j][iter].at(1);
 				}
 			}
@@ -2142,7 +2142,7 @@ public:
 
 		/** TEMPERATURE VERTICAL DISTRIBUTION **/
 		session currentSession;
-		std::string Table = atmosphereParameters.temperatureModelName + "_gTEMP";
+		std::string Table = atmosphere.temperatureModelName + "_gTEMP";
 		nbOfRows = getNumberOfValuesInAllTable(Table);
 
 		NcDim temperatureAndPressureDimension = ncFile.addDim(ATM_DIM_ALTITUDEFORTEMP, nbOfRows);
@@ -2158,16 +2158,16 @@ public:
 		//DartDatabaseManager databaseManager(_atmosphericDatabasePath);
 		if (databaseManager.connectDatabase()) {
 			std::vector<std::vector<double> > temperatureResults;
-			PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphereParameters.temperatureModelName,
+			PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphere.temperatureModelName,
 				AtmosphericDatabaseStructure::getAtmosphericTableType(AtmosphericDatabaseStructure::TEMPERATURE), temperatureResults);
 
-			double offSetTemp = atmosphereParameters.calculateOffSetDefTemperature();
+			double offSetTemp = atmosphere.calculateOffSetDefTemperature();
 			unsigned int iter = 0;
 			for (std::vector<std::vector<double> >::const_iterator it = temperatureResults.begin(); it != temperatureResults.end(); ++it) {
 				const std::vector<double> & row = *it;
 				outDataTemperatyre[iter][0] = row.at(0);
 				outDataTemperatyre[iter][2] = row.at(2);
-				if (atmosphereParameters.redefTemperature && row.at(0) < 11) {
+				if (atmosphere.redefTemperature && row.at(0) < 11) {
 					outDataTemperatyre[iter][1] = row.at(1)+offSetTemp;
 				} else {
 					outDataTemperatyre[iter][1] = row.at(1);
@@ -2221,13 +2221,13 @@ public:
 #endif // DART_WITH_NETCDF
 
 
-	static void readAndWriteOzone(	AtmosphereParameters & atmosphereParameters,
+	static void readAndWriteOzone(	phsdata::Atmosphere& atmosphere,
 									std::ofstream & out) {
-		std::string table = atmosphereParameters.aerosolCumulativeModelName[0] + "_aECP";
+		std::string table = atmosphere.aerosols[0].aerosolCumulativeModelName + "_aECP";
 		unsigned int nbOfRows = getNumberOfValuesInAllTable(table);
 		out
 				<< "* Vertical Distribution: Altitude(km) ScatGas(-) H2O(atm-cm/km) O3(atm-cm/km) N2(mol/cm2 km) CO2(atm-cm/km) CO(atm-cm/km) CH4(atm-cm/km) N2O(atm-cm/km) O2(atm-cm/km) NH3(atm-cm/km) NO(atm-cm/km) NO2(atm-cm/km) SO2(atm-cm/km) HNO3(atm-cm/km) OtherGas(atm-cm/km)";
-		for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
+		for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
 			out << _space_ << "Aerosol" << i + 1;
 		}
 		out << " (550nm extinction (KM-1)) (nb layers)*" << _space_ << nbOfRows << endl;
@@ -2237,14 +2237,14 @@ public:
 
 			std::vector<std::vector<double> > resultsPerAerosol;
 			std::vector<std::vector<std::vector<double> > > aerosolResults;
-			for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
-				PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphereParameters.aerosolCumulativeModelName[i],
+			for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
+				PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphere.aerosols[i].aerosolCumulativeModelName,
 					AtmosphericDatabaseStructure::getAtmosphericTableType(AtmosphericDatabaseStructure::AEROSOLS_CUMULATIVE), resultsPerAerosol);
 				aerosolResults.push_back(resultsPerAerosol);
 			}
 
 			std::vector<std::vector<double> > gasResults;
-			PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphereParameters.gasCumulativeModelName,
+			PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphere.gasCumulativeModelName,
 				AtmosphericDatabaseStructure::getAtmosphericTableType(AtmosphericDatabaseStructure::GAS_CUMLULATIVE), gasResults);
 			databaseManager.deconnectDatabase();
 
@@ -2258,7 +2258,7 @@ public:
 						<< _space_ << rowGas.at(5) << _space_ << rowGas.at(6) << _space_ << rowGas.at(7) << _space_ << rowGas.at(8) << _space_
 						<< rowGas.at(9) << _space_ << rowGas.at(10) << _space_ << rowGas.at(11) << _space_ << rowGas.at(12) << _space_
 						<< rowGas.at(13) << _space_ << rowGas.at(14) << _space_ << rowGas.at(15);  //<< _space_<< rowAerosols.at(1) << endl;
-				for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
+				for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
 					out << _space_ << aerosolResults[i][iter].at(1);
 				}
 				out << endl;
@@ -2290,22 +2290,22 @@ public:
 		}
 	}
 
-	static void readAndWriteTemperature(AtmosphereParameters & atmosphereParameters,
+	static void readAndWriteTemperature(phsdata::Atmosphere& atmosphere,
 									std::ofstream & out) {
 		session currentSession;
-		std::string Table = atmosphereParameters.temperatureModelName + "_gTEMP";
+		std::string Table = atmosphere.temperatureModelName + "_gTEMP";
 		unsigned int nbOfRows = getNumberOfValuesInAllTable(Table);
 		out << "* Vertical Distribution: height(km) temperature(K) pressure(mb) " << _tab_ << "*" << _space_ << nbOfRows << endl;
 		DartDatabaseManager databaseManager(_atmosphericDatabasePath);
 		if (databaseManager.connectDatabase()) {
 			std::vector<std::vector<double> > temperatureResults;
-			PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphereParameters.temperatureModelName,
+			PhaseDatabaseDAO::readAtmosphericParameters(databaseManager, atmosphere.temperatureModelName,
 				AtmosphericDatabaseStructure::getAtmosphericTableType(AtmosphericDatabaseStructure::TEMPERATURE), temperatureResults);
-			double offSetTemp = atmosphereParameters.calculateOffSetDefTemperature();
+			double offSetTemp = atmosphere.calculateOffSetDefTemperature();
 
 			for (std::vector<std::vector<double> >::const_iterator it = temperatureResults.begin(); it != temperatureResults.end(); ++it) {
 				const std::vector<double> & row = *it;
-				if (atmosphereParameters.redefTemperature && row.at(0) < 11) {
+				if (atmosphere.redefTemperature && row.at(0) < 11) {
 					out << row.at(0) << _space_ << row.at(1) + offSetTemp << _space_ << row.at(2) << endl;
 				} else {
 					out << row.at(0) << _space_ << row.at(1) << _space_ << row.at(2) << endl;

@@ -197,18 +197,18 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 							std::ofstream & outCoeffSpecProperties,
 							int& dayOfTheYear);
 void executeAtmosphereWithDatabase(	PhaseGeneralParametersDTO & genDTO,
-									AtmosphereParameters& atmosphereParameters,
+									phsdata::Atmosphere& atmosphere,
 									AirPhaseFunction & moleculeAFP,
 									vector<AirPhaseFunction> & aerosolAFP,
 									const vector<DirectionCartesienne> & listDirections);
 
 
 #ifdef DART_WITH_NETCDF
-void writeAtmosphereNcWithDatabase(	const AtmosphereParameters& atmosphereParameters,
+void writeAtmosphereNcWithDatabase(	const phsdata::Atmosphere& atmosphere,
 		vector<AtmosphereComposition>& atmospherePerBandMeanValues,
 		const std::vector<std::vector<HenyeyGreensteinParameters> > &henleyGreensteinMeanParameters);
 
-void executeAtmosphereNcWithoutDatabase(	AtmosphereParameters& atmosphereParameters,
+void executeAtmosphereNcWithoutDatabase(	phsdata::Atmosphere& atmosphere,
 										AirPhaseFunction & moleculeAFP,
 										AirPhaseFunction & aerosolAFP,
 										const vector<DirectionCartesienne> & listDirections);

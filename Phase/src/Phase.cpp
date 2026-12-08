@@ -944,27 +944,6 @@ double numberOfAngularSectors(	const vector<DirectionCartesienne> & listDirectio
  subroutine rajoutee par Thierry Dallest, Juin 2001
  */
 
-void setDefaultAtmosphereParameters(AtmosphereParameters& atmosphereParameters) {
-	atmosphereParameters.computationMethodTOAtoBOA = 0;
-	atmosphereParameters.numberOfAerosol = 1;
-	atmosphereParameters.mulFactorH2O = 0.0;
-	atmosphereParameters.aerosolScaleFactor = 2000.0;
-	atmosphereParameters.gasOpticalDepthForScattering = 0.0;
-	atmosphereParameters.aerosolOpticalDepthForScattering = 0.0;
-	atmosphereParameters.aerosolSingleScatteringAlbedo = 0.0;
-	atmosphereParameters.henleyGreensteinParameters.resize(1);
-	atmosphereParameters.henleyGreensteinParameters[0].g1 = 0.0;
-	atmosphereParameters.henleyGreensteinParameters[0].g2 = 0.0;
-	atmosphereParameters.henleyGreensteinParameters[0].a = 0.0;
-	atmosphereParameters.gasScaleFactor = 9000.0;
-	atmosphereParameters.gasTotalTransmittanceForAbsoption = 0.0;
-	atmosphereParameters.sensorHeight = 0.0;
-	atmosphereParameters.airInEarthSceneDefinedForRadiativeTransfer = 0;
-	atmosphereParameters.isAtmosphereDatabase = 0;
-	atmosphereParameters.aerosolProfil = 1;
-	atmosphereParameters.minimumNumberOfDivisions = 2;
-}
-
 void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 							PhaseKeyMappingGenerator & pkmg,
 							ofstream & outCoeffSpecProperties,
@@ -999,11 +978,6 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 		// LiDAR atmosphere's simulation is only performed with Monte-Carlo mode.
 		genDTO.atmosphereRTmode = 1;
 	}
-	// Legacy adapter for the callees still on AtmosphereParameters (phase 2 migrates
-	// them to phsdata::Atmosphere, see docs/TODO.md).
-	AtmosphereParameters legacyAtmosphereParameters;
-	setDefaultAtmosphereParameters(legacyAtmosphereParameters);
-	PhaseDAO::mapLegacyAtmosphereParameters(genDTO, legacyAtmosphereParameters);
 	PhaseProperty::setIsComputedIrradianceBottomOfAtmosphereCheck(false);
 	bool isAtmosphereDatabaseCheck = false;
 
@@ -1019,7 +993,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 			isAtmosphereDatabaseCheck = true;
 //			if (PhaseProperty::getCalculatorMethod() == 2 || PhaseProperty::getIrradianceFromDatabaseComputationMethod() == 1
 //					|| PhaseProperty::getIrradianceFromDatabaseComputationMethod() == 2) {
-//				PhaseProperty::getIdsInAtmosphericTables0FromGasTable(atmosphereParameters);
+//				PhaseProperty::getIdsInAtmosphericTables0FromGasTable(atmosphere);
 //			} else {
 //				PhaseProperty::getIdsInAtmosphericTablesMultiThread();
 //			}
@@ -1092,7 +1066,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 			if (isAtmosphereDatabaseCheck) {
 				cout << "   -> with database" << endl;
 				cout << "   -> number of aerosol  " << atm.numberOfAerosol() << endl;
-				executeAtmosphereWithDatabase(genDTO, legacyAtmosphereParameters, boaMoleculePhaseFunction, boaAerosolPhaseFunction, listDirections);
+				executeAtmosphereWithDatabase(genDTO, atm, boaMoleculePhaseFunction, boaAerosolPhaseFunction, listDirections);
 
 				if (!atm.fullyPrecomputed
 						&& ((PhaseProperty::getComputationMethodeOfToaToBoa() == 2) || atm.isRadiativeTransfertInBottomAtmosphereDefined)) {
@@ -1116,7 +1090,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 			boaAerosolPhaseFunction.resize(1);
 			cout << "   -> without database" << endl;
 #ifdef DART_WITH_NETCDF
-			executeAtmosphereNcWithoutDatabase(legacyAtmosphereParameters, boaMoleculePhaseFunction, boaAerosolPhaseFunction[0], listDirections, genDTO.solarDirection);
+			executeAtmosphereNcWithoutDatabase(atm, boaMoleculePhaseFunction, boaAerosolPhaseFunction[0], listDirections, genDTO.solarDirection);
 #else
 			cerr << "Atmosphere without database requires a build with DART_WITH_NETCDF enabled" << endl;
 #endif
@@ -1152,7 +1126,7 @@ void processingAtmosphere(	PhaseGeneralParametersDTO & genDTO,
 			fluidWriter.writeLuxCoreMaterial(genDTO, boaMoleculePhaseFunction, nextAirFunctionIndex, nullptr);
 			++nextAirFunctionIndex;
 			genDTO.numberOfAtmosphereAirPhaseFunctions = 1;
-			//atmosphereParameters.numberOfAerosol
+			//atmosphere.numberOfAerosol()
 			for (unsigned int typeindex = 0; typeindex < boaAerosolPhaseFunction.size(); typeindex++) {
 				// Ajouter cles vers index de fonction phase d'air dans BOA
 				outCoeffSpecProperties << pkmg.cleFonctionPhaseAirAerosolsIndice() << nextAirFunctionIndex << endl;
@@ -1341,24 +1315,24 @@ void prepareProspect(PhaseGeneralParametersDTO & genDTO) {
 }
 
 void executeAtmosphereWithDatabase(	PhaseGeneralParametersDTO & genDTO,
-									AtmosphereParameters& atmosphereParameters,
+									phsdata::Atmosphere& atmosphere,
 									AirPhaseFunction & moleculeAFP,
 									vector<AirPhaseFunction> & aerosolAFP,
 									const vector<DirectionCartesienne> & listDirections) {
 
-	PhaseProperty::readAndProcessGroundH2Oparameters(atmosphereParameters);
-	atmosphereParameters.numberOfAbsorbingGas = CrossSectionDatabaseDAO::_molecule.size(); //co2 + h2o + o3 + ch4 + n2o
+	PhaseProperty::readAndProcessGroundH2Oparameters(atmosphere);
+	atmosphere.numberOfAbsorbingGas = CrossSectionDatabaseDAO::_molecule.size(); //co2 + h2o + o3 + ch4 + n2o
 
 	vector<AtmosphereComposition> atmospherePerBandMeanValues(PhaseProperty::getNumberOfSpectralBands());
-	std::vector<std::vector<HenyeyGreensteinParameters> > henleyGreensteinMeanParameters(atmosphereParameters.numberOfAerosol,
+	std::vector<std::vector<HenyeyGreensteinParameters> > henleyGreensteinMeanParameters(atmosphere.numberOfAerosol(),
 		std::vector<HenyeyGreensteinParameters>(PhaseProperty::getNumberOfSpectralBands()));
-	if (atmosphereParameters.h2oAmountCkeckbox) {
-		PhaseProperty::findWaterColumn(atmosphereParameters);
+	if (atmosphere.precipitableWaterAmountCkeckbox) {
+		PhaseProperty::findWaterColumn(atmosphere);
 	}
-	PhaseProperty::readHenyeyGreensteinParameters(atmosphereParameters, henleyGreensteinMeanParameters);
+	PhaseProperty::readHenyeyGreensteinParameters(atmosphere, henleyGreensteinMeanParameters);
 	PhaseProperty::saveHenyeyGreensteinParameters(henleyGreensteinMeanParameters);
-//	PhaseProperty::readGasesParameters(atmosphereParameters);
-	PhaseProperty::computeSpectralTransmittance(genDTO, atmosphereParameters, atmospherePerBandMeanValues, listDirections);
+//	PhaseProperty::readGasesParameters(atmosphere);
+	PhaseProperty::computeSpectralTransmittance(genDTO, atmosphere, atmospherePerBandMeanValues, listDirections);
 	/* Atmosphere in BOA level */
 	AirRayleigh gasAFPLaw;
 	AirHenleyGreenstein aerosolAFPLaw;
@@ -1376,7 +1350,7 @@ void executeAtmosphereWithDatabase(	PhaseGeneralParametersDTO & genDTO,
 	vector<double> sigmas(PhaseProperty::getNumberOfSpectralBands(), 1.);
 	moleculeAFP.setSigmaPerBand(sigmas);
 
-	for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
+	for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
 		AirPhaseFunction singleAerosolAFP;
 		for (unsigned int k = 0; k < PhaseProperty::getNumberOfSpectralBands(); k++) {
 			/* Numbers are currently written in hard code. Possibility of reading them from the database ? */
@@ -1398,14 +1372,14 @@ void executeAtmosphereWithDatabase(	PhaseGeneralParametersDTO & genDTO,
 		singleAerosolAFP.setSigmaPerBand(sigmas);
 		aerosolAFP.push_back(singleAerosolAFP);
 	}
-	atmosphereParameters.numberOfAbsorbingGas = CrossSectionDatabaseDAO::_molecule.size(); //co2 + h2o + o3 + ch4 + n2o
+	atmosphere.numberOfAbsorbingGas = CrossSectionDatabaseDAO::_molecule.size(); //co2 + h2o + o3 + ch4 + n2o
 #ifdef DART_WITH_NETCDF
-	writeAtmosphereNcWithDatabase(atmosphereParameters, atmospherePerBandMeanValues, henleyGreensteinMeanParameters);
+	writeAtmosphereNcWithDatabase(atmosphere, atmospherePerBandMeanValues, henleyGreensteinMeanParameters);
 #endif
 }
 
 #ifdef DART_WITH_NETCDF
-void executeAtmosphereNcWithoutDatabase(	AtmosphereParameters& atmosphereParameters,
+void executeAtmosphereNcWithoutDatabase(	phsdata::Atmosphere& atmosphere,
 											AirPhaseFunction & moleculeAFP,
 											AirPhaseFunction & aerosolAFP,
 											const vector<DirectionCartesienne> & listDirections,
@@ -1416,13 +1390,13 @@ void executeAtmosphereNcWithoutDatabase(	AtmosphereParameters& atmosphereParamet
 	for (unsigned int k = 0; k < PhaseProperty::getNumberOfSpectralBands(); k++) {
 		gasAFPLaw.addCoefficient(CoefficientRayleigh(0.719044332, 0.041274225));
 		aerosolAFPLaw.addCoefficient(
-			CoefficientHenleyGreenstein(atmosphereParameters.henleyGreensteinParameters[0].a, atmosphereParameters.henleyGreensteinParameters[0].g1,
-				atmosphereParameters.henleyGreensteinParameters[0].g2));
+			CoefficientHenleyGreenstein(atmosphere.henleyGreensteinParameters[0].a, atmosphere.henleyGreensteinParameters[0].g1,
+				atmosphere.henleyGreensteinParameters[0].g2));
 	}
-	PhaseProperty::saveHenyeyGreensteinParameters(atmosphereParameters);
+	PhaseProperty::saveHenyeyGreensteinParameters(atmosphere);
 	moleculeAFP.setAirLaw(gasAFPLaw);
 	aerosolAFP.setAirLaw(aerosolAFPLaw);
-	vector<double> aerosolAlbedos(PhaseProperty::getNumberOfSpectralBands(), atmosphereParameters.aerosolSingleScatteringAlbedo);
+	vector<double> aerosolAlbedos(PhaseProperty::getNumberOfSpectralBands(), atmosphere.aerosolAlbedo);
 	aerosolAFP.setAlbedoPerBand(aerosolAlbedos);
 	vector<double> moleculeAlbedos(PhaseProperty::getNumberOfSpectralBands(), 1.);
 	moleculeAFP.setAlbedoPerBand(moleculeAlbedos);
@@ -1438,21 +1412,21 @@ void executeAtmosphereNcWithoutDatabase(	AtmosphereParameters& atmosphereParamet
 
 	atmosphereNcFile.putAtt(ATM_ATT_PROCESSED, ncInt, 1);
 	atmosphereNcFile.putAtt(ATM_ATT_WITHDATABASE, ncInt, 0);
-	atmosphereNcFile.putAtt(ATM_ATT_HEIGHTOFSENSOR, ncInt, atmosphereParameters.sensorHeight);
+	atmosphereNcFile.putAtt(ATM_ATT_HEIGHTOFSENSOR, ncInt, atmosphere.heightOfSensor);
 
-	atmosphereNcFile.putAtt(ATM_ATT_AerosolScaleFactor, ncDouble, atmosphereParameters.aerosolScaleFactor);
-	atmosphereNcFile.putAtt(ATM_ATT_TotalAerosolOpticalDepth, ncDouble, atmosphereParameters.aerosolOpticalDepthForScattering);
-	atmosphereNcFile.putAtt(ATM_ATT_AerosolAlbedo, ncDouble, atmosphereParameters.aerosolSingleScatteringAlbedo);
+	atmosphereNcFile.putAtt(ATM_ATT_AerosolScaleFactor, ncDouble, atmosphere.aerosolScaleFactor);
+	atmosphereNcFile.putAtt(ATM_ATT_TotalAerosolOpticalDepth, ncDouble, atmosphere.aerosolOpticalDepth);
+	atmosphereNcFile.putAtt(ATM_ATT_AerosolAlbedo, ncDouble, atmosphere.aerosolAlbedo);
 
-	atmosphereNcFile.putAtt(ATM_ATT_HgG1, ncDouble, atmosphereParameters.henleyGreensteinParameters[0].g1);
-	atmosphereNcFile.putAtt(ATM_ATT_HgG2, ncDouble, atmosphereParameters.henleyGreensteinParameters[0].g2);
-	atmosphereNcFile.putAtt(ATM_ATT_HgA, ncDouble, atmosphereParameters.henleyGreensteinParameters[0].a);
+	atmosphereNcFile.putAtt(ATM_ATT_HgG1, ncDouble, atmosphere.henleyGreensteinParameters[0].g1);
+	atmosphereNcFile.putAtt(ATM_ATT_HgG2, ncDouble, atmosphere.henleyGreensteinParameters[0].g2);
+	atmosphereNcFile.putAtt(ATM_ATT_HgA, ncDouble, atmosphere.henleyGreensteinParameters[0].a);
 
-	atmosphereNcFile.putAtt(ATM_ATT_GasOpticalDepth, ncDouble, atmosphereParameters.gasOpticalDepthForScattering);
-	atmosphereNcFile.putAtt(ATM_ATT_GasScaleFactor, ncDouble, atmosphereParameters.gasScaleFactor);
-	atmosphereNcFile.putAtt(ATM_ATT_TransmittanceOfGasses, ncDouble, atmosphereParameters.gasTotalTransmittanceForAbsoption);
+	atmosphereNcFile.putAtt(ATM_ATT_GasOpticalDepth, ncDouble, atmosphere.gasOpticalDepthForScattering);
+	atmosphereNcFile.putAtt(ATM_ATT_GasScaleFactor, ncDouble, atmosphere.gasScaleFactor);
+	atmosphereNcFile.putAtt(ATM_ATT_TransmittanceOfGasses, ncDouble, atmosphere.transmittanceOfGases);
 
-	string inputTemperaturesFiles = testFilePath(atmosphereParameters.atmosphereTemperatureFileName, DartEnv::getDatabasePath(atmosphereParameters.atmosphereTemperatureFileName));
+	string inputTemperaturesFiles = testFilePath(atmosphere.atmosphereTemperatureFileName, DartEnv::getDatabasePath(atmosphere.atmosphereTemperatureFileName));
 	ifstream inputDataTemperature;
 	inputDataTemperature.open(inputTemperaturesFiles.c_str());
 	echappeLectureCommentaireFichier(inputDataTemperature, TWO_CHAR);
@@ -1483,24 +1457,24 @@ void executeAtmosphereNcWithoutDatabase(	AtmosphereParameters& atmosphereParamet
 	DartNetcdf::putNetcdfDataFrom2DVector(tempVertDistribData, outDataTemperatyre);
 
 	inputDataTemperature.close();
-	atmosphereParameters.mus = fabs(cos(PhaseProperty::getSunZenithAngleInRadians()));
-	atmosphereParameters.muPrimeGaz = PhaseProperty::computeMuPrime(atmosphereParameters.sceneAltitude, atmosphereParameters.gasScaleFactor,
-		atmosphereParameters.mus);
-	atmosphereParameters.muPrimeAerosols = PhaseProperty::computeMuPrime(atmosphereParameters.sceneAltitude, atmosphereParameters.aerosolScaleFactor,
-		atmosphereParameters.mus);
-	atmosphereParameters.mPrimeGaz = exp(-atmosphereParameters.sceneAltitude / atmosphereParameters.gasScaleFactor) / atmosphereParameters.muPrimeGaz;
-	atmosphereParameters.mPrimeAerosols = exp(-atmosphereParameters.sceneAltitude / atmosphereParameters.aerosolScaleFactor)
-			/ atmosphereParameters.muPrimeAerosols;
+	atmosphere.mus = fabs(cos(PhaseProperty::getSunZenithAngleInRadians()));
+	atmosphere.muPrimeGaz = PhaseProperty::computeMuPrime(atmosphere.sceneAltitude, atmosphere.gasScaleFactor,
+		atmosphere.mus);
+	atmosphere.muPrimeAerosols = PhaseProperty::computeMuPrime(atmosphere.sceneAltitude, atmosphere.aerosolScaleFactor,
+		atmosphere.mus);
+	atmosphere.mPrimeGaz = exp(-atmosphere.sceneAltitude / atmosphere.gasScaleFactor) / atmosphere.muPrimeGaz;
+	atmosphere.mPrimeAerosols = exp(-atmosphere.sceneAltitude / atmosphere.aerosolScaleFactor)
+			/ atmosphere.muPrimeAerosols;
 	double aerosolTransmittanceForAbsoption = exp(
-		-(1 - atmosphereParameters.aerosolSingleScatteringAlbedo) * atmosphereParameters.aerosolOpticalDepthForScattering);
+		-(1 - atmosphere.aerosolAlbedo) * atmosphere.aerosolOpticalDepth);
 	double gasFactorForAnalyticalTransmittance;
 
-	PhaseProperty::computeMPrimeGasAndAerosolsForAnalyticalTemperature(atmosphereParameters, listDirections);
+	PhaseProperty::computeMPrimeGasAndAerosolsForAnalyticalTemperature(atmosphere, listDirections);
 
-	gasFactorForAnalyticalTransmittance = atmosphereParameters.gas_u * atmosphereParameters.gasOpticalDepthForScattering / atmosphereParameters.muPrimeGaz;
+	gasFactorForAnalyticalTransmittance = atmosphere.gas_u * atmosphere.gasOpticalDepthForScattering / atmosphere.muPrimeGaz;
 
-	double aerosolFactorForAnalyticalTransmittance = atmosphereParameters.aerosolOpticalDepthForScattering
-			* atmosphereParameters.aerosolSingleScatteringAlbedo / atmosphereParameters.muPrimeAerosols * atmosphereParameters.aerosols_u;
+	double aerosolFactorForAnalyticalTransmittance = atmosphere.aerosolOpticalDepth
+			* atmosphere.aerosolAlbedo / atmosphere.muPrimeAerosols * atmosphere.aerosols_u;
 	double computedBOA;
 	double computedSKYL = 0.;
 	double temperatureAtmosphereAbsorption = 0.;
@@ -1513,15 +1487,15 @@ void executeAtmosphereNcWithoutDatabase(	AtmosphereParameters& atmosphereParamet
 	atmosphereComposition.setAerosolFactorForAnalyticalTransmittance(vectorAerosolFactorForAnalyticalTransmittance);
 	std::vector<double> vectorAerosolTransmittanceForAbsoption = {aerosolTransmittanceForAbsoption};
 	atmosphereComposition.setAerosolTransmittanceForAbsoption(vectorAerosolTransmittanceForAbsoption);
-	atmosphereComposition.setAerosolOpticalDepthPerIndex(0, atmosphereParameters.aerosolOpticalDepthForScattering);
-	atmosphereComposition.setAerosolSingleScatteringAlbedoPerIndex(0, atmosphereParameters.aerosolSingleScatteringAlbedo);
+	atmosphereComposition.setAerosolOpticalDepthPerIndex(0, atmosphere.aerosolOpticalDepth);
+	atmosphereComposition.setAerosolSingleScatteringAlbedoPerIndex(0, atmosphere.aerosolAlbedo);
 	atmosphereComposition.setGasFactorForAnalyticalTransmittance(gasFactorForAnalyticalTransmittance);
-	atmosphereComposition.setGasTransmittanceForAbsoption(atmosphereParameters.gasTotalTransmittanceForAbsoption);
-	atmosphereComposition.setGasOpticalDepthForScattering(atmosphereParameters.gasOpticalDepthForScattering);
-	atmosphereComposition.setGasTransmittanceForScattering(exp(-atmosphereParameters.gasOpticalDepthForScattering));
+	atmosphereComposition.setGasTransmittanceForAbsoption(atmosphere.transmittanceOfGases);
+	atmosphereComposition.setGasOpticalDepthForScattering(atmosphere.gasOpticalDepthForScattering);
+	atmosphereComposition.setGasTransmittanceForScattering(exp(-atmosphere.gasOpticalDepthForScattering));
 
 	for (unsigned int k = 0; k < PhaseProperty::getNumberOfSpectralBands(); k++) {
-		computedBOA = PhaseProperty::computeBOA(computedSKYL, temperatureAtmosphereAbsorption, PhaseProperty::getMeanIrradianceTopOfAtmosphere(k), atmosphereComposition, atmosphereParameters);
+		computedBOA = PhaseProperty::computeBOA(computedSKYL, temperatureAtmosphereAbsorption, PhaseProperty::getMeanIrradianceTopOfAtmosphere(k), atmosphereComposition, atmosphere);
 		PhaseProperty::setMeanIrradianceBottomOfAtmosphere(k, computedBOA);
 		PhaseProperty::setMeanSKYL(k, computedSKYL);
 	}
@@ -1534,7 +1508,7 @@ void executeAtmosphereNcWithoutDatabase(	AtmosphereParameters& atmosphereParamet
  */
 
 #ifdef DART_WITH_NETCDF
-void writeAtmosphereNcWithDatabase(	const AtmosphereParameters& atmosphereParameters,
+void writeAtmosphereNcWithDatabase(	const phsdata::Atmosphere& atmosphere,
 						vector<AtmosphereComposition>& atmospherePerBandMeanValues,
 						const std::vector<std::vector<HenyeyGreensteinParameters> > &henleyGreensteinMeanParameters) {
 
@@ -1545,7 +1519,7 @@ void writeAtmosphereNcWithDatabase(	const AtmosphereParameters& atmosphereParame
 	NcFile atmosphereNcFile(fileName, NcFile::replace); // Erase the previous file, if exists
 	// 1.A Dimensions declaration
 	NcDim bandDimension = atmosphereNcFile.addDim(ATM_DIM_BAND, PhaseProperty::getNumberOfSpectralBands());
-	NcDim aerosolDimension = atmosphereNcFile.addDim(ATM_DIM_AEROSOL, atmosphereParameters.numberOfAerosol);
+	NcDim aerosolDimension = atmosphereNcFile.addDim(ATM_DIM_AEROSOL, atmosphere.numberOfAerosol());
 	NcDim gasDimension = atmosphereNcFile.addDim(ATM_DIM_Gas, numberOfGases);
 
 	// 1.B Dimensions vectors (Matrixs dimensions)
@@ -1559,36 +1533,36 @@ void writeAtmosphereNcWithDatabase(	const AtmosphereParameters& atmosphereParame
 	// Global attributes
 	atmosphereNcFile.putAtt(ATM_ATT_PROCESSED, ncInt, 1);
 	atmosphereNcFile.putAtt(ATM_ATT_WITHDATABASE, ncInt, 1);
-	atmosphereNcFile.putAtt(ATM_ATT_DATABASENAME, atmosphereParameters.databaseName);
-	atmosphereNcFile.putAtt(ATM_ATT_TYPEOFMODELGAS, atmosphereParameters.gasModelName);
-	atmosphereNcFile.putAtt(ATM_ATT_TYPEOFMODELGASCUM, atmosphereParameters.gasCumulativeModelName);
-	atmosphereNcFile.putAtt(ATM_ATT_TYPEOFMODELGASTEMP, atmosphereParameters.temperatureModelName);
-	atmosphereNcFile.putAtt(ATM_ATT_NBAEROSOLS, ncInt, atmosphereParameters.numberOfAerosol);
+	atmosphereNcFile.putAtt(ATM_ATT_DATABASENAME, atmosphere.databaseName);
+	atmosphereNcFile.putAtt(ATM_ATT_TYPEOFMODELGAS, atmosphere.gasModelName);
+	atmosphereNcFile.putAtt(ATM_ATT_TYPEOFMODELGASCUM, atmosphere.gasCumulativeModelName);
+	atmosphereNcFile.putAtt(ATM_ATT_TYPEOFMODELGASTEMP, atmosphere.temperatureModelName);
+	atmosphereNcFile.putAtt(ATM_ATT_NBAEROSOLS, ncInt, atmosphere.numberOfAerosol());
 
 	ostringstream typeOfModelAerosols;
-	for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
-		typeOfModelAerosols << _space_ << atmosphereParameters.aerosolsModelName[i];
+	for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
+		typeOfModelAerosols << _space_ << atmosphere.aerosols[i].aerosolsModelName;
 	}
 	atmosphereNcFile.putAtt(ATM_ATT_TYPEOFAEROSOLS, typeOfModelAerosols.str());
 
 	ostringstream typeOfModelAerosolsCumulative;
-	for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
-		typeOfModelAerosolsCumulative << _space_ << atmosphereParameters.aerosolCumulativeModelName[i];
+	for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
+		typeOfModelAerosolsCumulative << _space_ << atmosphere.aerosols[i].aerosolCumulativeModelName;
 	}
 	atmosphereNcFile.putAtt(ATM_ATT_TYPEOFAEROSOLSCUM, typeOfModelAerosolsCumulative.str());
 
 	ostringstream typeOfModelHgParam;
-	for (int i = 0; i < atmosphereParameters.numberOfAerosol; i++) {
-		typeOfModelHgParam << _space_ << atmosphereParameters.hgParametersModelName[i];
+	for (int i = 0; i < atmosphere.numberOfAerosol(); i++) {
+		typeOfModelHgParam << _space_ << atmosphere.aerosols[i].hgParametersModelName;
 	}
 	atmosphereNcFile.putAtt(ATM_ATT_TYPEOFHGPARAM, typeOfModelHgParam.str());
 
-	atmosphereNcFile.putAtt(ATM_ATT_PRECIPITABLEWATERCHECK, ncInt, atmosphereParameters.h2oAmountCkeckbox);
-	if (atmosphereParameters.h2oAmountCkeckbox) {
-		atmosphereNcFile.putAtt(ATM_ATT_WaterVapourScaleFactor, ncInt, atmosphereParameters.mulFactorH2O);
+	atmosphereNcFile.putAtt(ATM_ATT_PRECIPITABLEWATERCHECK, ncInt, atmosphere.precipitableWaterAmountCkeckbox);
+	if (atmosphere.precipitableWaterAmountCkeckbox) {
+		atmosphereNcFile.putAtt(ATM_ATT_WaterVapourScaleFactor, ncInt, atmosphere.mulFactorH2O);
 	}
-	atmosphereNcFile.putAtt(ATM_ATT_AEROSOLDISTRIBUTION, ncInt, atmosphereParameters.aerosolProfil);
-	atmosphereNcFile.putAtt(ATM_ATT_HEIGHTOFSENSOR, ncInt, atmosphereParameters.sensorHeight);
+	atmosphereNcFile.putAtt(ATM_ATT_AEROSOLDISTRIBUTION, ncInt, atmosphere.aerosolProfil);
+	atmosphereNcFile.putAtt(ATM_ATT_HEIGHTOFSENSOR, ncInt, atmosphere.heightOfSensor);
 
 	// Spectral sampling
 	NcVar spectralSamplingVar = atmosphereNcFile.addVar(ATM_VAR_SPECTRALSAMPLING, ncDouble, vector1d_BandDimension);
@@ -1618,7 +1592,7 @@ void writeAtmosphereNcWithDatabase(	const AtmosphereParameters& atmosphereParame
 	aData.putAtt(ATM_ATT_Header, "Aerosol(s)");
 
 	for (unsigned int i = 0; i < PhaseProperty::getNumberOfSpectralBands(); i++) {
-		for (int k = 0; k < atmosphereParameters.numberOfAerosol; k++) {
+		for (int k = 0; k < atmosphere.numberOfAerosol(); k++) {
 			g1Out[i][k] = henleyGreensteinMeanParameters[k][i].g1;
 			g2Out[i][k] = henleyGreensteinMeanParameters[k][i].g2;
 			aOut[i][k] = henleyGreensteinMeanParameters[k][i].a;
@@ -1642,7 +1616,7 @@ void writeAtmosphereNcWithDatabase(	const AtmosphereParameters& atmosphereParame
 	std::vector<std::vector<double> > aerosolSingleScatOut(bandDimension.getSize(), std::vector<double>(aerosolDimension.getSize()));
 	aerosolSingleScatVar.putAtt(ATM_ATT_Header, "Aerosols_single_scattering_albedo");
 	for (unsigned int i = 0; i < PhaseProperty::getNumberOfSpectralBands(); i++) {
-		for (int k = 0; k < atmosphereParameters.numberOfAerosol; k++) {
+		for (int k = 0; k < atmosphere.numberOfAerosol(); k++) {
 			totalAODOut[i][k] = atmospherePerBandMeanValues[i].getAerosolOpticalDepth()[k];
 			aerosolSingleScatOut[i][k] = atmospherePerBandMeanValues[i].getAerosolSingleScatteringAlbedo()[k];
 		}
@@ -1681,7 +1655,7 @@ void writeAtmosphereNcWithDatabase(	const AtmosphereParameters& atmosphereParame
 	}
 	DartNetcdf::putNetcdfDataFrom2DVector(totalGasvar, gasOut);
 
-	PhaseProperty::readAndWriteAtmosphereComponentAsNcdfGroup(atmosphereNcFile, atmospherePerBandMeanValues, atmosphereParameters);
+	PhaseProperty::readAndWriteAtmosphereComponentAsNcdfGroup(atmosphereNcFile, atmospherePerBandMeanValues, atmosphere);
 	atmosphereNcFile.close();
 }
 #endif // DART_WITH_NETCDF
