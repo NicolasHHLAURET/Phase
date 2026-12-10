@@ -821,3 +821,13 @@
     from sources.xml IrradianceDatabaseNode (item 51 struct). NOT ported (TODO):
     SpectralDomainTir.temperatureMode (no v6 counterpart), per-material
     TemperatureFile already in phsdata::EmissionMaterials.
+59. DEAD-CODE REMOVAL PASS on PhaseDAO.cpp (this session): deleted the 13 dead
+    v5 surface phase-function readers (readCoeffDiffParametersFor{Lambertian,
+    LambertianXML, Fluspect, SpecularLambertianXML, RPVThetaMaxXML, RPVSpecularXML,
+    HapkeXML, HapkeSpecularXML, Hapke2XML, Hapke2SpecularXML, SpecularXML, RPVXML}
+    and readDirectionalDirectTransmittance, ~365 lines, PhaseDAO.cpp:284-669)
+    plus their declarations in PhaseDAO.hpp. Verified dead by transitive
+    call-graph closure from the 5 external roots (initPhase, closePhase,
+    readPhaseParameters, readIrradianceParameters, readSecondarySourcesOfLight);
+    they only read v5 Coeff_diff.* keys, superseded by the item-49 material
+    writers. PhaseDAO.cpp: ~1000 -> 620 lines, 11 live functions remain.
