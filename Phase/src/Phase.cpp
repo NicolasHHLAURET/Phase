@@ -127,7 +127,7 @@ void executePhase(	string const& fich,
 
 	PhaseGeneralParametersDTO genDTO;
 	DartEnv::initCurrentSimulationPathFromSimulationName(fich);
-	PhaseDAO::initPhase(fromStream);
+	DartSAParameters::initialize(DartEnv::getCurrentSimulationInputPath());
 	PhaseUtils::initStaticVectors();
 	EXIT_IF(!PhaseDAO::readPhaseParameters(genDTO), "");
 	string outputDir = DartEnv::getCurrentSimulationOutputPath() + DartEnv::getSeparator();
@@ -337,7 +337,6 @@ void executePhase(	string const& fich,
 //		outputPhaseDir = outputDir + PhaseUtils::getOutputFolder();
 //		PhaseKeyMappingGenerator::useNodeSolarNoiseSimuSN();
 //		execute_batchPhase(genDTO, fileNameProperty);
-//		PhaseDAO::initPhase(fromStream); //????????????????????????????????????
 //		cout << "- LIDAR Phase Calculation: " << endl;
 //		genDTO.radiativeTransferMethod = PhaseGeneralParametersDTO::LIDAR;
 //		genDTO.useLidarDirection();
@@ -1228,7 +1227,6 @@ void execute_batchPhase(PhaseGeneralParametersDTO & genDTO,
 
 	time(&tEnd);
 	int processingTime = tEnd - tInit;
-	PhaseDAO::closePhase();
 	cout << " - End of phase function generation." << endl;
 	cout << "  -> Processing Time : " << processingTime / 3600 << " hours " << (processingTime % 3600) / 60 << " minutes " << processingTime % 60
 			<< "  seconds" << endl;

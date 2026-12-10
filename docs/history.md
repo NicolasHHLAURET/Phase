@@ -842,3 +842,17 @@
     law defaults mode1->PLANCK / mode2->XML, isThermalEmissionEnabled for modes
     T/T+R), called from readPhaseParameters. The v5->v6 transition of the Phase
     XML readers is now COMPLETE: no v5 keys remain outside PhaseOld/.
+61. initPhase/closePhase REMOVAL (this session): every parse method is now
+    self-contained (DartSAParameters::openFile + terminate): parseAtmosphere
+    (atmosphere.xml), parseSources (sources.xml), parseSceneGeometry
+    (sceneGeometry.xml), parseProducts (products.xml), parseSettings
+    (settings.xml); readMaterials (materials.xml) and parseSpectralBands
+    (spectralBands.xml) already were. initPhase/initXMLs/closePhase are deleted
+    (PhaseDAO.cpp + PhaseDAO.hpp); Phase.cpp calls
+    DartSAParameters::initialize(inputPath) directly instead of initPhase and no
+    longer calls closePhase. The v5-only files coeff_diff.xml / phase.xml /
+    maket.xml / trees.xml / plots.xml are never opened anymore, and the
+    Maket.LatLon.altitude v5 fallback in phsdata::SceneGeometry is dropped (no
+    retro-compatibility; handled by another module). Also noted (item 58
+    follow-up): SpectralDomainTir was dropped entirely in v6 -- temperatures are
+    per scene element only (phsdata::EmissionMaterials).

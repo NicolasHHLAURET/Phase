@@ -8,6 +8,8 @@
 #include "PhaseDAO.hpp"
 
 void PhaseDAO::parseSources(PhaseGeneralParametersDTO & genDTO) {
+	DartSAParameters::openFile("sources.xml");
 	if (DartSAParameters::exists("Sources"))
 		genDTO._sources.loadFromParameters("Sources");
+	DartSAParameters::terminate();
 }

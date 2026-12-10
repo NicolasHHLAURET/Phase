@@ -71,13 +71,10 @@ public:
 	/**
 	 * Permet de ne faire qu'une seule initialisation des fichiers pour ceux que l'on ouvre plusieurs fois.
 	 */
-	static void initPhase(bool fromStream = false);
-	static void initXMLs(bool fromStream = false);
 
 	/**
 	 * Permet de ne faire qu'une seule fermeture des fichiers pour ceux que l'on ouvre plusieurs fois.
 	 */
-	static void closePhase();
 
 
 	static void readMaterials(PhaseGeneralParametersDTO & genDTO);

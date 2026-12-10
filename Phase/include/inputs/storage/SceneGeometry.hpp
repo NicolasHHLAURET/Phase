@@ -38,8 +38,6 @@ public:
 	void loadFromParameters(const std::string & prefix) {
 		if (DartSAParameters::exists(prefix + ".LatLon.altitude")) {
 			altitude = DartSAParameters::get<double>(prefix + ".LatLon.altitude");
-		} else if (DartSAParameters::exists("Maket.LatLon.altitude")) {
-			altitude = DartSAParameters::get<double>("Maket.LatLon.altitude"); // v5 fallback
 		}
 		if (DartSAParameters::exists(prefix + ".Trees.TreeGeneralOptions"))
 			triangleTreeRepresentation = DartSAParameters::get<bool>(prefix + ".Trees.TreeGeneralOptions.triangleTreeRepresentation");

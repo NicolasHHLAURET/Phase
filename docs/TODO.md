@@ -1,8 +1,9 @@
 # Known TODOs / open points (next sessions)
 
-- V6 READERS: DONE (items 58-60). No v5 XML keys remain outside PhaseOld/.
-  SpectralDomainTir.temperatureMode had no v6 counterpart (dropped in item 58);
-  per-emission TemperatureFile already lives in phsdata::EmissionMaterials.
+- V6 READERS: DONE (items 58-61). No v5 XML keys remain outside PhaseOld/, every
+  parse* method opens/closes its own file, initPhase/closePhase are gone.
+  SpectralDomainTir was dropped entirely in v6 (item 61 note): temperatures are
+  per scene element only (phsdata::EmissionMaterials).
 
 - TYPES LINKS: DONE for loading + secondary lights (item 57): genDTO._types
   (Materials.Types) loaded in parseOpticalMaterials; secondary-light id/name
