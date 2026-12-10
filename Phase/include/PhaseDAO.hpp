@@ -84,9 +84,12 @@ public:
 	static void readMaterials(PhaseGeneralParametersDTO & genDTO);
 
 	static bool readPhaseParameters(PhaseGeneralParametersDTO & genDTO);
-	static bool readPhaseParametersXML(PhaseGeneralParametersDTO & genDTO);
 
+
+	static void parseSceneGeometry(PhaseGeneralParametersDTO & genDTO);
 	static void parseAtmosphere(PhaseGeneralParametersDTO & genDTO);
+	static void parseProducts(PhaseGeneralParametersDTO & genDTO);
+	static void parseSettings(PhaseGeneralParametersDTO & genDTO);
 
 
 	static void parseSources(PhaseGeneralParametersDTO & genDTO);

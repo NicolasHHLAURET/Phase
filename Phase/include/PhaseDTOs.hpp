@@ -20,6 +20,9 @@
 #include "inputs/storage/Atmosphere.hpp"
 #include "inputs/storage/Sources.hpp"
 #include "inputs/storage/Types.hpp"
+#include "inputs/storage/Products.hpp"
+#include "inputs/storage/Settings.hpp"
+#include "inputs/storage/SceneGeometry.hpp"
 #include "inputs/storage/EmissionMaterials.hpp"
 #include "inputs/storage/DirectionSet.hpp"
 #include "inputs/storage/opticalMaterials/SurfacesMaterials.hpp"
@@ -80,6 +83,9 @@ struct PhaseGeneralParametersDTO {
 	phsdata::Atmosphere _atmosphere;
 	phsdata::Sources _sources;
 	phsdata::Types _types;
+	phsdata::Products _products;
+	phsdata::Settings _settings;
+	phsdata::SceneGeometry _sceneGeometry;
 	std::vector<phsdata::DirectionSet> _directionSet;
 
 	phsdata::CellDimensions globalCellDimensions;

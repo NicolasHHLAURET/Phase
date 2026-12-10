@@ -113,6 +113,7 @@ public:
 
 	// Branch transfer_TOAtoBOA == 2
 	unsigned int atmosphericRadiativeTransfer = 0;
+	double atmosphericApparentTemperature = 0.0;
 	DirectionSetLink directionSetLink;
 	bool hasImportedTransferFunctionsFile = false;
 	double heightOfSensor = 0.0;
@@ -320,6 +321,8 @@ public:
 		if (transferTOAtoBOA == 2) {
 			const std::string rtPrefix = prefix + ".AtmosphereRadiativeTransfer";
 			atmosphericRadiativeTransfer = DartSAParameters::get<unsigned int>(rtPrefix + ".atmosphericRadiativeTransfer");
+			if (DartSAParameters::exists(rtPrefix + ".TemperatureAtmosphere"))
+				atmosphericApparentTemperature = DartSAParameters::get<double>(rtPrefix + ".TemperatureAtmosphere.atmosphericApparentTemperature");
 			if (DartSAParameters::exists(rtPrefix + ".DirectionSetLink"))
 				directionSetLink.loadFromParameters(rtPrefix + ".DirectionSetLink");
 			hasImportedTransferFunctionsFile = DartSAParameters::exists(

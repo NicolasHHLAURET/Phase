@@ -14,6 +14,9 @@ add_executable(phase
 	src/foliar/FoliarModel.cpp
 	src/foliar/LADComputation.cpp
 	src/inputs/PhaseIOAtmosphere.cpp
+	src/inputs/PhaseIOProducts.cpp
+	src/inputs/PhaseIOSettings.cpp
+	src/inputs/PhaseIOSceneGeometry.cpp
 	src/inputs/PhaseIODirections.cpp
 	src/inputs/PhaseIOEmissionMaterial.cpp
 	src/inputs/PhaseIOOpticalMaterial.cpp

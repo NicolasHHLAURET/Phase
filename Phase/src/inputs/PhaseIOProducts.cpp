@@ -1,0 +1,11 @@
+/*
+ * PhaseIOProducts.cpp
+ *
+ *  v6 reader for products.xml (root node Products).
+ */
+#include "PhaseDAO.hpp"
+
+void PhaseDAO::parseProducts(PhaseGeneralParametersDTO & genDTO) {
+	if (DartSAParameters::exists("Products"))
+		genDTO._products.loadFromParameters("Products");
+}

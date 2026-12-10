@@ -8,10 +8,6 @@
 void PhaseDAO::parseAtmosphere(PhaseGeneralParametersDTO & genDTO) {
 	if (DartSAParameters::exists("Atmosphere"))
 		genDTO._atmosphere.loadFromParameters("Atmosphere");
-	// Scene altitude (v6: sceneGeometry.xml LatLon; v5 fallback: maket.xml)
-	if (DartSAParameters::exists("SceneGeometry.LatLon.altitude")) {
-		genDTO._atmosphere.sceneAltitude = DartSAParameters::get<double>("SceneGeometry.LatLon.altitude");
-	} else if (DartSAParameters::exists("Maket.LatLon.altitude")) {
-		genDTO._atmosphere.sceneAltitude = DartSAParameters::get<double>("Maket.LatLon.altitude");
-	}
+	// Scene altitude comes from sceneGeometry.xml (parsed by parseSceneGeometry)
+	genDTO._atmosphere.sceneAltitude = genDTO._sceneGeometry.altitude;
 }

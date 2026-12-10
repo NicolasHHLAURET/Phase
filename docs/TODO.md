@@ -1,5 +1,11 @@
 # Known TODOs / open points (next sessions)
 
+- V6 READERS (item 58): remaining v5 reads are readSpectralBandsXML
+  (PhaseIOSpectralBands.cpp, Phase.DartInputParameters.SpectralIntervals...) and
+  the Coeff_diff.* surface readers in PhaseDAO.cpp (readCoeffDiffParametersFor*).
+  SpectralDomainTir.temperatureMode has no v6 counterpart (dropped in item 58);
+  per-emission TemperatureFile already lives in phsdata::EmissionMaterials.
+
 - TYPES LINKS: DONE for loading + secondary lights (item 57): genDTO._types
   (Materials.Types) loaded in parseOpticalMaterials; secondary-light id/name
   resolve via indexTypeLink. REMAINING: resolve the other indexTypeLink holders

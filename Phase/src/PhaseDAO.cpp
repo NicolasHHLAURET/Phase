@@ -105,40 +105,123 @@ void PhaseDAO::closePhase() {
 bool PhaseDAO::readPhaseParameters(PhaseGeneralParametersDTO & genDTO) {
 	readSpectralBandsXML(genDTO);
 	readMaterials(genDTO);
+	parseSceneGeometry(genDTO);
 	parseAtmosphere(genDTO);
 	parseSources(genDTO);
-
+	parseProducts(genDTO);
+	parseSettings(genDTO);
 
 	if (genDTO.isThermalEmissionEnabled) {
-		// Reads the mean temperature provided by the user if it exists
-		if (DartSAParameters::exists(
-			"Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.irradianceDatabaseNode.WeightingParameters.sceneAverageTemperatureForPonderation")) {
-			DartSAParameters::get(
-				"Phase.DartInputParameters.Lidar.FluxtrackingSolarNoise.nodeIlluminationMode.irradianceDatabaseNode.WeightingParameters.sceneAverageTemperatureForPonderation",
-				genDTO.meanTemperature);
-		} else if (DartSAParameters::exists(
-			"Phase.DartInputParameters.nodeIlluminationMode.irradianceDatabaseNode.WeightingParameters.sceneAverageTemperatureForPonderation")) {
-			DartSAParameters::get(
-				"Phase.DartInputParameters.nodeIlluminationMode.irradianceDatabaseNode.WeightingParameters.sceneAverageTemperatureForPonderation",
-				genDTO.meanTemperature);
-		}
+		// Mean temperature for ponderation (v6: sources.xml IrradianceDatabaseNode.WeightingParameters)
+		genDTO.meanTemperature = genDTO._sources.primaryIlluminationSource.nodeIlluminationMode.irradianceDatabaseNode.sceneAverageTemperatureForPonderation;
 		// Write the LAD files in order to compute the thermal hotspot effect
 		genDTO.isAskedForWritingLadResultsCheck = true;
-		if (DartSAParameters::exists("Phase.DartInputParameters.SpectralDomainTir.temperatureMode")) {
-			DartSAParameters::get("Phase.DartInputParameters.SpectralDomainTir.temperatureMode", genDTO.temperatureDeterminationMode);
-		}
-		if (genDTO.temperatureDeterminationMode == PhaseGeneralParametersDTO::MODE_DETERMINATION_MATRICE_3D ||
-				genDTO.temperatureDeterminationMode == PhaseGeneralParametersDTO::MODE_DETERMINATION_VERTICAL_1D) {
-			if (DartSAParameters::exists("Phase.DartInputParameters.SpectralDomainTir.TemperatureFile.temperatureFileName")) {
-				genDTO.temperatureFile = DartSAParameters::get<std::string>("Phase.DartInputParameters.SpectralDomainTir.TemperatureFile.temperatureFileName");
-			}
-		}
-		if (DartSAParameters::exists("Phase.DartInputParameters.temperatureAtmosphere.atmosphericApparentTemperature")) {
-			genDTO.atmosphericApparentTemperature = DartSAParameters::get<double>("Phase.DartInputParameters.temperatureAtmosphere.atmosphericApparentTemperature");
-		}
+		// v6 keeps the temperature file per emission material (Materials...TemperatureFile);
+		// SpectralDomainTir.temperatureMode has no v6 counterpart (see docs/TODO.md).
+		genDTO.atmosphericApparentTemperature = genDTO._atmosphere.atmosphericApparentTemperature;
 	}
 
-	return readPhaseParametersXML(genDTO);
+	try {
+		genDTO.numberOfThreads = genDTO._settings.nbThreads;
+		// genDTO.atmosphereRTmode is set in processingAtmosphere from
+		// genDTO._atmosphere.atmosphericRadiativeTransfer (item 52); LiDAR is a
+		// product in v6 and ignored by Phase (no more Phase.calculatorMethod).
+
+		// Exclusive additionnalProduct mode (v6 products.xml); Jacobian == None for Phase
+		int additionnalProduct = genDTO._products.additionnalProduct;
+		PhaseProperty::setPolarization(additionnalProduct == 1);
+		PhaseProperty::setFluorescence(additionnalProduct == 2);
+		if (PhaseProperty::getFluorescence()) {
+			PhaseProperty::setCombinedPS(genDTO._volumesMaterials.useCombinedYield ? 1 : 0);
+			if (genDTO._products.useFluorescenceProducts && genDTO._products.useFluorescenceFile)
+				PhaseProperty::setFluorescenceFileName(genDTO._products.fluorescenceFileName);
+			else
+				PhaseProperty::setFluorescenceFileName("");
+			PhaseProperty::setPolarization(false);
+		}
+
+		string fileNameDP = DartEnv::getFilePathForRead(OUTPUT_DIR, SIMULATIONPROPERTIESFILE);
+		FichierProperties donneesDirections(fileNameDP);
+
+		// Sun angles (v6: merged "direction.sun.angles" = "theta phi")
+		double ZSTmp, AS;
+		std::string sunAngles;
+		if (donneesDirections.valeurProperties<std::string>("direction.sun.angles", sunAngles)) {
+			std::istringstream iss(sunAngles);
+			iss >> ZSTmp >> AS;
+		} else {
+			donneesDirections.valeurProperties<double>("direction.sunTheta", ZSTmp);
+			donneesDirections.valeurProperties<double>("direction.sunPhi", AS);
+		}
+		donneesDirections.valeurProperties<int>("direction.dayOfTheYear", genDTO.dayOfTheYear);
+		// v6 replaces direction.sunCalMethod by direction.sun.useDate
+		bool useDate = false;
+		if (donneesDirections.valeurProperties<bool>("direction.sun.useDate", useDate))
+			genDTO.sunCalMethod = useDate ? 1 : 2;
+		genDTO.solarDirection.setBeginTheta(deg2rad(ZSTmp)).setCenterTheta(deg2rad(ZSTmp)).setEndTheta(deg2rad(ZSTmp));
+		genDTO.solarDirection.setBeginPhi(deg2rad(AS)).setCenterPhi(deg2rad(AS)).setEndPhi(deg2rad(AS));
+		genDTO.solarDirection.setCosThetaDOmega(0.0);
+		genDTO.solarDirection.setSolidAngle(0.0).setProperty(DirectionRoot::propertyOfString("V"));
+		genDTO.solarDirection.calculerCoordonneesCartesiennes();
+
+		// Rays are emitted from the surface of the sun => non parallel rays
+		// (v6: merged "direction.penumbra.sunCenter" = "x y z")
+		unsigned int useParallelSunRays = 0;
+		if (donneesDirections.valeurProperties<unsigned int>("direction.penumbra.mode", useParallelSunRays)) {
+			if (useParallelSunRays != 0) {
+				Point3<double> temp;
+				genDTO.penumbraEffects = true;
+				std::string sunCenter;
+				double cx, cy, cz;
+				if (donneesDirections.valeurProperties<std::string>("direction.penumbra.sunCenter", sunCenter)) {
+					std::istringstream iss(sunCenter);
+					iss >> cx >> cy >> cz;
+				} else {
+					cx = donneesDirections.valeurProperties<double>("direction.penumbra.sunCenter.x");
+					cy = donneesDirections.valeurProperties<double>("direction.penumbra.sunCenter.y");
+					cz = donneesDirections.valeurProperties<double>("direction.penumbra.sunCenter.z");
+				}
+				temp.setX(cx);
+				temp.setY(cy);
+				temp.setZ(cz);
+				genDTO.sunDistance = temp.getDistanceToOrigin();
+
+				genDTO.sunRadius = (donneesDirections.valeurProperties<double>("direction.penumbra.sunRadius"));
+			} else {
+				genDTO.penumbraEffects = false;
+			}
+		} else {
+			genDTO.penumbraEffects = false;
+		}
+
+		genDTO.isAskedForWritingLadResultsCheck = genDTO._volumesMaterials.outputLADFile;
+
+		// Checks if a tree has to be generated as a triangle cloud
+		genDTO.generateEquivalentLambertianPhaseFunctionsFromVegetation = genDTO._sceneGeometry.triangleTreeRepresentation;
+		if (genDTO.generateEquivalentLambertianPhaseFunctionsFromVegetation) {
+			// Maket will need the LAD to compute the orientation of the triangles representing the leaves
+			genDTO.isAskedForWritingLadResultsCheck = true;
+		}
+		if (!genDTO.generateEquivalentLambertianPhaseFunctionsFromVegetation) {
+			// Checks if a plot in the xml has to be generated as a triangle cloud
+			for (const phsdata::SceneGeometryPlot & plot : genDTO._sceneGeometry.plots) {
+				if ((plot.plotType == 1 || plot.plotType == 2) && plot.trianglePlotRepresentation == 1) {
+					genDTO.generateEquivalentLambertianPhaseFunctionsFromVegetation = true;
+					genDTO.isAskedForWritingLadResultsCheck = true;
+				}
+			}
+		}
+		if (!genDTO.generateEquivalentLambertianPhaseFunctionsFromVegetation) {
+			// Checks if a plot in the txt file has to be generated as a triangle cloud
+			if (genDTO._sceneGeometry.addExtraPlotsTextFile)
+				readPlotTxt(genDTO._sceneGeometry.extraPlotsFileName, genDTO);
+		}
+	} catch (DartException &E) {
+		cerr << E.getOriginMessage() << endl;
+		return false;
+	}
+
+	return true;
 }
 
 void PhaseDAO::readMaterials(PhaseGeneralParametersDTO & genDTO) {
@@ -150,141 +233,6 @@ void PhaseDAO::readMaterials(PhaseGeneralParametersDTO & genDTO) {
 }
 
 // -----------------------------------------------------------------------------
-/**
- * Lecture des parametres de Phase
- *
- * @param int numberOfSpectralBands 			: nombre de bandes spectrales.
- * @param vector<double> lowerBandWavelength 	: vecteur contenant les valeurs des bandes spectrales minimum.
- * @param vector<double> upperBandWavelength 	: vecteur contenant les valeurs des bandes spectrales maximales.
- * @param double dAS 					: angle azimuthal solaire
- * @param double dZS 					: angle zenithal solaire
- * @param string sfich_angle 		: fichier contenant toutes directions.
- * @param int mode 						: mode dans lequel va se lancer la simulation.
- * @param int MonteCarlo 				: 1 si la simulation tourne en mode Monte Carlo.
- * @param int Specul 					: 1 si effet speculaire demande.
- *
- * @return 1 si okay
- */
-
-bool PhaseDAO::readPhaseParametersXML(PhaseGeneralParametersDTO & genDTO) {
-	try {
-		//		DART_PHASE_init() ;//DartEnv::getCurrentSimulationInputPath()) ;
-
-		//	DartSAParameters::get("Directions.ExpertModeZone.directionFileName", fich_angle) ;
-		DartSAParameters::get("Phase.calculatorMethod", genDTO.radiativeTransferMethod);
-		DartSAParameters::get("Phase.ExpertModeZone.nbThreads", genDTO.numberOfThreads);
-		if(DartSAParameters::exists("Phase.EngineParameter.LuxCoreRenderEngineParameters.atmosphericRadiativeTransfer"))
-			genDTO.atmosphereRTmode = DartSAParameters::get<unsigned int>(
-					"Phase.EngineParameter.LuxCoreRenderEngineParameters.atmosphericRadiativeTransfer");
-		int polarization = 0;
-		if (DartSAParameters::exists("Phase.DartProduct.dartModuleProducts.CommonProducts.polarizationProducts")) {
-			DartSAParameters::get("Phase.DartProduct.dartModuleProducts.CommonProducts.polarizationProducts", polarization);
-		}
-		PhaseProperty::setPolarization(polarization);
-		int fluorescence = 0;
-		DartSAParameters::get("Coeff_diff.fluorescenceProducts", fluorescence);
-		PhaseProperty::setFluorescence(fluorescence);
-		if (PhaseProperty::getFluorescence()) {
-			int combinedPS = 0;
-			if (DartSAParameters::exists("Coeff_diff.useCombinedYield")) {
-				DartSAParameters::get("Coeff_diff.useCombinedYield", combinedPS);
-			}
-			PhaseProperty::setCombinedPS(combinedPS);
-			if (DartSAParameters::exists("Coeff_diff.fluorescenceFile")) {
-				bool fluorescenceFile;
-				DartSAParameters::get("Coeff_diff.fluorescenceFile", fluorescenceFile);
-				if (fluorescenceFile) {
-					string fluorescenceFileName;
-					DartSAParameters::get("Coeff_diff.FluorescenceProductsProperties.fluorescenceFileName", fluorescenceFileName);
-					PhaseProperty::setFluorescenceFileName(fluorescenceFileName);
-				} else {
-					PhaseProperty::setFluorescenceFileName("");
-				}
-			} else {
-				PhaseProperty::setFluorescenceFileName("");
-			}
-			PhaseProperty::setPolarization(false);
-		}
-
-		string fileNameDP = DartEnv::getFilePathForRead(OUTPUT_DIR, SIMULATIONPROPERTIESFILE);
-		FichierProperties donneesDirections(fileNameDP);
-
-		// Flux-Tracking ou Monte-Carlo
-		double ZSTmp, AS;
-		donneesDirections.valeurProperties<double>("direction.sunTheta", ZSTmp);
-		donneesDirections.valeurProperties<double>("direction.sunPhi", AS);
-		donneesDirections.valeurProperties<int>("direction.sunCalMethod", genDTO.sunCalMethod);
-		donneesDirections.valeurProperties<int>("direction.dayOfTheYear", genDTO.dayOfTheYear);
-		genDTO.solarDirection.setBeginTheta(deg2rad(ZSTmp)).setCenterTheta(deg2rad(ZSTmp)).setEndTheta(deg2rad(ZSTmp));
-		genDTO.solarDirection.setBeginPhi(deg2rad(AS)).setCenterPhi(deg2rad(AS)).setEndPhi(deg2rad(AS));
-		genDTO.solarDirection.setCosThetaDOmega(0.0);
-		genDTO.solarDirection.setSolidAngle(0.0).setProperty(DirectionRoot::propertyOfString("V"));
-		genDTO.solarDirection.calculerCoordonneesCartesiennes();
-
-		// Rays are emitted from the surface of the sun => non parallel rays
-		unsigned int useParallelSunRays = 0;
-		if (donneesDirections.valeurProperties<unsigned int>("direction.penumbra.mode", useParallelSunRays)) {
-			if (useParallelSunRays != 0) {
-				Point3<double> temp;
-				genDTO.penumbraEffects = true;
-				temp.setX(donneesDirections.valeurProperties<double>("direction.penumbra.sunCenter.x"));
-				temp.setY(donneesDirections.valeurProperties<double>("direction.penumbra.sunCenter.y"));
-				temp.setZ(donneesDirections.valeurProperties<double>("direction.penumbra.sunCenter.z"));
-				genDTO.sunDistance = temp.getDistanceToOrigin();
-
-				genDTO.sunRadius = (donneesDirections.valeurProperties<double>("direction.penumbra.sunRadius"));
-			} else {
-				genDTO.penumbraEffects = false;
-			}
-		} else {
-			genDTO.penumbraEffects = false;
-		}
-
-		DartSAParameters::get("Coeff_diff.Volumes.UnderstoryMultiFunctions.outputLADFile", genDTO.isAskedForWritingLadResultsCheck);
-
-		// Checks if a tree has to be generated as a triangle cloud
-		if (DartSAParameters::exists("Trees.TreeGeneralOptions.triangleTreeRepresentation")) {
-			DartSAParameters::get("Trees.TreeGeneralOptions.triangleTreeRepresentation",
-				genDTO.generateEquivalentLambertianPhaseFunctionsFromVegetation);
-			if (genDTO.generateEquivalentLambertianPhaseFunctionsFromVegetation) {
-				// Maket will need the LAD to compute the orientation of the triangles representing the leaves
-				genDTO.isAskedForWritingLadResultsCheck = true;
-			}
-		}
-		if (!genDTO.generateEquivalentLambertianPhaseFunctionsFromVegetation) {
-			// Checks if a plot in the xml has to be generated as a triangle cloud
-			const int nbVegetationPlot = DartSAParameters::getNbOf("Plots.Plot");
-			if (nbVegetationPlot > 0) {
-				for (int i = 0; i < nbVegetationPlot; ++i) {
-					ostringstream oss;
-					oss << i;
-					const string plotRootNode = "Plots.Plot[" + oss.str() + "].";
-
-					unsigned int mediumType = DartSAParameters::get<int>(plotRootNode + "type");
-					if (mediumType == 1 || mediumType == 2) {
-						int representation = DartSAParameters::get<int>(plotRootNode + "PlotVegetationProperties.trianglePlotRepresentation");
-						if (representation == 1) {
-							genDTO.generateEquivalentLambertianPhaseFunctionsFromVegetation = true;
-							genDTO.isAskedForWritingLadResultsCheck = true;
-						}
-					}
-				}
-			}
-		}
-		if (!genDTO.generateEquivalentLambertianPhaseFunctionsFromVegetation) {
-			// Checks if a plot in the txt file has to be generated as a triangle cloud
-			if (DartSAParameters::get<bool>("Plots.addExtraPlotsTextFile")) {
-				readPlotTxt(DartSAParameters::get<std::string>("Plots.ExtraPlotsTextFileDefinition.extraPlotsFileName"), genDTO);
-			}
-		}
-	} catch (DartException &E) {
-		cerr << E.getOriginMessage() << endl;
-		return false;
-	}
-
-	return true;
-}
-
 bool PhaseDAO::readPlotTxt(	const std::string & fileName,
 							PhaseGeneralParametersDTO & genDTO) {
 	string filePath = DartEnv::getFilePathForRead(INPUT_DIR, fileName);

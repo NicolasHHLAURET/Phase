@@ -20,6 +20,8 @@ void PhaseDAO::parseOpticalMaterials(PhaseGeneralParametersDTO & genDTO) {
 		genDTO._volumesMaterials.loadFromParameters("Materials.Volumes");
 	if (DartSAParameters::exists("Materials.Types"))
 		genDTO._types.loadFromParameters("Materials.Types");
+	if (DartSAParameters::exists("Materials.useCombinedYield"))
+		genDTO._volumesMaterials.useCombinedYield = DartSAParameters::get<bool>("Materials.useCombinedYield");
 }
 
 namespace {

@@ -799,3 +799,25 @@
     list size, since a light can be dropped on a missing irradiance file).
     NOTE: indexType="-1" in the template is the XML placeholder (parses as
     UINT_MAX), same as indexFunction in item 49 -- no validation yet.
+58. V6 readPhaseParametersXML PORTED (this session): readPhaseParametersXML is
+    deleted; readPhaseParameters now calls the v6 readers parseSceneGeometry /
+    parseAtmosphere / parseSources / parseProducts / parseSettings (new
+    phsdata::SceneGeometry / Products / Settings in inputs/storage/, new
+    PhaseIOSceneGeometry.cpp / PhaseIOProducts.cpp / PhaseIOSettings.cpp) plus
+    readSpectralBandsXML (still v5, next task) and readMaterials, then runs the
+    loader inline. Mappings: Phase.calculatorMethod dropped (LiDAR is a product,
+    ignored by Phase); nbThreads <- Settings.nbThreads; atmosphericRadiativeTransfer
+    already in parseAtmosphere (and TemperatureAtmosphere.atmosphericApparentTemperature
+    added to phsdata::Atmosphere); polarization/fluorescence <- Products.SensorProducts.
+    additionnalProduct (1/2; Jacobian==None for Phase); useCombinedYield <-
+    Materials.useCombinedYield; fluorescence file <- Products.FluorescenceProducts...;
+    outputLADFile <- Materials.Volumes.UnderstoryMultiFunctions.outputLADFile (new
+    field on phsdata::VolumesMaterials); Trees/Plots <- SceneGeometry (plotType
+    renamed from type); scene altitude moved from parseAtmosphere to
+    parseSceneGeometry (SceneGeometry.LatLon.altitude, v5 fallback Maket).
+    simulation.properties v6 keys: direction.sunTheta/Phi -> direction.sun.angles
+    (pair), direction.sunCalMethod -> direction.sun.useDate (mapped 1/2), penumbra
+    sunCenter.x/y/z -> direction.penumbra.sunCenter (triple). meanTemperature now
+    from sources.xml IrradianceDatabaseNode (item 51 struct). NOT ported (TODO):
+    SpectralDomainTir.temperatureMode (no v6 counterpart), per-material
+    TemperatureFile already in phsdata::EmissionMaterials.

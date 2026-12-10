@@ -34,6 +34,8 @@ unsigned int nextFreeAirIndex() const {
 }
 int integrationStepOnTheta = 1;
 int integrationStepOnPhi = 10;
+	bool outputLADFile = false; // Materials.Volumes.UnderstoryMultiFunctions.outputLADFile
+	bool useCombinedYield = false; // Materials root attribute (fluorescence)
 
 static int snapToNearestDivider(int value, const int * table, int tableSize) {
 	for (int i = 0; i < tableSize - 1; i++) {
@@ -54,6 +56,8 @@ static int snapToNearestDivider(int value, const int * table, int tableSize) {
 void loadFromParameters(const std::string& prefix) {
 	if (DartSAParameters::exists(prefix + ".UnderstoryMultiFunctions")) {
 		const std::string understoryPrefix = prefix + ".UnderstoryMultiFunctions";
+		if (DartSAParameters::exists(understoryPrefix + ".outputLADFile"))
+			outputLADFile = DartSAParameters::get<bool>(understoryPrefix + ".outputLADFile");
 		if (DartSAParameters::exists(understoryPrefix + ".integrationStepOnTheta"))
 			integrationStepOnTheta = DartSAParameters::get<int>(understoryPrefix + ".integrationStepOnTheta");
 		if (DartSAParameters::exists(understoryPrefix + ".integrationStepOnPhi"))
