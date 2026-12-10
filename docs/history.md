@@ -831,3 +831,14 @@
     readPhaseParameters, readIrradianceParameters, readSecondarySourcesOfLight);
     they only read v5 Coeff_diff.* keys, superseded by the item-49 material
     writers. PhaseDAO.cpp: ~1000 -> 620 lines, 11 live functions remain.
+60. V6 SPECTRAL BANDS - LAST v5 XML READER PORTED (this session): new
+    phsdata::SpectralInterval / phsdata::SpectralBands
+    (include/inputs/storage/SpectralBands.hpp, genDTO._spectralBands) reading
+    SpectralBands.SpectralIntervals.SpectralIntervalsProperties[i] of
+    spectralBands.xml (meanLambda/deltaLambda/spectralDartMode identical to v5;
+    emissionLawNode -> EmissionLawNode capitalization; new bandNumber attr stored).
+    readSpectralBandsXML is deleted: parseSpectralBands reads the file,
+    loadSpectralBands does the loading (band edges with the 0.25 clamp, emission
+    law defaults mode1->PLANCK / mode2->XML, isThermalEmissionEnabled for modes
+    T/T+R), called from readPhaseParameters. The v5->v6 transition of the Phase
+    XML readers is now COMPLETE: no v5 keys remain outside PhaseOld/.

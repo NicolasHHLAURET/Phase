@@ -1,37 +1,36 @@
 /*
  * PhaseIOSpectralBands.cpp
  *
- *  Created on: 25 sept. 2026
- *      Author: lauretn
+ *  v6 reader for spectralBands.xml (root node SpectralBands) + the spectral
+ *  band loader (band edges, emission laws, thermal flag) over genDTO._spectralBands.
  */
 
 #include "PhaseDAO.hpp"
 
-void PhaseDAO::readSpectralBandsXML(PhaseGeneralParametersDTO & genDTO) {
+void PhaseDAO::parseSpectralBands(PhaseGeneralParametersDTO & genDTO) {
 	DartSAParameters::openFile("spectralBands.xml");
-	genDTO.numberOfSpectralBands = DartSAParameters::getNbOf("Phase.DartInputParameters.SpectralIntervals.SpectralIntervalsProperties");
-	double lowerBandWavelength;
+	if (DartSAParameters::exists("SpectralBands"))
+		genDTO._spectralBands.loadFromParameters("SpectralBands");
+	DartSAParameters::terminate();
+}
+
+void PhaseDAO::loadSpectralBands(PhaseGeneralParametersDTO & genDTO) {
+	genDTO.numberOfSpectralBands = genDTO._spectralBands.intervals.size();
 	for (unsigned int i = 0; i < genDTO.numberOfSpectralBands; i++) {
-		double meanLambda = 0.0;
-		double deltaLambda = 0.0;
-		int domaineSpectralCourant = 0, loiEmissionCourante = -1;
-		ostringstream oss;
-		oss << i;
-		string temp = "Phase.DartInputParameters.SpectralIntervals.SpectralIntervalsProperties[" + oss.str();
-		DartSAParameters::get(temp + "].meanLambda", meanLambda);
-		DartSAParameters::get(temp + "].deltaLambda", deltaLambda);
-		DartSAParameters::get(temp + "].spectralDartMode", domaineSpectralCourant);
+		const phsdata::SpectralInterval & interval = genDTO._spectralBands.intervals[i];
+		double meanLambda = interval.meanLambda;
+		double deltaLambda = interval.deltaLambda;
+		int domaineSpectralCourant = interval.spectralDartMode;
+		int loiEmissionCourante = interval.emissionLaw;
 		genDTO.spectralDomain.push_back(domaineSpectralCourant);
 
-		lowerBandWavelength = meanLambda - deltaLambda / 2;
+		double lowerBandWavelength = meanLambda - deltaLambda / 2;
 		if (lowerBandWavelength < 0.25) {
 			lowerBandWavelength = 0.25;
 		}
 		genDTO.lowerBandWavelength.push_back(lowerBandWavelength);
 		genDTO.upperBandWavelength.push_back(meanLambda + deltaLambda / 2);
-		if (domaineSpectralCourant == 2) {
-			DartSAParameters::get(temp + "].emissionLawNode.emissionLaw", loiEmissionCourante);
-		} else if (domaineSpectralCourant == 1) {
+		if (domaineSpectralCourant == 1) {
 			loiEmissionCourante = PLANCK;
 		}
 		genDTO.emissionLaw.push_back(loiEmissionCourante);
@@ -42,5 +41,4 @@ void PhaseDAO::readSpectralBandsXML(PhaseGeneralParametersDTO & genDTO) {
 			genDTO.isThermalEmissionEnabled = true;
 		}
 	}
-	DartSAParameters::terminate();
 }

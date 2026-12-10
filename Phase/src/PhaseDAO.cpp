@@ -103,7 +103,8 @@ void PhaseDAO::closePhase() {
 }
 
 bool PhaseDAO::readPhaseParameters(PhaseGeneralParametersDTO & genDTO) {
-	readSpectralBandsXML(genDTO);
+	parseSpectralBands(genDTO);
+	loadSpectralBands(genDTO);
 	readMaterials(genDTO);
 	parseSceneGeometry(genDTO);
 	parseAtmosphere(genDTO);

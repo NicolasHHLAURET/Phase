@@ -79,13 +79,14 @@ public:
 	 */
 	static void closePhase();
 
-	static void readSpectralBandsXML(PhaseGeneralParametersDTO & genDTO);
 
 	static void readMaterials(PhaseGeneralParametersDTO & genDTO);
 
 	static bool readPhaseParameters(PhaseGeneralParametersDTO & genDTO);
 
 
+	static void parseSpectralBands(PhaseGeneralParametersDTO & genDTO);
+	static void loadSpectralBands(PhaseGeneralParametersDTO & genDTO);
 	static void parseSceneGeometry(PhaseGeneralParametersDTO & genDTO);
 	static void parseAtmosphere(PhaseGeneralParametersDTO & genDTO);
 	static void parseProducts(PhaseGeneralParametersDTO & genDTO);

@@ -1,9 +1,7 @@
 # Known TODOs / open points (next sessions)
 
-- V6 READERS (items 58-59): the only remaining v5 XML read is readSpectralBandsXML
-  (PhaseIOSpectralBands.cpp, Phase.DartInputParameters.SpectralIntervals...);
-  the Coeff_diff.* readers were dead code and were deleted in item 59.
-  SpectralDomainTir.temperatureMode has no v6 counterpart (dropped in item 58);
+- V6 READERS: DONE (items 58-60). No v5 XML keys remain outside PhaseOld/.
+  SpectralDomainTir.temperatureMode had no v6 counterpart (dropped in item 58);
   per-emission TemperatureFile already lives in phsdata::EmissionMaterials.
 
 - TYPES LINKS: DONE for loading + secondary lights (item 57): genDTO._types

@@ -23,6 +23,7 @@
 #include "inputs/storage/Products.hpp"
 #include "inputs/storage/Settings.hpp"
 #include "inputs/storage/SceneGeometry.hpp"
+#include "inputs/storage/SpectralBands.hpp"
 #include "inputs/storage/EmissionMaterials.hpp"
 #include "inputs/storage/DirectionSet.hpp"
 #include "inputs/storage/opticalMaterials/SurfacesMaterials.hpp"
@@ -86,6 +87,7 @@ struct PhaseGeneralParametersDTO {
 	phsdata::Products _products;
 	phsdata::Settings _settings;
 	phsdata::SceneGeometry _sceneGeometry;
+	phsdata::SpectralBands _spectralBands;
 	std::vector<phsdata::DirectionSet> _directionSet;
 
 	phsdata::CellDimensions globalCellDimensions;
