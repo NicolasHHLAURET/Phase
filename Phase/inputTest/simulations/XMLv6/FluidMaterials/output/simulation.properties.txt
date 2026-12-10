@@ -3,3 +3,6 @@ direction.dirset.Direction_set_1.index:0
 direction.sun.useDate:0
 direction.dayOfTheYear:-1
 direction.sun.angles:150 45
+direction.penumbra.mode:1
+direction.penumbra.sunCenter:-52888581675.3803 -52888581675.3803 129550038324.194
+direction.penumbra.sunRadius:696342000

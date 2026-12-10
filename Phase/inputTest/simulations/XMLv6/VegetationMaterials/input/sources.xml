@@ -4,7 +4,7 @@
         <PrimaryIlluminationSource indexTypeLink="21" exactDate="2" disableSun="0">
             <SunViewingAngles dayOfTheYear="-1" sunViewingAzimuthAngle="225.0" sunViewingZenithAngle="30.0"/>
             <Penumbra mode="0"/>
-            <AzimuthalOffset directionalAzimuthalOffset="0.0" sunAzimuthalOffset="0.0"/>
+            <AzimuthalOffset sunAzimuthalOffset="0.0"/>
             <NodeIlluminationMode irradianceMode="0">
                 <IrradianceDatabaseNode weightReflectanceParameters="1" weightAtmosphereParameters="1" irradianceColumn="irradiance" irradianceTable="TOASolar_THKUR" databaseName="Solar_constant.db">
                     <WeightingParameters sceneAverageTemperatureForPonderation="300.0"/>

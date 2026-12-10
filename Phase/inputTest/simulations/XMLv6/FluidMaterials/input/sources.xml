@@ -4,8 +4,8 @@
         <PrimaryIlluminationSource disableSun="0" exactDate="2" indexTypeLink="21">
             <SunViewingAngles dayOfTheYear="-1"
                 sunViewingAzimuthAngle="225.0" sunViewingZenithAngle="30.0"/>
-            <Penumbra mode="0"/>
-            <AzimuthalOffset directionalAzimuthalOffset="0.0" sunAzimuthalOffset="0.0"/>
+            <Penumbra mode="1"/>
+            <AzimuthalOffset sunAzimuthalOffset="0.0"/>
             <NodeIlluminationMode irradianceMode="0">
                 <IrradianceDatabaseNode databaseName="Solar_constant.db"
                     irradianceColumn="irradiance"
