@@ -42,7 +42,7 @@
             <UnderstoryMultiFunctions integrationStepOnPhi="10"
                 integrationStepOnTheta="1" outputLADFile="0"/>
             <AirMultiFunctions>
-                <AirFunction ModelName="rayleigh_gas"
+                <AirFunction ModelName="rayleigh_air"
                     databaseName="Fluid.db" ident="Molecule" useMultiplicativeFactorForLUT="1">
                     <AirFunctionNodeMultiplicativeFactorForLut
                         albedo="1.0" multiplicativeFactor1="1.0"

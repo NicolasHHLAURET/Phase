@@ -37,7 +37,7 @@
             <AirMultiFunctions>
                 <AirFunction databaseName="Fluid.db"
                     functionName="Molecule" indexFunction="0"
-                    modelName="rayleigh_gas" useMultiplicativeFactorForLUT="1">
+                    modelName="rayleigh_air" useMultiplicativeFactorForLUT="1">
                     <AirFunctionNodeMultiplicativeFactorForLut
                         albedo="1.0" multiplicativeFactor1="1.0"
                         multiplicativeFactor2="1.0"

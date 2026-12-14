@@ -55,9 +55,6 @@ public:
 	double gas_u = 0.5;
 	double aerosols_u = 0.16667;
 
-	// Branch transfer_TOAtoBOA != 2
-	double atmosphericApparentTemperature = 288.0;
-
 	// Branch transfer_TOAtoBOA != 0
 	int typeOfAtmosphere = 0;
 	bool isRadiativeTransfertInBottomAtmosphereDefined = false;
@@ -113,7 +110,7 @@ public:
 
 	// Branch transfer_TOAtoBOA == 2
 	unsigned int atmosphericRadiativeTransfer = 0;
-	double atmosphericApparentTemperature = 0.0;
+	double atmosphericApparentTemperature = 288.0;
 	DirectionSetLink directionSetLink;
 	bool hasImportedTransferFunctionsFile = false;
 	double heightOfSensor = 0.0;

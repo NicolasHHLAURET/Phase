@@ -1,0 +1,6 @@
+* Name: 2D_reflect_equal_1_trans_equal_0_0.txt
+* Use:	database for testing
+* Owner: CESBIO
+wavelength	reflectance	direct_transmittance	diffuse_transmittance
+0.3	100.0	0.0	0.0
+120.0	100.0	0.0	0.0
