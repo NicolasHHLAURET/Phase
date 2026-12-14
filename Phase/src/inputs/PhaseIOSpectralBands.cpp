@@ -9,8 +9,7 @@
 
 void PhaseDAO::parseSpectralBands(PhaseGeneralParametersDTO & genDTO) {
 	DartSAParameters::openFile("spectralBands.xml");
-	if (DartSAParameters::exists("SpectralBands"))
-		genDTO._spectralBands.loadFromParameters("SpectralBands");
+	genDTO._spectralBands.loadFromParameters("SpectralBands");
 	DartSAParameters::terminate();
 }
 

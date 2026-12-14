@@ -32,7 +32,7 @@ public:
 		transmittanceDatabaseName = DartSAParameters::get<std::string>(prefix + ".transmittanceDatabaseName");
 		transmittanceModelName = DartSAParameters::get<std::string>(prefix + ".transmittanceModelName");
 
-		if (DartSAParameters::exists(prefix + ".Hapke2NodeMultiplicativeFactorForLUT")) {
+		if (DartSAParameters::getNbOf(prefix + ".Hapke2NodeMultiplicativeFactorForLUT") > 0) {
 			nodeMultiplicativeFactor = Hapke2012MultiplicativeFactorList();
 			nodeMultiplicativeFactor->loadFromParameters(prefix + ".Hapke2NodeMultiplicativeFactorForLUT");
 		}

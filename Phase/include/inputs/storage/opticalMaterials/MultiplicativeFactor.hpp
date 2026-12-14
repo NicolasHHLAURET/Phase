@@ -34,7 +34,7 @@ public:
 			directTransmittanceFactor = DartSAParameters::get<double>(prefix + ".directTransmittanceFactor");
 
 		useOpticalFactorMatrix = DartSAParameters::get<bool>(prefix + ".useOpticalFactorMatrix");
-		if (useOpticalFactorMatrix && DartSAParameters::exists(prefix + ".OpticalFactorMatrix")) {
+		if (useOpticalFactorMatrix && DartSAParameters::getNbOf(prefix + ".OpticalFactorMatrix") > 0) {
 			opticalFactorMatrix = OpticalFactorMatrix();
 			opticalFactorMatrix->loadFromParameters(prefix + ".OpticalFactorMatrix");
 		}

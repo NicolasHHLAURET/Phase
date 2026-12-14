@@ -856,3 +856,19 @@
     retro-compatibility; handled by another module). Also noted (item 58
     follow-up): SpectralDomainTir was dropped entirely in v6 -- temperatures are
     per scene element only (phsdata::EmissionMaterials).
+62. exists() vs getNbOf() FIX IN V6 READERS (this session): DartSAParameters::
+    exists() only tests XML ATTRIBUTES (keyMap holds attribute paths only,
+    DartXML.cpp addChilds), so exists() on a NODE always returns false; nodes
+    must be tested with getNbOf(path) > 0 (nbOccurences counts element paths).
+    Root nodes (children of <DartFile>) are not counted by getNbOf either and
+    must not be guarded. Fixed 76 node guards exists()->getNbOf()>0 across the
+    phsdata storage headers (Sources, Atmosphere, SurfacesMaterials,
+    VolumesMaterials, SceneGeometry, Products, SpectralBands and the
+    opticalMaterials/* subclasses) and PhaseIOOpticalMaterial.cpp
+    (Materials.Surfaces/Volumes/Types); removed the 6 root-node guards in
+    PhaseIOAtmosphere/PhaseIOSettings/PhaseIOSources/PhaseIOSpectralBands/
+    PhaseIOProducts/PhaseIOSceneGeometry (loadFromParameters now unconditional).
+    The 33 attribute guards (skyl, indexTypeLink, nbThreads, databaseName,
+    emissionValue, ...) keep exists(). Verified by grep audit + g++ -fsyntax-only
+    on all storage headers (boost/pugixml stubbed; full build needs
+    DART_DEPS_PREFIX, unavailable in a fresh sandbox).

@@ -55,7 +55,7 @@ public:
 
 		voxelNumber.loadFromParameters(prefix + ".VoxelNumber");
 
-		if (DartSAParameters::exists(prefix + ".CellDimensions") && useDifferentCellDimensions) {
+		if (DartSAParameters::getNbOf(prefix + ".CellDimensions") > 0 && useDifferentCellDimensions) {
 			cellDimensions = CellDimensions();
 			cellDimensions->loadFromParameters(prefix + ".CellDimensions");
 		}

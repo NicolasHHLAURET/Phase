@@ -32,7 +32,7 @@ public:
 		addPhaseExternToDatabase = DartSAParameters::get<bool>(prefix + ".addPhaseExternToDatabase");
 		useMultiplicativeFactorForLUT = false;  // PhaseExtern doesn't use this (default to false)
 
-		if (DartSAParameters::exists(prefix + ".DirectionSetLink")) {
+		if (DartSAParameters::getNbOf(prefix + ".DirectionSetLink") > 0) {
 			directionSetLink.loadFromParameters(prefix + ".DirectionSetLink");
 		}
 	}

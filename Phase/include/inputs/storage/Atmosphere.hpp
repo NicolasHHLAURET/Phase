@@ -216,14 +216,14 @@ public:
 			indexTypeLink = DartSAParameters::get<unsigned int>(prefix + ".indexTypeLink");
 
 		if (transferTOAtoBOA == 1) {
-			if (DartSAParameters::exists(prefix + ".AtmosphereBOAIA"))
+			if (DartSAParameters::getNbOf(prefix + ".AtmosphereBOAIA") > 0)
 				atmosphereBOAIAenabled = DartSAParameters::get<bool>(prefix + ".AtmosphereBOAIA.atmosphereBOAIAenabled");
-			if (DartSAParameters::exists(prefix + ".ForwardScatteringFunction")) {
+			if (DartSAParameters::getNbOf(prefix + ".ForwardScatteringFunction") > 0) {
 				gas_u = DartSAParameters::get<double>(prefix + ".ForwardScatteringFunction.gas_u");
 				aerosols_u = DartSAParameters::get<double>(prefix + ".ForwardScatteringFunction.aerosols_u");
 			}
 		}
-		if (transferTOAtoBOA != 2 && DartSAParameters::exists(prefix + ".TemperatureAtmosphere"))
+		if (transferTOAtoBOA != 2 && DartSAParameters::getNbOf(prefix + ".TemperatureAtmosphere") > 0)
 			atmosphericApparentTemperature = DartSAParameters::get<double>(prefix + ".TemperatureAtmosphere.atmosphericApparentTemperature");
 
 		if (transferTOAtoBOA != 0) {
@@ -318,23 +318,23 @@ public:
 		if (transferTOAtoBOA == 2) {
 			const std::string rtPrefix = prefix + ".AtmosphereRadiativeTransfer";
 			atmosphericRadiativeTransfer = DartSAParameters::get<unsigned int>(rtPrefix + ".atmosphericRadiativeTransfer");
-			if (DartSAParameters::exists(rtPrefix + ".TemperatureAtmosphere"))
+			if (DartSAParameters::getNbOf(rtPrefix + ".TemperatureAtmosphere") > 0)
 				atmosphericApparentTemperature = DartSAParameters::get<double>(rtPrefix + ".TemperatureAtmosphere.atmosphericApparentTemperature");
-			if (DartSAParameters::exists(rtPrefix + ".DirectionSetLink"))
+			if (DartSAParameters::getNbOf(rtPrefix + ".DirectionSetLink") > 0)
 				directionSetLink.loadFromParameters(rtPrefix + ".DirectionSetLink");
 			hasImportedTransferFunctionsFile = DartSAParameters::exists(
 					rtPrefix + ".AtmosphereIterations.AtmosphereTransfertFunctions.ImportedTransferFunctions.transferFunctionsFile");
-			if (DartSAParameters::exists(rtPrefix + ".HybridAtmosphere"))
+			if (DartSAParameters::getNbOf(rtPrefix + ".HybridAtmosphere") > 0)
 				isRadiativeTransfertInBottomAtmosphereDefined = DartSAParameters::get<bool>(
 						rtPrefix + ".HybridAtmosphere.isRadiativeTransfertInBottomAtmosphereDefined");
-			if (DartSAParameters::exists(rtPrefix + ".AtmosphereGeometry")) {
+			if (DartSAParameters::getNbOf(rtPrefix + ".AtmosphereGeometry") > 0) {
 				const std::string geometryPrefix = rtPrefix + ".AtmosphereGeometry";
 				heightOfSensor = DartSAParameters::get<double>(geometryPrefix + ".heightOfSensor");
-				if (DartSAParameters::exists(geometryPrefix + ".MidAtmosphere")) {
+				if (DartSAParameters::getNbOf(geometryPrefix + ".MidAtmosphere") > 0) {
 					zAI = DartSAParameters::get<double>(geometryPrefix + ".MidAtmosphere.zAI");
 					hCFAI = DartSAParameters::get<double>(geometryPrefix + ".MidAtmosphere.hCFAI");
 				}
-				if (DartSAParameters::exists(geometryPrefix + ".UpperAtmosphere")) {
+				if (DartSAParameters::getNbOf(geometryPrefix + ".UpperAtmosphere") > 0) {
 					zHA = DartSAParameters::get<double>(geometryPrefix + ".UpperAtmosphere.zHA");
 					hCFHA = DartSAParameters::get<double>(geometryPrefix + ".UpperAtmosphere.hCFHA");
 				}

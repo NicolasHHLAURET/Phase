@@ -81,11 +81,11 @@ public:
 		isFluorescent = DartSAParameters::get<bool>(prefix + ".isFluorescent");
 		useProspectExternalModule = DartSAParameters::get<bool>(prefix + ".useProspectExternalModule");
 
-		if (DartSAParameters::exists(prefix + ".ProspectExternParameters")) {
+		if (DartSAParameters::getNbOf(prefix + ".ProspectExternParameters") > 0) {
 			externParameters = ProspectExternParameters();
 			externParameters->loadFromParameters(prefix + ".ProspectExternParameters");
 		}
-		if (DartSAParameters::exists(prefix + ".FluorescenceYields")) {
+		if (DartSAParameters::getNbOf(prefix + ".FluorescenceYields") > 0) {
 			fluorescence = FluorescenceExternParameters();
 			fluorescence->loadFromParameters(prefix + ".FluorescenceYields");
 		}

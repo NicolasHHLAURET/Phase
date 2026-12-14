@@ -53,7 +53,7 @@ public:
 		dimFoliar = DartSAParameters::get<double>(prefix + ".dimFoliar");
 		thermalHotSpotFactor = DartSAParameters::get<double>(prefix + ".thermalHotSpotFactor");
 
-		if (DartSAParameters::exists(prefix + ".DirectionalClumpingIndexProperties")) {
+		if (DartSAParameters::getNbOf(prefix + ".DirectionalClumpingIndexProperties") > 0) {
 			const std::string clumpingPrefix = prefix + ".DirectionalClumpingIndexProperties";
 			clumpingA = DartSAParameters::get<double>(clumpingPrefix + ".clumpinga");
 			clumpingB = DartSAParameters::get<double>(clumpingPrefix + ".clumpingb");
@@ -61,19 +61,19 @@ public:
 			omegaMax = DartSAParameters::get<double>(clumpingPrefix + ".omegaMax");
 		}
 		// LAD-type-specific children exist only for the matching lad value
-		if (DartSAParameters::exists(prefix + ".Ellipsoidal"))
+		if (DartSAParameters::getNbOf(prefix + ".Ellipsoidal") > 0)
 			ellipsoidalAla = DartSAParameters::get<double>(prefix + ".Ellipsoidal.ala");
-		if (DartSAParameters::exists(prefix + ".Elliptical")) {
+		if (DartSAParameters::getNbOf(prefix + ".Elliptical") > 0) {
 			ellipticalThetaM = DartSAParameters::get<double>(prefix + ".Elliptical.thetam");
 			ellipticalEpsilon = DartSAParameters::get<double>(prefix + ".Elliptical.epsilon");
 		}
-		if (DartSAParameters::exists(prefix + ".BoundedUniform")) {
+		if (DartSAParameters::getNbOf(prefix + ".BoundedUniform") > 0) {
 			boundedUniformNbAla = DartSAParameters::get<int>(prefix + ".BoundedUniform.nbAla");
 			boundedUniformNthAla = DartSAParameters::get<int>(prefix + ".BoundedUniform.nthAla");
 		}
-		if (DartSAParameters::exists(prefix + ".UserDefined"))
+		if (DartSAParameters::getNbOf(prefix + ".UserDefined") > 0)
 			userDefinedLadFileName = DartSAParameters::get<std::string>(prefix + ".UserDefined.fileName");
-		if (DartSAParameters::exists(prefix + ".Manual")) {
+		if (DartSAParameters::getNbOf(prefix + ".Manual") > 0) {
 			hasManualLad = true;
 			manualLad.m = DartSAParameters::get<double>(prefix + ".Manual.lad_m");
 			manualLad.b0 = DartSAParameters::get<double>(prefix + ".Manual.lad_b0");
@@ -81,20 +81,20 @@ public:
 			manualLad.b2 = DartSAParameters::get<double>(prefix + ".Manual.lad_b2");
 		}
 
-		if (DartSAParameters::exists(prefix + ".UnderstoryMultiModel")) {
+		if (DartSAParameters::getNbOf(prefix + ".UnderstoryMultiModel") > 0) {
 			understoryMultiModel = UnderstoryModel();
 			understoryMultiModel->loadFromParameters(prefix + ".UnderstoryMultiModel");
 		}
-		if (DartSAParameters::exists(prefix + ".UnderstoryMultiTopModel")) {
+		if (DartSAParameters::getNbOf(prefix + ".UnderstoryMultiTopModel") > 0) {
 			understoryMultiTopModel = UnderstoryModel();
 			understoryMultiTopModel->loadFromParameters(prefix + ".UnderstoryMultiTopModel");
 		}
-		if (DartSAParameters::exists(prefix + ".UnderstoryMultiBottomModel")) {
+		if (DartSAParameters::getNbOf(prefix + ".UnderstoryMultiBottomModel") > 0) {
 			understoryMultiBottomModel = UnderstoryModel();
 			understoryMultiBottomModel->loadFromParameters(prefix + ".UnderstoryMultiBottomModel");
 		}
 
-		if (DartSAParameters::exists(prefix + ".DirectionSetLink")) {
+		if (DartSAParameters::getNbOf(prefix + ".DirectionSetLink") > 0) {
 			directionSetLink.loadFromParameters(prefix + ".DirectionSetLink");
 		}
 	}

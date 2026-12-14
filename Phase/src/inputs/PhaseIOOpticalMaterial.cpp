@@ -14,11 +14,11 @@
 #include <map>
 
 void PhaseDAO::parseOpticalMaterials(PhaseGeneralParametersDTO & genDTO) {
-	if (DartSAParameters::exists("Materials.Surfaces"))
+	if (DartSAParameters::getNbOf("Materials.Surfaces") > 0)
 		genDTO._surfaceMaterials.loadFromParameters("Materials.Surfaces");
-	if (DartSAParameters::exists("Materials.Volumes"))
+	if (DartSAParameters::getNbOf("Materials.Volumes") > 0)
 		genDTO._volumesMaterials.loadFromParameters("Materials.Volumes");
-	if (DartSAParameters::exists("Materials.Types"))
+	if (DartSAParameters::getNbOf("Materials.Types") > 0)
 		genDTO._types.loadFromParameters("Materials.Types");
 	if (DartSAParameters::exists("Materials.useCombinedYield"))
 		genDTO._volumesMaterials.useCombinedYield = DartSAParameters::get<bool>("Materials.useCombinedYield");

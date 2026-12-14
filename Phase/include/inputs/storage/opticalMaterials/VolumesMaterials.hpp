@@ -54,7 +54,7 @@ static int snapToNearestDivider(int value, const int * table, int tableSize) {
 }
 
 void loadFromParameters(const std::string& prefix) {
-	if (DartSAParameters::exists(prefix + ".UnderstoryMultiFunctions")) {
+	if (DartSAParameters::getNbOf(prefix + ".UnderstoryMultiFunctions") > 0) {
 		const std::string understoryPrefix = prefix + ".UnderstoryMultiFunctions";
 		if (DartSAParameters::exists(understoryPrefix + ".outputLADFile"))
 			outputLADFile = DartSAParameters::get<bool>(understoryPrefix + ".outputLADFile");
@@ -74,7 +74,7 @@ void loadFromParameters(const std::string& prefix) {
 		}
 	}
 	// Fluids (air phase functions)
-	if (DartSAParameters::exists(prefix + ".AirMultiFunctions")) {
+	if (DartSAParameters::getNbOf(prefix + ".AirMultiFunctions") > 0) {
 		const std::string airPrefix = prefix + ".AirMultiFunctions";
 		int count = DartSAParameters::getNbOf(airPrefix + ".AirFunction");
 		for (int i = 0; i < count; ++i) {

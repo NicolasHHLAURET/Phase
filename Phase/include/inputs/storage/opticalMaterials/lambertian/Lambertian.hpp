@@ -65,16 +65,16 @@ public:
 
 		lambertianDefinition = DartSAParameters::get<int>(prefix + ".lambertianDefinition");
 
-		if (DartSAParameters::exists(prefix + ".Lambertian")) {
+		if (DartSAParameters::getNbOf(prefix + ".Lambertian") > 0) {
 			lambertian = Lambertian();
 			lambertian->loadFromParameters(prefix + ".Lambertian");
 		}
-		if (DartSAParameters::exists(prefix + ".Marmit")) {
+		if (DartSAParameters::getNbOf(prefix + ".Marmit") > 0) {
 			marmit = Marmit();
 			marmit->loadFromParameters(prefix + ".Marmit");
 		}
 
-		if (DartSAParameters::exists(prefix + ".LambertianNodeMultiplicativeFactorForLUT")) {
+		if (DartSAParameters::getNbOf(prefix + ".LambertianNodeMultiplicativeFactorForLUT") > 0) {
 			nodeMultiplicativeFactor = LambertianMultiplicativeFactorList();
 			nodeMultiplicativeFactor->loadFromParameters(prefix + ".LambertianNodeMultiplicativeFactorForLUT");
 		}

@@ -27,7 +27,7 @@ public:
 		meanLambda = DartSAParameters::get<double>(prefix + ".meanLambda");
 		deltaLambda = DartSAParameters::get<double>(prefix + ".deltaLambda");
 		spectralDartMode = DartSAParameters::get<int>(prefix + ".spectralDartMode");
-		if (spectralDartMode == 2 && DartSAParameters::exists(prefix + ".EmissionLawNode"))
+		if (spectralDartMode == 2 && DartSAParameters::getNbOf(prefix + ".EmissionLawNode") > 0)
 			emissionLaw = DartSAParameters::get<int>(prefix + ".EmissionLawNode.emissionLaw");
 	}
 };

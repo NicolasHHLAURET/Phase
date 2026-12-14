@@ -31,7 +31,7 @@ public:
 
 		prospectExternalModule.loadFromParameters(prefix + ".ProspectExternalModule");
 
-		if (DartSAParameters::exists(prefix + ".UnderstoryNodeMultiplicativeFactorForLUT")) {
+		if (DartSAParameters::getNbOf(prefix + ".UnderstoryNodeMultiplicativeFactorForLUT") > 0) {
 			nodeMultiplicativeFactor = UnderstoryMultiplicativeFactorList();
 			nodeMultiplicativeFactor->loadFromParameters(prefix + ".UnderstoryNodeMultiplicativeFactorForLUT");
 		}

@@ -25,13 +25,13 @@ public:
 	void loadFromParameters(const std::string & prefix) {
 		if (DartSAParameters::exists(prefix + ".SensorProducts.additionnalProduct"))
 			additionnalProduct = DartSAParameters::get<int>(prefix + ".SensorProducts.additionnalProduct");
-		if (DartSAParameters::exists(prefix + ".FluorescenceProducts")) {
+		if (DartSAParameters::getNbOf(prefix + ".FluorescenceProducts") > 0) {
 			const std::string fluoPrefix = prefix + ".FluorescenceProducts";
 			useFluorescenceProducts = DartSAParameters::get<bool>(fluoPrefix + ".useFluorescenceProducts");
-			if (useFluorescenceProducts && DartSAParameters::exists(fluoPrefix + ".FluorescenceYieldsPerTriangle")) {
+			if (useFluorescenceProducts && DartSAParameters::getNbOf(fluoPrefix + ".FluorescenceYieldsPerTriangle") > 0) {
 				const std::string triPrefix = fluoPrefix + ".FluorescenceYieldsPerTriangle";
 				useFluorescenceFile = DartSAParameters::get<bool>(triPrefix + ".useFluorescenceFile");
-				if (useFluorescenceFile && DartSAParameters::exists(triPrefix + ".FluorescenceYieldsPerTriangleFile"))
+				if (useFluorescenceFile && DartSAParameters::getNbOf(triPrefix + ".FluorescenceYieldsPerTriangleFile") > 0)
 					fluorescenceFileName = DartSAParameters::get<std::string>(triPrefix + ".FluorescenceYieldsPerTriangleFile.fluorescenceFileName");
 			}
 		}

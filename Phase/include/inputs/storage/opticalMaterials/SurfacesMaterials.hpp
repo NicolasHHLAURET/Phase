@@ -41,7 +41,7 @@ unsigned int nextFreeIndexOfType(const SurfaceFunction::Type & type) const {
 
 void loadFromParameters(const std::string& prefix) {
 	// Lambertians
-	if (DartSAParameters::exists(prefix + ".LambertianMultiFunctions")) {
+	if (DartSAParameters::getNbOf(prefix + ".LambertianMultiFunctions") > 0) {
 		const std::string lambertiansPrefix = prefix + ".LambertianMultiFunctions";
 		int count = DartSAParameters::getNbOf(lambertiansPrefix + ".LambertianMulti");
 		for (int i = 0; i < count; ++i) {
@@ -51,7 +51,7 @@ void loadFromParameters(const std::string& prefix) {
 		}
 	}
 	// Hapke
-	if (DartSAParameters::exists(prefix + ".HapkeSpecularMultiFunctions")) {
+	if (DartSAParameters::getNbOf(prefix + ".HapkeSpecularMultiFunctions") > 0) {
 		const std::string hapkesPrefix = prefix + ".HapkeSpecularMultiFunctions";
 		{
 			// Hapke 1981
@@ -73,7 +73,7 @@ void loadFromParameters(const std::string& prefix) {
 		}
 	}
 	// RPV
-	if (DartSAParameters::exists(prefix + ".RPVMultiFunctions")) {
+	if (DartSAParameters::getNbOf(prefix + ".RPVMultiFunctions") > 0) {
 		const std::string rpvsPrefix = prefix + ".RPVMultiFunctions";
 		int count = DartSAParameters::getNbOf(rpvsPrefix + ".RPVMulti");
 		for (int i = 0; i < count; ++i) {
@@ -83,7 +83,7 @@ void loadFromParameters(const std::string& prefix) {
 		}
 	}
 	// Discrete BSDF
-	if (DartSAParameters::exists(prefix + ".PhaseExternMultiFunctions")) {
+	if (DartSAParameters::getNbOf(prefix + ".PhaseExternMultiFunctions") > 0) {
 		const std::string dBSDFPrefix = prefix + ".PhaseExternMultiFunctions";
 		int count = DartSAParameters::getNbOf(dBSDFPrefix + ".PhaseExtern");
 		for (int i = 0; i < count; ++i) {
@@ -93,7 +93,7 @@ void loadFromParameters(const std::string& prefix) {
 		}
 	}
 	// Specular
-	if (DartSAParameters::exists(prefix + ".SpecularMultiFunctions")) {
+	if (DartSAParameters::getNbOf(prefix + ".SpecularMultiFunctions") > 0) {
 		const std::string spcularPrefix = prefix + ".SpecularMultiFunctions";
 		int count = DartSAParameters::getNbOf(spcularPrefix + ".SpecularMulti");
 		for (int i = 0; i < count; ++i) {
@@ -103,7 +103,7 @@ void loadFromParameters(const std::string& prefix) {
 		}
 	}
 	// Mixed
-	if (DartSAParameters::exists(prefix + ".MixedMultiFunctions")) {
+	if (DartSAParameters::getNbOf(prefix + ".MixedMultiFunctions") > 0) {
 		const std::string spcularPrefix = prefix + ".MixedMultiFunctions";
 		int count = DartSAParameters::getNbOf(spcularPrefix + ".MixedMulti");
 		for (int i = 0; i < count; ++i) {

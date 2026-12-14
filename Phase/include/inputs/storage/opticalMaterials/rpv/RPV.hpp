@@ -34,7 +34,7 @@ public:
 		transmittanceModelName = DartSAParameters::get<std::string>(prefix + ".transmittanceModelName");
 		theta_max = DartSAParameters::get<double>(prefix + ".theta_max");
 
-		if (DartSAParameters::exists(prefix + ".RPVNodeMultiplicativeFactorForLUT")) {
+		if (DartSAParameters::getNbOf(prefix + ".RPVNodeMultiplicativeFactorForLUT") > 0) {
 			nodeMultiplicativeFactor = RPVMultiplicativeFactorList();
 			nodeMultiplicativeFactor->loadFromParameters(prefix + ".RPVNodeMultiplicativeFactorForLUT");
 		}

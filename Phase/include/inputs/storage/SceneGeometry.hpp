@@ -22,7 +22,7 @@ public:
 
 	void loadFromParameters(const std::string & prefix) {
 		plotType = DartSAParameters::get<unsigned int>(prefix + ".plotType");
-		if (DartSAParameters::exists(prefix + ".PlotVegetationProperties"))
+		if (DartSAParameters::getNbOf(prefix + ".PlotVegetationProperties") > 0)
 			trianglePlotRepresentation = DartSAParameters::get<int>(prefix + ".PlotVegetationProperties.trianglePlotRepresentation");
 	}
 };
@@ -39,12 +39,12 @@ public:
 		if (DartSAParameters::exists(prefix + ".LatLon.altitude")) {
 			altitude = DartSAParameters::get<double>(prefix + ".LatLon.altitude");
 		}
-		if (DartSAParameters::exists(prefix + ".Trees.TreeGeneralOptions"))
+		if (DartSAParameters::getNbOf(prefix + ".Trees.TreeGeneralOptions") > 0)
 			triangleTreeRepresentation = DartSAParameters::get<bool>(prefix + ".Trees.TreeGeneralOptions.triangleTreeRepresentation");
-		if (DartSAParameters::exists(prefix + ".Plots")) {
+		if (DartSAParameters::getNbOf(prefix + ".Plots") > 0) {
 			const std::string plotsPrefix = prefix + ".Plots";
 			addExtraPlotsTextFile = DartSAParameters::get<bool>(plotsPrefix + ".addExtraPlotsTextFile");
-			if (DartSAParameters::exists(plotsPrefix + ".ExtraPlotsTextFileDefinition"))
+			if (DartSAParameters::getNbOf(plotsPrefix + ".ExtraPlotsTextFileDefinition") > 0)
 				extraPlotsFileName = DartSAParameters::get<std::string>(plotsPrefix + ".ExtraPlotsTextFileDefinition.extraPlotsFileName");
 			int count = DartSAParameters::getNbOf(plotsPrefix + ".Plot");
 			for (int i = 0; i < count; ++i) {

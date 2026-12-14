@@ -7,7 +7,6 @@
 
 void PhaseDAO::parseSceneGeometry(PhaseGeneralParametersDTO & genDTO) {
 	DartSAParameters::openFile("sceneGeometry.xml");
-	if (DartSAParameters::exists("SceneGeometry"))
-		genDTO._sceneGeometry.loadFromParameters("SceneGeometry");
+	genDTO._sceneGeometry.loadFromParameters("SceneGeometry");
 	DartSAParameters::terminate();
 }

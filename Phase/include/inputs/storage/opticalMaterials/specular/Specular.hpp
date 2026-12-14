@@ -41,12 +41,12 @@ public:
 		roughnessFactor = DartSAParameters::get<double>(prefix + ".roughnessFactor");
 
 		// Load repeated OpticalLink nodes
-		if (DartSAParameters::exists(prefix + ".OpticalLink")) {
+		if (DartSAParameters::getNbOf(prefix + ".OpticalLink") > 0) {
 			opticalLink = OpticalLink();
 			opticalLink->loadFromParameters(prefix + ".OpticalLink");
 		}
 
-		if (DartSAParameters::exists(prefix + ".SpecularNodeMultiplicativeFactorForLUT")) {
+		if (DartSAParameters::getNbOf(prefix + ".SpecularNodeMultiplicativeFactorForLUT") > 0) {
 			nodeMultiplicativeFactor = SpecularMultiplicativeFactorList();
 			nodeMultiplicativeFactor->loadFromParameters(prefix + ".SpecularNodeMultiplicativeFactorForLUT");
 		}

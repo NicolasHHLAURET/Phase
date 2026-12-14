@@ -34,7 +34,7 @@ public:
 		transmittanceModelName = DartSAParameters::get<std::string>(prefix + ".transmittanceModelName");
 		useExternalModule = DartSAParameters::get<bool>(prefix + ".useExternalModule");
 
-		if (DartSAParameters::exists(prefix + ".HapkeNodeMultiplicativeFactorForLUT")) {
+		if (DartSAParameters::getNbOf(prefix + ".HapkeNodeMultiplicativeFactorForLUT") > 0) {
 			nodeMultiplicativeFactor = Hapke1981MultiplicativeFactorList();
 			nodeMultiplicativeFactor->loadFromParameters(prefix + ".HapkeNodeMultiplicativeFactorForLUT");
 		}

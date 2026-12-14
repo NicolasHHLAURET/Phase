@@ -33,7 +33,7 @@ public:
 			modelName = DartSAParameters::get<std::string>(prefix + ".modelName");
 		if (DartSAParameters::exists(prefix + ".useMultiplicativeFactorForLUT"))
 			useMultiplicativeFactorForLUT = DartSAParameters::get<bool>(prefix + ".useMultiplicativeFactorForLUT");
-		if (useMultiplicativeFactorForLUT && DartSAParameters::exists(prefix + ".AirFunctionNodeMultiplicativeFactorForLUT")) {
+		if (useMultiplicativeFactorForLUT && DartSAParameters::getNbOf(prefix + ".AirFunctionNodeMultiplicativeFactorForLUT") > 0) {
 			nodeMultiplicativeFactor = AirMultiplicativeFactorList();
 			nodeMultiplicativeFactor->loadFromParameters(prefix + ".AirFunctionNodeMultiplicativeFactorForLUT");
 		}
