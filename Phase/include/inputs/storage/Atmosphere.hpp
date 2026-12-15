@@ -307,10 +307,10 @@ public:
 				}
 			}
 
-			int count = DartSAParameters::getNbOf(isAtmospherePrefix + ".Aerosol.AerosolProperties");
+			int count = DartSAParameters::getNbOf(prefix + ".Aerosol.AerosolProperties");
 			for (int i = 0; i < count; ++i) {
 				AtmosphereAerosol aerosol;
-				aerosol.loadFromParameters(isAtmospherePrefix + ".Aerosol.AerosolProperties[" + std::to_string(i) + "]");
+				aerosol.loadFromParameters(prefix + ".Aerosol.AerosolProperties[" + std::to_string(i) + "]");
 				aerosols.push_back(aerosol);
 			}
 		}

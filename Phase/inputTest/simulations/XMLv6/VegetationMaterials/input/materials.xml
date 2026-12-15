@@ -14,7 +14,7 @@
                 <LambertianMulti useMultiplicativeFactorForLUT="1" indexFunction="1" functionName="Lambertian_002" lambertianDefinition="0">
                     <Lambertian modelName="reflect_equal_1_trans_equal_0_0" databaseName="Lambertian_vegetation.db">
                         <ProspectExternalModule isFluorescent="0" useProspectExternalModule="1">
-                            <ProspectExternParameters isV2Z="0" cbc="0.009" cp="0.001" cm="0.01" anthocyanin="0.0" useCm="0" cw="0.012" cBrown="0.0" car="10.0" cab="40.0" n="1.5"/>
+                            <ProspectExternParameters isV2Z="0" cbc="0.009" cp="0.001" cm="0.01" anthocyanin="0.0" useCm="0" cw="0.012" cBrown="0.0" car="10.0" cab="40.0" n="1.5" inputProspectFile="Prospect_Fluspect/Optipar2021_ProspectPRO.txt"/>
                         </ProspectExternalModule>
                     </Lambertian>
                     <LambertianNodeMultiplicativeFactorForLUT useSameOpticalFactorMatrixForAllBands="0" diffuseTransmittanceFactor="1.0" directTransmittanceFactor="1.0" reflectanceFactor="1.0" useSameFactorForAllBands="1">
@@ -24,7 +24,7 @@
                 <LambertianMulti useMultiplicativeFactorForLUT="1" indexFunction="2" functionName="Lambertian_003" lambertianDefinition="0">
                     <Lambertian modelName="reflect_equal_1_trans_equal_0_0" databaseName="Lambertian_vegetation.db">
                         <ProspectExternalModule isFluorescent="1" useProspectExternalModule="0">
-                            <ProspectExternParameters isV2Z="0" cbc="0.009" cp="0.001" cm="0.01" anthocyanin="0.0" useCm="0" cw="0.012" cBrown="0.0" car="10.0" cab="40.0" n="1.5"/>
+                            <ProspectExternParameters isV2Z="0" cbc="0.009" cp="0.001" cm="0.01" anthocyanin="0.0" useCm="0" cw="0.012" cBrown="0.0" car="10.0" cab="40.0" n="1.5" inputProspectFile="Prospect_Fluspect/Optipar2021_ProspectPRO.txt"/>
                             <FluorescenceYields forceYields="0"/>
                         </ProspectExternalModule>
                     </Lambertian>
@@ -60,7 +60,7 @@
                     </UnderstoryMultiTopModel>
                     <UnderstoryMultiBottomModel useMultiplicativeFactorForLUT="1" modelName="leaf_deciduous" databaseName="Lambertian_vegetation.db">
                         <ProspectExternalModule isFluorescent="1" useProspectExternalModule="0">
-                            <ProspectExternParameters isV2Z="0" cbc="0.009" cp="0.001" cm="0.01" anthocyanin="0.0" useCm="0" cw="0.012" cBrown="0.0" car="10.0" cab="40.0" n="1.5"/>
+                            <ProspectExternParameters isV2Z="0" cbc="0.009" cp="0.001" cm="0.01" anthocyanin="0.0" useCm="0" cw="0.012" cBrown="0.0" car="10.0" cab="40.0" n="1.5" inputProspectFile="Prospect_Fluspect/Optipar2021_ProspectPRO.txt"/>
                             <FluorescenceYields forceYields="1">
 <Yields yieldPSII="0.01" yieldPSI="0.002"/>
                             </FluorescenceYields>
@@ -75,7 +75,7 @@
                 <UnderstoryMulti hasDifferentModelForBottom="1" thermalHotSpotFactor="0.1" dimFoliar="0.01" lad="1" indexFunction="2" functionName="Vegetation_003">
                     <UnderstoryMultiTopModel useMultiplicativeFactorForLUT="1" modelName="leaf_deciduous" databaseName="Lambertian_vegetation.db">
                         <ProspectExternalModule isFluorescent="0" useProspectExternalModule="1">
-                            <ProspectExternParameters isV2Z="0" cbc="0.009" cp="0.001" cm="0.01" anthocyanin="0.0" useCm="0" cw="0.012" cBrown="0.0" car="10.0" cab="40.0" n="1.5"/>
+                            <ProspectExternParameters isV2Z="0" cbc="0.009" cp="0.001" cm="0.01" anthocyanin="0.0" useCm="0" cw="0.012" cBrown="0.0" car="10.0" cab="40.0" n="1.5" inputProspectFile="Prospect_Fluspect/Optipar2021_ProspectPRO.txt"/>
                         </ProspectExternalModule>
                         <UnderstoryNodeMultiplicativeFactorForLUT useSameOpticalFactorMatrixForAllBands="0" leafTransmittanceFactor="1.0" reflectanceFactor="1.0" useSameFactorForAllBands="1">
                             <UnderstoryMultiplicativeFactorForLUT useOpticalFactorMatrix="0" leafTransmittanceFactor="1.0" reflectanceFactor="1.0"/>
@@ -99,7 +99,7 @@
                     </UnderstoryMultiTopModel>
                     <UnderstoryMultiBottomModel useMultiplicativeFactorForLUT="1" modelName="leaf_deciduous" databaseName="Lambertian_vegetation.db">
                         <ProspectExternalModule isFluorescent="1" useProspectExternalModule="1">
-                            <ProspectExternParameters isV2Z="0" cbc="0.009" cp="0.001" cm="0.01" anthocyanin="0.0" useCm="0" cw="0.012" cBrown="0.0" car="10.0" cab="40.0" n="1.5"/>
+                            <ProspectExternParameters isV2Z="0" cbc="0.009" cp="0.001" cm="0.01" anthocyanin="0.0" useCm="0" cw="0.012" cBrown="0.0" car="10.0" cab="40.0" n="1.5" inputProspectFile="Prospect_Fluspect/Optipar2021_ProspectPRO.txt"/>
                             <FluorescenceYields forceYields="0"/>
                         </ProspectExternalModule>
                         <UnderstoryNodeMultiplicativeFactorForLUT useSameOpticalFactorMatrixForAllBands="0" leafTransmittanceFactor="1.0" reflectanceFactor="1.0" useSameFactorForAllBands="1">
