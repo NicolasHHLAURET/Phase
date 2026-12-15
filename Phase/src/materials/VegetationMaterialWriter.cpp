@@ -640,8 +640,6 @@ bool VegetationMaterialWriter::treat(	const phsdata::UnderstoryMulti & understor
 	foliarComputation.writeTransmittance(
 		fTFoliar,
 		listDirections,
-		genDTO.radiativeTransferMethod,
-		2,
 		foliarProperty[0].specularFoliarData._isSpecular,
 		pathPhaseTransm,
 		pathPhaseDiff,
@@ -691,18 +689,6 @@ bool VegetationMaterialWriter::treat(	const phsdata::UnderstoryMulti & understor
 				genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootScatObj.str() + "opticalFactors", opticalFactorsTextureName);
 		}
 	}
-	foliarComputation.writeTransmittance(
-		fTFoliar,
-		listDirections,
-		genDTO.radiativeTransferMethod,
-		2,
-		foliarProperty[0].specularFoliarData._isSpecular,
-		pathPhaseTransm,
-		pathPhaseDiff,
-		pathPhaseSpec,
-		pathPhaseHotSpotFactor,
-		pathPhaseFluorescence);
-
 	std::vector<PropertyLambertian> frontEquivalentLambertianProperties(genDTO.numberOfSpectralBands);
 	std::vector<PropertyLambertian> backEquivalentLambertianProperties(genDTO.numberOfSpectralBands);
 	unsigned int numberOfFresnelCoefficient = 20;

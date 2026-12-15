@@ -882,3 +882,16 @@
     docs/pitfalls.md (new "Transfer mode" section, (a)-(h) kept as fallback
     documentation), CONTEXT.md checklist items 4 and 9, and
     docs/transfer-protocol.md of the AICommunications repo (same wording).
+64. writeTransmittance rtm/accelEngine REMOVAL (this session): genDTO.
+    radiativeTransferMethod is always 0 (FLUXTRACKING; the only nonzero
+    assignments are commented out in Phase.cpp) and both call sites passed a
+    hardcoded accelEngine=2, so the rtm/accelEngine parameters of
+    FoliarComputation::writeTransmittance were dropped and all
+    accelEngine!=2 / rtm>0 branches cut (they guarded the dead non-mc files
+    _ScatteringFunction / _fluorescence / _ThermalHotSpot / _SpecularFunction_mc,
+    which are never referenced by a luxCore key). The duplicate second
+    writeTransmittance call in VegetationMaterialWriter::treat() is removed.
+    The open-failure check now tests only the _ScatteringFunction_mc stream.
+    Left for later items: dead file paths/params (pathPhaseDiff non-mc,
+    pathPhaseSpec, pathPhaseHotSpot, pathFluorescence non-mc), the hotspot
+    computation, and the remaining N+1 solar-slot accesses in live code.

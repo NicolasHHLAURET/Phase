@@ -1247,41 +1247,28 @@ void FoliarComputation::computeFRFoliarSpecularForModelIndex(	PointsListsNCInteg
 
 void FoliarComputation::writeTransmittance(	const FTFoliar & fTFoliar,
 											const std::vector<DirectionCartesienne> & listDirections,
-											const int & rtm,
-											const unsigned int & accelEngine,
 											const bool &isSpecular,
 											const string & pathPhaseTransm,
 											const string & pathPhaseDiff,
 											const string & pathPhaseSpec,
 											const string & pathHotSpot,
 											const string & pathFluorescence) {
-	std::fstream _ofstreamTransmittance, _ofstreamDiffuseTransmittance, _ofstreamSpecularTransmittance, ofstreamFluorescence;
-	std::fstream _ofstreamSpecularTransmittance_mc, _ofstreamDiffuseTransmittance_mc, _ofstreamDiffuseHotSpot, ofstreamFluorescence_mc;
+	std::fstream _ofstreamTransmittance, _ofstreamSpecularTransmittance;
+	std::fstream _ofstreamDiffuseTransmittance_mc, ofstreamFluorescence_mc;
 	// Writer buffer
 	std::vector<double> vecBuff;
 
 	_ofstreamTransmittance.open(pathPhaseTransm.c_str(), std::fstream::out | std::fstream::binary);
-	if (accelEngine != 2) {
-		_ofstreamDiffuseTransmittance.open(pathPhaseDiff.c_str(), std::fstream::out | std::fstream::binary);
-		_ofstreamDiffuseHotSpot.open(pathHotSpot.c_str(), std::fstream::out);
-	}
 
 	if (isSpecular) {
 		_ofstreamSpecularTransmittance.open(pathPhaseSpec.c_str(), std::fstream::out | std::fstream::binary);
 	}
-	if ((_topFluorescenceComputation || _bottomFluorescenceComputation) && accelEngine != 2) {
-		ofstreamFluorescence.open(pathFluorescence.c_str(), std::fstream::out | std::fstream::binary);
-	}
-	if (rtm > 0 || accelEngine == 2) {
-		string pathPhaseSpecmc = pathPhaseSpec + "_mc";
+	{
 		string pathPhaseDiffMc = pathPhaseDiff + "_mc";
 
-		if (accelEngine != 2) {
-			_ofstreamSpecularTransmittance_mc.open(pathPhaseSpecmc.c_str(), std::fstream::out | std::fstream::binary);
-		}
 		_ofstreamDiffuseTransmittance_mc.open(pathPhaseDiffMc.c_str(), std::fstream::out | std::fstream::binary);
-		if (!_ofstreamSpecularTransmittance_mc || !_ofstreamDiffuseTransmittance_mc) {
-			cerr << "Impossible d'ouvrir les fichiers : " << pathPhaseSpec << endl << pathPhaseDiff << endl << " du repertoire lib_phase" << endl;
+		if (!_ofstreamDiffuseTransmittance_mc) {
+			cerr << "Impossible d'ouvrir le fichier : " << pathPhaseDiff << endl << " du repertoire lib_phase" << endl;
 			exit(EXIT_FAILURE);
 		}
 		if (_topFluorescenceComputation || _bottomFluorescenceComputation) {
@@ -1289,36 +1276,18 @@ void FoliarComputation::writeTransmittance(	const FTFoliar & fTFoliar,
 		}
 	}
 
-	for (const auto & value : _hotSpotFactor) {
-		_ofstreamDiffuseHotSpot << value << endl;
-	}
 	for (unsigned int spectralBandIndex = 0; spectralBandIndex < _numberOfSpectralBands; spectralBandIndex++) {
 		if (spectralBandIndex == 0) {
 			_ofstreamTransmittance.write((char *) _transmTransfertFunctionVector.data(), sizeof(double)*(_numberOfDirections+1));
-		}
-		_ofstreamDiffuseTransmittance.write((char *) _diffuseTransfertFunctionVector[spectralBandIndex][_numberOfDirections].data(), sizeof(double)*_numberOfDirections);
-
-		if ((_topFluorescenceComputation || _bottomFluorescenceComputation) && accelEngine != 2) {
-			// Solar direction
-			for (unsigned int exitSpectralBandIndex = 0; exitSpectralBandIndex < _numberOfSpectralBands; exitSpectralBandIndex++) {
-				vecBuff.clear();
-				vecBuff.resize(2*_numberOfDirections);
-				for (int outputDirection = 0; outputDirection < _numberOfDirections; outputDirection++) {
-					vecBuff[2*outputDirection] = _fluorescenceDirectionTransferMatrixPSI[spectralBandIndex * _numberOfSpectralBands + exitSpectralBandIndex][_numberOfDirections * (_numberOfDirections + 1) + outputDirection];
-					vecBuff[2*outputDirection+1] = _fluorescenceDirectionTransferMatrixPSII[spectralBandIndex * _numberOfSpectralBands + exitSpectralBandIndex][_numberOfDirections * (_numberOfDirections + 1) + outputDirection];
-				}
-				ofstreamFluorescence.write((char *) vecBuff.data(), sizeof(double)*2*_numberOfDirections);
-			}
 		}
 		if (isSpecular) {
 			_ofstreamSpecularTransmittance.write((char *) _specularTransfertFunctionVector[spectralBandIndex][_numberOfDirections].data(), sizeof(double)*_numberOfDirections);
 			_ofstreamSpecularTransmittance.write((char *) _polTransfertFunctionVector[spectralBandIndex][_numberOfDirections].data(),sizeof(double)*_numberOfDirections);
 		}
 
-		if (fTFoliar.monteCarloCheck > 0 || accelEngine == 2) {
-			for (int incidentDirection = 0; incidentDirection <= _numberOfDirections; incidentDirection++) {
-				_ofstreamDiffuseTransmittance_mc.write((char *) _diffuseTransfertFunctionVector[spectralBandIndex][incidentDirection].data(), sizeof(double)*(1+_numberOfDirections));
-			}
+		for (int incidentDirection = 0; incidentDirection <= _numberOfDirections; incidentDirection++) {
+			_ofstreamDiffuseTransmittance_mc.write((char *) _diffuseTransfertFunctionVector[spectralBandIndex][incidentDirection].data(), sizeof(double)*(1+_numberOfDirections));
+		}
 			if (_topFluorescenceComputation || _bottomFluorescenceComputation) {
 				for (unsigned int exitSpectralBandIndex = 0; exitSpectralBandIndex < _numberOfSpectralBands; exitSpectralBandIndex++) {
 					for (int incidentDirection = 0; incidentDirection <= _numberOfDirections; incidentDirection++) {
@@ -1332,18 +1301,8 @@ void FoliarComputation::writeTransmittance(	const FTFoliar & fTFoliar,
 					}
 				}
 			}
-			if (isSpecular) {
-				for (int incidentDirection = 0; incidentDirection <= _numberOfDirections; incidentDirection++) {
-					_ofstreamSpecularTransmittance_mc.write((char *) _specularTransfertFunctionVector[spectralBandIndex][incidentDirection].data(), sizeof(double)*(1+_numberOfDirections));
-				}
-				for (int incidentDirection = 0; incidentDirection <= _numberOfDirections; incidentDirection++) {
-					_ofstreamSpecularTransmittance_mc.write((char *) _polTransfertFunctionVector[spectralBandIndex][incidentDirection].data(), sizeof(double)*(1+_numberOfDirections));
-				}
-			}
 		}
-		if (!isSpecular) {
-			_ofstreamDiffuseTransmittance.write((char *) _tgOmegas[spectralBandIndex].data(), sizeof(double)*_numberOfDirections);
-		} else {
+		if (isSpecular) {
 			for (int outputDirection = 0; outputDirection < _numberOfDirections; outputDirection++) {
 				_tgOmegas[spectralBandIndex][outputDirection] = 0;
 			}
@@ -1392,16 +1351,12 @@ void FoliarComputation::writeTransmittance(	const FTFoliar & fTFoliar,
 	}
 
 	_ofstreamTransmittance.close();
-	_ofstreamDiffuseTransmittance.close();
 	if (isSpecular) {
 		_ofstreamSpecularTransmittance.close();
 	}
-	if (rtm > 0) {
-		_ofstreamSpecularTransmittance_mc.close();
-		_ofstreamDiffuseTransmittance_mc.close();
-		if (_topFluorescenceComputation || _bottomFluorescenceComputation) {
-			ofstreamFluorescence_mc.close();
-		}
+	_ofstreamDiffuseTransmittance_mc.close();
+	if (_topFluorescenceComputation || _bottomFluorescenceComputation) {
+		ofstreamFluorescence_mc.close();
 	}
 }
 

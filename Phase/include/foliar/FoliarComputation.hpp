@@ -326,8 +326,6 @@ public:
 
 	void writeTransmittance(const FTFoliar & fTFoliar,
 							const std::vector<DirectionCartesienne> & listDirections,
-							const int & rtm,
-							const unsigned int & accelEngine,
 							const bool &isSpecular,
 							const string & pathPhaseTransm,
 							const string & pathPhaseDiff,
