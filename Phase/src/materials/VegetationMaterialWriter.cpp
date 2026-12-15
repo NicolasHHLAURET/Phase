@@ -619,7 +619,7 @@ bool VegetationMaterialWriter::treat(	const phsdata::UnderstoryMulti & understor
 	PointsListsNCIntegration<DirectionCartesienne> pointsListSpec;
 	PointsListsNCIntegration<DirectionCartesienne> pointsListDiff;
 	foliarComputation.computeFRFoliarSpecularForModelIndex(pointsListSpec, pointsListDiff, listDirections, fTFoliar, foliarIndice, foliarProperty[0]);
-	foliarComputation.computeClumpingIndex(listDirections, genDTO.solarDirection);
+	foliarComputation.computeClumpingIndex(listDirections);
 	foliarComputation.runComputeFoliarPerThread(foliarProperty, foliarIndice, fTFoliar, foliarPropertyParameters, listDirections, *_sphereMap, pointsListSpec, pointsListDiff);
 
 	/*

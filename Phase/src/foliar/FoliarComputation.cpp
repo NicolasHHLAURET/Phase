@@ -279,32 +279,13 @@ void FoliarComputation::computeFRFoliarSpecular(const FTFoliar & fTFoliar,
 
 				if (_topFluorescenceComputation || _bottomFluorescenceComputation) {
 					for (unsigned int bandId = 0; bandId < _numberOfSpectralBands; ++bandId) {
-						_fluorescenceDirectionTransferMatrixPSI[spectralBandIndex * _numberOfSpectralBands + bandId][incidentDirection * (_numberOfDirections + 1) + outputDirection] *= (simpleDiffAlbedo) / tdv1Sum;
-						_fluorescenceDirectionTransferMatrixPSII[spectralBandIndex * _numberOfSpectralBands + bandId][incidentDirection * (_numberOfDirections + 1) + outputDirection] *= (simpleDiffAlbedo) / tdv1Sum;
+						_fluorescenceDirectionTransferMatrixPSI[spectralBandIndex * _numberOfSpectralBands + bandId][incidentDirection * _numberOfDirections + outputDirection] *= (simpleDiffAlbedo) / tdv1Sum;
+						_fluorescenceDirectionTransferMatrixPSII[spectralBandIndex * _numberOfSpectralBands + bandId][incidentDirection * _numberOfDirections + outputDirection] *= (simpleDiffAlbedo) / tdv1Sum;
 					}
 				}
 			}
 			if (listDirections[outputDirection].getProperty() != DirectionRoot::VIRTUAL) {
 				tdvSum += _diffuseTransfertFunctionVector[spectralBandIndex][incidentDirection][outputDirection];
-			}
-		}
-
-		if (fTFoliar.monteCarloCheck > 0) {
-			if (fTFoliar.ifDiffIntegration) {
-				diffuseFoliarTransferFunctionFromIntegration(listDirections, incidentDirection, _numberOfDirections, opticalProperties, fTFoliar,
-					sphereMap, pointsListDiff, _precomputedCosinePsiSaVector[_numberOfDirections], modelIndex, spectralBandIndex);
-			} else {
-				computeTransfertFunctionOfFoliarDiffuse(listDirections, incidentDirection, _numberOfDirections, opticalProperties,
-					fTFoliar.iterationStepPhi, fTFoliar.iterationStepTheta, modelIndex, spectralBandIndex);
-			}
-			if (opticalProperties.specularFoliarData._isSpecular) {
-				if (fTFoliar.ifSpecIntegration) {
-					computeSpecularPolTransferFoliarFromIntegration(listDirections, incidentDirection, _numberOfDirections, opticalProperties,
-						fTFoliar.casPDF, fTFoliar.numDivSpecPol, pointsListSpec, modelIndex, spectralBandIndex);
-				} else {
-					foliarPolaSpecTranferFunction(listDirections, incidentDirection, _numberOfDirections, opticalProperties, fTFoliar.casPDF,
-						modelIndex, spectralBandIndex);
-				}
 			}
 		}
 
@@ -334,10 +315,6 @@ void FoliarComputation::preComputeFRFoliar(	const FTFoliar & fTFoliar,
 
 			}
 
-			if (fTFoliar.monteCarloCheck > 0) {
-				preComputeTransfertFunctionOfFoliarDiffuse(listDirections, incidentDirection, _numberOfDirections, fTFoliar.iterationStepPhi,
-					fTFoliar.iterationStepTheta, modelIndex);
-			}
 		}
 	}
 }
@@ -456,8 +433,8 @@ void FoliarComputation::fluorescenceTransferFunctionFromIntegration(	const std::
 			outputPSI += integrationPSI.getOutput();
 			outputPSII += integrationPSII.getOutput();
 		}
-		_fluorescenceDirectionTransferMatrixPSI[reflectanceMode * _numberOfSpectralBands + emissionBandIndex][incidentDirection * (_numberOfDirections + 1) + outputDirection] = outputPSI;
-		_fluorescenceDirectionTransferMatrixPSII[reflectanceMode * _numberOfSpectralBands + emissionBandIndex][incidentDirection * (_numberOfDirections + 1) + outputDirection] = outputPSII;
+		_fluorescenceDirectionTransferMatrixPSI[reflectanceMode * _numberOfSpectralBands + emissionBandIndex][incidentDirection * _numberOfDirections + outputDirection] = outputPSI;
+		_fluorescenceDirectionTransferMatrixPSII[reflectanceMode * _numberOfSpectralBands + emissionBandIndex][incidentDirection * _numberOfDirections + outputDirection] = outputPSII;
 	}
 }
 
@@ -1139,7 +1116,7 @@ void FoliarComputation::writeFoliar(const unsigned int& modelIndex,
 void FoliarComputation::precomputeFoliarNormalisation(	const std::vector<DirectionCartesienne> & listDirections,
 														const double & iterationStepPhi,
 														const double & iterationStepTheta) {
-	for (int incidentDirection = 0; incidentDirection < _numberOfDirections + 1; incidentDirection++) {
+	for (int incidentDirection = 0; incidentDirection < _numberOfDirections; incidentDirection++) {
 		for (int outputDirection = 0; outputDirection < _numberOfDirections; outputDirection++) {
 			double solidAngleCorrection = listDirections[outputDirection].getCosThetaDOmega()
 					/ (std::cos(listDirections[outputDirection].getCenterTheta()) * listDirections[outputDirection].getSolidAngle());
@@ -1154,9 +1131,9 @@ void FoliarComputation::computeFoliarCosinePsi(	const std::vector<DirectionCarte
 												const int & iterationStepPhi,
 												const int & iterationStepTheta) {
 	double tempDouble = 0;
-	_foliarCosinePsiVector.resize(_numberOfDirections + 1, std::vector<std::vector<double> >(
+	_foliarCosinePsiVector.resize(_numberOfDirections, std::vector<std::vector<double> >(
 	NBMAX_TETAF / iterationStepTheta + 1, std::vector<double>((PHI_MAX / iterationStepPhi) + 1)));
-	for (int direction = 0; direction < _numberOfDirections + 1; direction++) {
+	for (int direction = 0; direction < _numberOfDirections; direction++) {
 		//Pour chaque zenith foliaire
 		for (int zenithal_foliaire = 0; zenithal_foliaire < NBMAX_TETAF; zenithal_foliaire += iterationStepTheta) {
 			//Pour chaque azimuth foliaire
@@ -1176,7 +1153,7 @@ void FoliarComputation::computeFRFoliarSpecularForModelIndex(	PointsListsNCInteg
 																FTFoliar & fTFoliar,
 																unsigned int modelIndex,
 																const FoliarProperty & foliarProperty) {
-	for (int incidentDirection = 0; incidentDirection < listDirections.size() + 1; incidentDirection++) {
+	for (int incidentDirection = 0; incidentDirection < listDirections.size(); incidentDirection++) {
 		_transmTransfertFunctionVector[incidentDirection] = 0;
 	}
 	fTFoliar.ifDiffIntegration = false;
@@ -1235,20 +1212,20 @@ void FoliarComputation::writeTransmittance(	const string & pathPhaseTransm,
 
 	for (unsigned int spectralBandIndex = 0; spectralBandIndex < _numberOfSpectralBands; spectralBandIndex++) {
 		if (spectralBandIndex == 0) {
-			_ofstreamTransmittance.write((char *) _transmTransfertFunctionVector.data(), sizeof(double)*(_numberOfDirections+1));
+			_ofstreamTransmittance.write((char *) _transmTransfertFunctionVector.data(), sizeof(double)*_numberOfDirections);
 		}
 
-		for (int incidentDirection = 0; incidentDirection <= _numberOfDirections; incidentDirection++) {
-			_ofstreamScatteringMc.write((char *) _diffuseTransfertFunctionVector[spectralBandIndex][incidentDirection].data(), sizeof(double)*(1+_numberOfDirections));
+		for (int incidentDirection = 0; incidentDirection < _numberOfDirections; incidentDirection++) {
+			_ofstreamScatteringMc.write((char *) _diffuseTransfertFunctionVector[spectralBandIndex][incidentDirection].data(), sizeof(double)*_numberOfDirections);
 		}
 		if (_topFluorescenceComputation || _bottomFluorescenceComputation) {
 			for (unsigned int exitSpectralBandIndex = 0; exitSpectralBandIndex < _numberOfSpectralBands; exitSpectralBandIndex++) {
-				for (int incidentDirection = 0; incidentDirection <= _numberOfDirections; incidentDirection++) {
+				for (int incidentDirection = 0; incidentDirection < _numberOfDirections; incidentDirection++) {
 					vecBuff.clear();
 					vecBuff.resize(2*_numberOfDirections);
 					for (int outputDirection = 0; outputDirection < _numberOfDirections; outputDirection++) {
-						vecBuff[2*outputDirection] = _fluorescenceDirectionTransferMatrixPSI[spectralBandIndex * _numberOfSpectralBands + exitSpectralBandIndex][incidentDirection * (_numberOfDirections + 1) + outputDirection];
-						vecBuff[2*outputDirection+1] = _fluorescenceDirectionTransferMatrixPSII[spectralBandIndex * _numberOfSpectralBands + exitSpectralBandIndex][incidentDirection * (_numberOfDirections + 1) + outputDirection];
+						vecBuff[2*outputDirection] = _fluorescenceDirectionTransferMatrixPSI[spectralBandIndex * _numberOfSpectralBands + exitSpectralBandIndex][incidentDirection * _numberOfDirections + outputDirection];
+						vecBuff[2*outputDirection+1] = _fluorescenceDirectionTransferMatrixPSII[spectralBandIndex * _numberOfSpectralBands + exitSpectralBandIndex][incidentDirection * _numberOfDirections + outputDirection];
 					}
 					ofstreamFluorescence_mc.write((char *) vecBuff.data(), sizeof(double)*(2*_numberOfDirections));
 				}
@@ -1262,11 +1239,10 @@ void FoliarComputation::writeTransmittance(	const string & pathPhaseTransm,
 		ofstreamFluorescence_mc.close();
 	}
 }
-void FoliarComputation::computeClumpingIndex(	const std::vector<DirectionCartesienne> & listDirections,
-								const DirectionCartesienne & sunDirection) {
+void FoliarComputation::computeClumpingIndex(	const std::vector<DirectionCartesienne> & listDirections) {
 	double theta = 0;
 	for (int incidentDirection = 0; incidentDirection < listDirections.size(); incidentDirection++) {
-		const DirectionCartesienne & inDir = incidentDirection == listDirections.size() ? sunDirection: listDirections[incidentDirection];
+		const DirectionCartesienne & inDir = listDirections[incidentDirection];
 		theta = inDir.getCenterTheta();
 		if (fabs(_foliarModel.getFoliarOmegaMin() - _foliarModel.getFoliarOmegaMax()) < EPSILON
 				&& fabs(_foliarModel.getFoliarOmegaMax() - _foliarModel.getFoliarClumpingA()) < EPSILON) {

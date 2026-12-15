@@ -11,7 +11,7 @@ void FoliarModel::initFoliarModel(	const unsigned int & numberOfSpectralBands,
 									const unsigned int & numberOfDirections) {
 
 	_leafAngleDistributionFunctionVector.resize(NBMAX_TETAF + 1);
-	_transmTransfertFunctionVector.resize(numberOfDirections + 1);
+	_transmTransfertFunctionVector.resize(numberOfDirections);
 	_gFunctionForLadComputationFunctionVector.resize(NBMAX_TETAF * 2 + 1);
 
 	_parametersForCurrentModel.averageLeafAngle = 0.0;

@@ -100,8 +100,8 @@ private:
 	bool _bottomFluorescenceComputation;
 	std::vector<std::vector<std::vector<double> > > _frontFaceFluorescenceMatrix; // Spectral Band In, Spectral Band Out, [backward PSI, backward PSII, forward PSI, forwardPSII]
 	std::vector<std::vector<std::vector<double> > > _backFaceFluorescenceMatrix; // Spectral Band In, Spectral Band Out, [backward PSI, backward PSII, forward PSI, forwardPSII]
-	std::vector<std::vector<double> > _fluorescenceDirectionTransferMatrixPSI; // Spectral Band In * nbSpectralBands + Spectral Band Out, direction In * (nbDirections + 1) + Direction Out
-	std::vector<std::vector<double> > _fluorescenceDirectionTransferMatrixPSII;// Spectral Band In * nbSpectralBands + Spectral Band Out, direction In * (nbDirections + 1) + Direction Out
+	std::vector<std::vector<double> > _fluorescenceDirectionTransferMatrixPSI; // Spectral Band In * nbSpectralBands + Spectral Band Out, direction In * nbDirections + Direction Out
+	std::vector<std::vector<double> > _fluorescenceDirectionTransferMatrixPSII;// Spectral Band In * nbSpectralBands + Spectral Band Out, direction In * nbDirections + Direction Out
 	FoliarModel & _foliarModel;
 
 public:
@@ -326,8 +326,7 @@ public:
 							const string & pathPhaseScatteringMc,
 							const string & pathPhaseFluorescenceMc);
 
-	void computeClumpingIndex(	const std::vector<DirectionCartesienne> & listDirections,
-					const DirectionCartesienne & sunDirection);
+	void computeClumpingIndex(	const std::vector<DirectionCartesienne> & listDirections);
 
 	void transmissionTransferFunction(	const double & theta,
 										const double & phi,

@@ -908,3 +908,14 @@
     VegetationMaterialWriter::treat() the 3 live file names are composed once and
     shared by writeTransmittance and the luxCore keys. N+1 solar-slot accesses
     in live code remain for the next item.
+66. SOLAR-SLOT (N+1) REMOVAL IN FOLIAR CODE (this session): v6 matrices are
+    N x N (no sun row/col; the sun is interpolated in LuxCore), so all legacy
+    "+1" accesses were removed: fluorescence matrix stride N+1 -> N
+    (FoliarComputation.cpp, 6 sites + hpp comment), precomputeFoliarNormali-
+    sation and computeFoliarCosinePsi loops/resize to N, computeFRFoliarSpe-
+    cularForModelIndex loop to listDirections.size(), writeTransmittance loops
+    to < N and N-double rows, FoliarModel::_transmTransfertFunctionVector
+    resize to N. Dead monteCarloCheck>0 blocks cut (monteCarloCheck ==
+    radiativeTransferMethod == 0 always): they held the last
+    _precomputedCosinePsiSaVector[N] / outputDirection==N accesses.
+    computeClumpingIndex lost its dead sunDirection ternary and parameter.
