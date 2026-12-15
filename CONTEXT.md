@@ -69,12 +69,16 @@ Sandbox notes for rebuilding the prefix (no root available):
    session; do not try ask_enable_connector (only pubmed is listed).
 3. Commit locally as `Vibe <vibe@localhost>` -- the owner uses this identity
    to tell AI-made commits apart from his own.
-4. Deliver changes as `git format-patch` plain-text chunks of <= ~100 lines
-   (one code block per chunk), sent in batches of at most 4 chunks per
-   message, each chunk with its sha256, plus the full patch sha256 and the
-   post-am tree hash; give the `cat chunk_* > p.patch` reassembly command
-   (see protocol point 7 for the full receiver checklist). On any
-   receiver-side failure, expect the received
+4. Deliver changes as `git format-patch` plain-text chunks of <= ~100 lines,
+   sent in batches of at most 4 chunks per message, each chunk with its
+   sha256, plus the full patch sha256 and the post-am tree hash; give the
+   `cat chunk_* > p.patch` reassembly command (see protocol point 7 for the
+   full receiver checklist). DEFAULT TRANSFER MODE (updated after item 62):
+   send each chunk with a `cat chunk_XX` tool call -- tool output is received
+   intact (verified on the item-62 delivery, post-am tree hash matched).
+   Transcribing chunks into chat code blocks is the FALLBACK only (lossy, see
+   docs/pitfalls.md modes (a)-(h)); use it only if `cat` output arrives empty
+   or mangled. On any receiver-side failure, expect the received
    files in transfer/failed/ of the AICommunications repo (clone
    https://github.com/NicolasHHLAURET/AICommunications.git) and follow
    protocol point 3/5.
@@ -102,4 +106,6 @@ Sandbox notes for rebuilding the prefix (no root available):
    (protocol point 9) -- never resend whole payloads from memory; if a
    resent chunk is byte-identical to the mangled one, STOP and ask. A b64
    chunk may alternatively be sent as plain text if the receiver reassembles
-   it on his side.
+   it on his side. NOTE (updated after item 62): these modes were observed only
+   with code-block transcription; with the `cat` default of item 4 no
+   corruption was observed -- keep this discipline as fallback only.

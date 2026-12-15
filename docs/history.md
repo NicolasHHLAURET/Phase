@@ -872,3 +872,13 @@
     emissionValue, ...) keep exists(). Verified by grep audit + g++ -fsyntax-only
     on all storage headers (boost/pugixml stubbed; full build needs
     DART_DEPS_PREFIX, unavailable in a fresh sandbox).
+63. TRANSFER-MODE DOC UPDATE (this session): `cat` tool output is now the
+    DEFAULT patch-transfer mode (verified error-free on the item-62 delivery:
+    8 chunks / 728 lines, all per-chunk sha256 + full-patch sha256 + post-am
+    tree 18fe090d...9fa48 matched receiver-side). Chat code-block
+    transcription of patch content is the FALLBACK only -- that is the mode in
+    which pitfall modes (a)-(h) were observed. sha256 (per-chunk + full +
+    post-am tree) remains the only gate in every mode. Updated consistently in
+    docs/pitfalls.md (new "Transfer mode" section, (a)-(h) kept as fallback
+    documentation), CONTEXT.md checklist items 4 and 9, and
+    docs/transfer-protocol.md of the AICommunications repo (same wording).

@@ -1,8 +1,26 @@
 # Pitfalls encountered (do not rediscover)
 
+## Transfer mode (updated after item 62): `cat` tool output is now the DEFAULT
+- Patch content sent via `cat` tool output (NOT transcribed into chat code
+  blocks) is received intact. Verified on the item-62 delivery: 8 chunks /
+  728 lines; every per-chunk sha256, the full-patch sha256
+  (f54d8a5c...f052a) and the post-am tree hash (18fe090d...9fa48) matched on
+  the receiver side after `git am --ignore-whitespace`.
+- The lossy modes (a)-(h) below apply ONLY to transcribing patch content into
+  chat code blocks / message text. They do not apply to `cat` output.
+- The (a)-(h) content is KEPT as fallback documentation: a future webUI update
+  may break tool-output recovery again (as happened before item 62). If `cat`
+  output arrives empty or mangled, fall back to the code-block chunk protocol
+  described below.
+- In every mode, sha256 is the only gate: successful decode/apply alone proves
+  nothing.
+
 - Chat transfer of patches is lossy in TWO ways (see the Patch transfer
   protocol in the AICommunications repo,
-  [docs/transfer-protocol.md](https://github.com/NicolasHHLAURET/AICommunications/blob/main/docs/transfer-protocol.md)):
+  [docs/transfer-protocol.md](https://github.com/NicolasHHLAURET/AICommunications/blob/main/docs/transfer-protocol.md))
+  -- BUT only when the patch content is transcribed into chat code blocks;
+  see the "Transfer mode" section above: `cat` tool output is the default
+  transfer mode and is currently error-free:
   (a) receiver-side whitespace mangling: tabs in pasted plain patches become
       spaces or a literal "\t" (observed on the test patch committed in
       b708ea6: git am "Corrupt patch at line 59", git apply "corrupt patch at
