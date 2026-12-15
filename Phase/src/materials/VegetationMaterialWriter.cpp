@@ -607,18 +607,20 @@ bool VegetationMaterialWriter::treat(	const phsdata::UnderstoryMulti & understor
 		}
 	}
 
-	string pathPhaseSpec = DartEnv::getCurrentSimulationOutputPath() + PhaseUtils::getOutputFolder() + pathSeparator + name + "_SpecularFunction";
-	string pathPhaseDiff = DartEnv::getCurrentSimulationOutputPath() + PhaseUtils::getOutputFolder() + pathSeparator + name + "_ScatteringFunction";
-	string pathPhaseTransm = DartEnv::getCurrentSimulationOutputPath() + PhaseUtils::getOutputFolder() + pathSeparator + name + "_TransmittanceFunction";
-	string pathPhaseHotSpotFactor = DartEnv::getCurrentSimulationOutputPath() + PhaseUtils::getOutputFolder() + pathSeparator + name + "_ThermalHotSpot";
-	string pathPhaseFluorescence = DartEnv::getCurrentSimulationOutputPath() + PhaseUtils::getOutputFolder() + pathSeparator + name + "_fluorescence";
+	// Live output files, named once and shared by writeTransmittance and the luxCore keys
+	const string outputDirPrefix = DartEnv::getCurrentSimulationOutputPath() + PhaseUtils::getOutputFolder() + pathSeparator;
+	const string fileNameTransm = name + "_TransmittanceFunction";
+	const string fileNameScatteringMc = name + "_ScatteringFunction_mc";
+	const string fileNameFluorescenceMc = name + "_fluorescence_mc";
+	const string pathPhaseTransm = outputDirPrefix + fileNameTransm;
+	const string pathPhaseScatteringMc = outputDirPrefix + fileNameScatteringMc;
+	const string pathPhaseFluorescenceMc = outputDirPrefix + fileNameFluorescenceMc;
 
 	PointsListsNCIntegration<DirectionCartesienne> pointsListSpec;
 	PointsListsNCIntegration<DirectionCartesienne> pointsListDiff;
 	foliarComputation.computeFRFoliarSpecularForModelIndex(pointsListSpec, pointsListDiff, listDirections, fTFoliar, foliarIndice, foliarProperty[0]);
 	foliarComputation.computeClumpingIndex(listDirections, genDTO.solarDirection);
 	foliarComputation.runComputeFoliarPerThread(foliarProperty, foliarIndice, fTFoliar, foliarPropertyParameters, listDirections, *_sphereMap, pointsListSpec, pointsListDiff);
-	foliarComputation.computeFoliarHotSpotDirectionalFactor(foliarIndice, listDirections, fTFoliar.iterationStepPhi, fTFoliar.iterationStepTheta);
 
 	/*
 	 * Nous avons deux cas : soit on ecrase le fichier car on est au premier passage de boucle,
@@ -638,19 +640,14 @@ bool VegetationMaterialWriter::treat(	const phsdata::UnderstoryMulti & understor
 		genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootScatObj.str() + "ala", std::to_string(foliarModel.getFoliarAverageLeafAngle()));
 
 	foliarComputation.writeTransmittance(
-		fTFoliar,
-		listDirections,
-		foliarProperty[0].specularFoliarData._isSpecular,
 		pathPhaseTransm,
-		pathPhaseDiff,
-		pathPhaseSpec,
-		pathPhaseHotSpotFactor,
-		pathPhaseFluorescence);
-	genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootScatObj.str() + "transferFunctionPath", PhaseUtils::getOutputFolder() + pathSeparator + name + "_ScatteringFunction" + "_mc");
+		pathPhaseScatteringMc,
+		pathPhaseFluorescenceMc);
+	genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootScatObj.str() + "transferFunctionPath", PhaseUtils::getOutputFolder() + pathSeparator + fileNameScatteringMc);
 	if (PhaseProperty::getFluorescence() && topModel != nullptr && topModel->prospectExternalModule.isFluorescent) {
-		genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootScatObj.str() + "fluorescenceTransferFunctionPath", PhaseUtils::getOutputFolder() + pathSeparator + name + "_fluorescence" + "_mc");
+		genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootScatObj.str() + "fluorescenceTransferFunctionPath", PhaseUtils::getOutputFolder() + pathSeparator + fileNameFluorescenceMc);
 	}
-	genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootScatObj.str() + "transmFunctionPath", PhaseUtils::getOutputFolder() + pathSeparator + name + "_TransmittanceFunction");
+	genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootScatObj.str() + "transmFunctionPath", PhaseUtils::getOutputFolder() + pathSeparator + fileNameTransm);
 	genDTO.luxCoreRenderSceneProperties.ajouterCle("scene.simPropertiesPath", "simulation.properties.txt");
 	if (PhaseProperty::getFluorescence() && topModel != nullptr && topModel->prospectExternalModule.isFluorescent) {
 		if (topFluorescenceResults.useBioClimaticProfileEta) {

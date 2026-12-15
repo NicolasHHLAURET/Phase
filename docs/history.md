@@ -895,3 +895,16 @@
     Left for later items: dead file paths/params (pathPhaseDiff non-mc,
     pathPhaseSpec, pathPhaseHotSpot, pathFluorescence non-mc), the hotspot
     computation, and the remaining N+1 solar-slot accesses in live code.
+65. DEAD FOLIAAR OUTPUT FILES REMOVED + NAMES COMPOSED ONCE (this session):
+    files with no luxCore key are dead: _SpecularFunction, _SpecularFunction_mc,
+    _ThermalHotSpot, non-mc _ScatteringFunction and _fluorescence. Removed their
+    path variables, streams and write blocks; writeTransmittance now takes only
+    the 3 live paths (transmittance, scattering _mc, fluorescence _mc) and no
+    longer takes fTFoliar/listDirections/isSpecular. The stray '}' left by item
+    64 in writeTransmittance is gone with the rewrite. computeFoliarHotSpot-
+    DirectionalFactor, _hotSpotFactor and its accessors are deleted (the
+    _ThermalHotSpot file was their only consumer; FoliarModel::hotSpotFactor
+    written to simulation.properties is a different, live value). In
+    VegetationMaterialWriter::treat() the 3 live file names are composed once and
+    shared by writeTransmittance and the luxCore keys. N+1 solar-slot accesses
+    in live code remain for the next item.

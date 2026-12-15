@@ -91,8 +91,6 @@ private:
 	std::vector<unsigned int> _threadEnd;
 	std::vector<DirectionCartesienne> _listDirections;
 
-	std::vector<double> _hotSpotFactor;
-
 	std::vector<double> & _leafAngleDistributionFunctionVector;
 	std::vector<double> & _gFunctionForLadComputationFunctionVector;
 	FoliarModel::FoliarModelParameters & _parametersForCurrentModel;
@@ -324,14 +322,9 @@ public:
 												unsigned int modelIndex,
 												const FoliarProperty & foliarProperty);
 
-	void writeTransmittance(const FTFoliar & fTFoliar,
-							const std::vector<DirectionCartesienne> & listDirections,
-							const bool &isSpecular,
-							const string & pathPhaseTransm,
-							const string & pathPhaseDiff,
-							const string & pathPhaseSpec,
-							const string & pathHotSpot,
-							const string & pathFluorescence);
+	void writeTransmittance(const string & pathPhaseTransm,
+							const string & pathPhaseScatteringMc,
+							const string & pathPhaseFluorescenceMc);
 
 	void computeClumpingIndex(	const std::vector<DirectionCartesienne> & listDirections,
 					const DirectionCartesienne & sunDirection);
@@ -362,18 +355,6 @@ public:
 														const unsigned int & modelIndex);
 
 //	void precomputeAbsoluteDotProducts_LeafNormal_Direction(vector<vector<double> > & scalars, const DirectionCartesienne & direction);
-	void computeFoliarHotSpotDirectionalFactor(	unsigned int modelIndex,
-												const std::vector<DirectionCartesienne> & listDirections,
-												const int & iterationStepPhi,
-												const int & iterationStepTheta);
-
-	const std::vector<double>& getHotSpotFactor() const {
-		return _hotSpotFactor;
-	}
-
-	void setHotSpotFactor(const std::vector<double>& hotSpotFactor) {
-		_hotSpotFactor = hotSpotFactor;
-	}
 
 	void computeFluorescenceTransferFunction(const std::vector<DirectionCartesienne> & listDirections,
 																const int & incidentDirection,
