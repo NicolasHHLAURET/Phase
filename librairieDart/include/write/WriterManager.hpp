@@ -9,15 +9,9 @@
 #define INCLUDE_CLASSES_PRODUITSDART_WRITE_WRITERMANAGER_HPP_
 
 #include <boost/lexical_cast.hpp>
-#if __cplusplus >= 201103L || defined(__GXX_EXPERIMENTAL_CXX0X__)
 #include <memory>
 #include <unordered_map>
 using namespace std;
-#else
-#include <boost/unordered_map.hpp>
-#include <boost/shared_ptr.hpp>
-using namespace boost;
-#endif
 
 #include "JobWriter.hpp"
 #include "../SynchronisedQueue.hpp"

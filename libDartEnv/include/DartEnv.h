@@ -37,10 +37,6 @@
 #include <boost/algorithm/string/predicate.hpp>
 #include <boost/lexical_cast.hpp>
 
-#if __cplusplus < 201103L && !defined(__GXX_EXPERIMENTAL_CXX0X__)
-    #define BOOST_NO_CXX11_SCOPED_ENUMS
-#endif
-
 #define lcs(VAL) 	boost::lexical_cast<std::string>(VAL)
 
 #include <boost/filesystem.hpp>

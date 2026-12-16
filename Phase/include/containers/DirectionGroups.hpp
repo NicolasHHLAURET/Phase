@@ -28,11 +28,7 @@ public:
 	void showSize();
 	void sort();
 
-#if __cplusplus >= 201103L || defined(__GXX_EXPERIMENTAL_CXX0X__)
     static constexpr double precision= 1e-15;
-#else
-    static const double precision= 1e-15;
-#endif
 
 };
 

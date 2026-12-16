@@ -21,13 +21,8 @@
 
 #include "Doublet.hpp"
 
-#if __cplusplus >= 201103L || defined(__GXX_EXPERIMENTAL_CXX0X__)
     #include <memory>
     using namespace std;
-#else
-    #include<boost/shared_ptr.hpp>
-    using namespace boost;
-#endif
 
 class DirectionRoot {
 public:
@@ -79,11 +74,7 @@ public:
 		}
 	}
 
-#if __cplusplus >= 201103L || defined(__GXX_EXPERIMENTAL_CXX0X__)
 	static constexpr double PRECISION = 1e-14;
-#else
-	static const double PRECISION = 1e-14;
-#endif
 
 	typedef enum Unit {
 		RADIANS = 0, DEGREES = 1,

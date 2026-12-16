@@ -17,14 +17,8 @@
 #include "PhaseUtils.hpp"
 
 
-#if __cplusplus >= 201103L || defined(__GXX_EXPERIMENTAL_CXX0X__)
 #include <memory>
 using namespace std;
-#else
-#include <boost/shared_ptr.hpp>
-#include <boost/pointer_cast.hpp>
-using namespace boost;
-#endif
 
 /**
  * Fonctions de polarization & speculaire associees à phase.
