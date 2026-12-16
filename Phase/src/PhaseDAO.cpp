@@ -82,8 +82,8 @@ bool PhaseDAO::readPhaseParameters(PhaseGeneralParametersDTO & genDTO) {
 
 		// Sun angles (v6: merged "direction.sun.angles" = "theta phi")
 		double ZSTmp, AS;
-		std::string sunAngles;
-		if (donneesDirections.valeurProperties<std::string>("direction.sun.angles", sunAngles)) {
+		if (donneesDirections.exists("direction.sun.angles")) {
+			std::string sunAngles = donneesDirections.getValue("direction.sun.angles");
 			std::istringstream iss(sunAngles);
 			iss >> ZSTmp >> AS;
 		} else {

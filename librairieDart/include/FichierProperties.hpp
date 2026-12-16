@@ -28,6 +28,8 @@ public:
 	template<typename T>
 	bool valeurProperties(	const std::string & clef,
 							T & valeur) const;
+	std::string getValue(const std::string & key) const;
+
 	bool exists(const std::string & clef) const;
 	bool existsLignesCommencantParClef(const std::string & clef) const;
 	void changerFichierProperties(const std::string & cheminAbsolu, const std::string & separateur = ":");
@@ -106,6 +108,15 @@ inline bool FichierProperties::valeurProperties(const std::string & clef,
 		return true;
 	} else {
 		return false;
+	}
+}
+
+inline std::string FichierProperties::getValue(const std::string & key) const {
+	const auto iterateur = listeProprietes.find(key);
+	if (iterateur != listeProprietes.end()) {
+		return iterateur->second;
+	} else {
+		return "";
 	}
 }
 
