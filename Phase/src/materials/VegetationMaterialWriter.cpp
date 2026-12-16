@@ -66,7 +66,7 @@ OpticalPropertyParameters VegetationMaterialWriter::buildFoliarOpticalPropertyPa
 
 	bool useProspectGen = (topModel->prospectExternalModule.useProspectExternalModule
 			|| topModel->prospectExternalModule.isFluorescent)
-			&& topModel->prospectExternalModule.externParameters.is_initialized();
+			&& topModel->prospectExternalModule.externParameters.has_value();
 	std::string databaseName = topModel->databaseName;
 	std::string modelName = topModel->modelName;
 	std::string databasePath;
@@ -87,7 +87,7 @@ OpticalPropertyParameters VegetationMaterialWriter::buildFoliarOpticalPropertyPa
 	if (bottomModel != nullptr) {
 		bottomProspectGen = (bottomModel->prospectExternalModule.useProspectExternalModule
 				|| bottomModel->prospectExternalModule.isFluorescent)
-				&& bottomModel->prospectExternalModule.externParameters.is_initialized();
+				&& bottomModel->prospectExternalModule.externParameters.has_value();
 		bottomDatabaseName = bottomModel->databaseName;
 		bottomModelName = bottomModel->modelName;
 		if (bottomProspectGen) {
@@ -116,7 +116,7 @@ void VegetationMaterialWriter::fillFoliarModelFaceMultiplicativeFactors(	FoliarM
 																			const phsdata::UnderstoryModel * model,
 																			const bool isBottomFace,
 																			const unsigned int numberOfBands) {
-	if (model == nullptr || !model->useMultiplicativeFactorForLUT || !model->nodeMultiplicativeFactor.is_initialized())
+	if (model == nullptr || !model->useMultiplicativeFactorForLUT || !model->nodeMultiplicativeFactor.has_value())
 		return;
 	const phsdata::MultiplicativeFactorList & mfl = *model->nodeMultiplicativeFactor;
 	for (unsigned int sbi = 0; sbi < numberOfBands && sbi < mfl.factors.size(); ++sbi) {
@@ -205,7 +205,7 @@ void VegetationMaterialWriter::computeLadDataForModel(	const PhaseGeneralParamet
 
 	switch (understory.lad) {
 		case globalReferences::ELLIPS:
-			if (understory.ellipsoidalAla.is_initialized() && understory.ellipsoidalAla.value() >= 1e-10) {
+			if (understory.ellipsoidalAla.has_value() && understory.ellipsoidalAla.value() >= 1e-10) {
 				foliarModel.setFoliarAverageLeafAngle(understory.ellipsoidalAla.value());
 				ladComputation.computeEllipsoidalLadDistribution(understory.ellipsoidalAla.value());
 			} else {
@@ -522,16 +522,16 @@ bool VegetationMaterialWriter::treat(	const phsdata::UnderstoryMulti & understor
 	const bool hasDifferentBottom = understory.hasDifferentModelForBottom && bottomModel != nullptr;
 	if (PhaseProperty::getFluorescence()) {
 		foliarComputation.resetFrontFaceFluorescenceMatrix(genDTO.numberOfSpectralBands);
-		if (topModel != nullptr && topModel->prospectExternalModule.isFluorescent && topModel->prospectExternalModule.externParameters.is_initialized()
-				&& topModel->prospectExternalModule.fluorescence.is_initialized()) {
+		if (topModel != nullptr && topModel->prospectExternalModule.isFluorescent && topModel->prospectExternalModule.externParameters.has_value()
+				&& topModel->prospectExternalModule.fluorescence.has_value()) {
 			computeFaceFluorescence(topFluorescenceResults, foliarComputation.getFrontFaceFluorescenceMatrix(), *topModel, modelIndex, genDTO, 0);
 			foliarComputation.setTopFluorescenceComputation(true);
 			outCoeffSpecProperties << pkmg.cleTopFluorescenceBioClimaticUsage() << (topFluorescenceResults.useBioClimaticProfileEta ? "1" : "0") << endl;
 		}
 		foliarComputation.resetBackFaceFluorescenceMatrix(genDTO.numberOfSpectralBands);
 		if (hasDifferentBottom) {
-			if (bottomModel->prospectExternalModule.isFluorescent && bottomModel->prospectExternalModule.externParameters.is_initialized()
-					&& bottomModel->prospectExternalModule.fluorescence.is_initialized()) {
+			if (bottomModel->prospectExternalModule.isFluorescent && bottomModel->prospectExternalModule.externParameters.has_value()
+					&& bottomModel->prospectExternalModule.fluorescence.has_value()) {
 				computeFaceFluorescence(bottomFluorescenceResults, foliarComputation.getBackFaceFluorescenceMatrix(), *bottomModel, modelIndex, genDTO, 1);
 				foliarComputation.setBottomFluorescenceComputation(true);
 				outCoeffSpecProperties << pkmg.cleBottomFluorescenceBioClimaticUsage() << (bottomFluorescenceResults.useBioClimaticProfileEta ? "1" : "0") << endl;
@@ -671,13 +671,13 @@ bool VegetationMaterialWriter::treat(	const phsdata::UnderstoryMulti & understor
 	// Optical factors texture of the foliar model, written directly by Phase via
 	// OpticalFactorsTextureWriter (like the surface materials), from the phsdata storage.
 	std::string opticalFactorsTextureName;
-	if (topModel->nodeMultiplicativeFactor.is_initialized()) {
+	if (topModel->nodeMultiplicativeFactor.has_value()) {
 		const phsdata::MultiplicativeFactorList & mfl = *topModel->nodeMultiplicativeFactor;
-		bool useOpticalFactorMatrix = mfl.useSameOpticalFactorMatrixForAllBands && mfl.bandCommonOpticalFactors.is_initialized();
+		bool useOpticalFactorMatrix = mfl.useSameOpticalFactorMatrixForAllBands && mfl.bandCommonOpticalFactors.has_value();
 		if (!useOpticalFactorMatrix) {
 			const unsigned int nbFactors = std::min<unsigned int>(genDTO.numberOfSpectralBands, mfl.factors.size());
 			for (unsigned int sbi = 0; sbi < nbFactors && !useOpticalFactorMatrix; sbi++)
-				useOpticalFactorMatrix = mfl.factors[sbi]->useOpticalFactorMatrix && mfl.factors[sbi]->opticalFactorMatrix.is_initialized();
+				useOpticalFactorMatrix = mfl.factors[sbi]->useOpticalFactorMatrix && mfl.factors[sbi]->opticalFactorMatrix.has_value();
 		}
 		if (useOpticalFactorMatrix) {
 			opticalFactorsTextureName = "v" + boost::lexical_cast < std::string > (foliarIndice) + "OF";

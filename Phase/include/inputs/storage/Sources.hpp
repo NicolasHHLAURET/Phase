@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "DartSAParameters.h"
 
@@ -146,9 +146,9 @@ class InfiniteUnidirectionalIlluminationSource {
 public:
 	unsigned int directionDefinition = 0;
 	unsigned int frameDefinition = 0;
-	boost::optional<CarthesianDirection> carthesianDirection;
-	boost::optional<SphericalDirection> sphericalDirection;
-	boost::optional<EulerAngles> eulerAngles;
+	std::optional<CarthesianDirection> carthesianDirection;
+	std::optional<SphericalDirection> sphericalDirection;
+	std::optional<EulerAngles> eulerAngles;
 
 	void loadFromParameters(const std::string & prefix) {
 		directionDefinition = DartSAParameters::get<unsigned int>(prefix + ".directionDefinition");
@@ -201,8 +201,8 @@ public:
 	double sphereRadius = 0.0;
 	unsigned int sampling = 0;
 	unsigned int positionDefinition = 0;
-	boost::optional<SphereDirection> sphereDirection;
-	boost::optional<SphereIlluminationSourcePosition> sphereIlluminationSourcePosition;
+	std::optional<SphereDirection> sphereDirection;
+	std::optional<SphereIlluminationSourcePosition> sphereIlluminationSourcePosition;
 
 	void loadFromParameters(const std::string & prefix) {
 		sphereRadius = DartSAParameters::get<double>(prefix + ".sphereRadius");
@@ -237,10 +237,10 @@ public:
 	double fov = 0.0;
 	unsigned int directionDefinition = 0;
 	unsigned int frameDefinition = 0;
-	boost::optional<SpotPosition> spotPosition;
-	boost::optional<CarthesianDirection> carthesianDirection;
-	boost::optional<SphericalDirection> sphericalDirection;
-	boost::optional<EulerAngles> eulerAngles;
+	std::optional<SpotPosition> spotPosition;
+	std::optional<CarthesianDirection> carthesianDirection;
+	std::optional<SphericalDirection> sphericalDirection;
+	std::optional<EulerAngles> eulerAngles;
 
 	void loadFromParameters(const std::string & prefix) {
 		fov = DartSAParameters::get<double>(prefix + ".fov");
@@ -311,12 +311,12 @@ public:
 	unsigned int type = 0;
 	unsigned int irradianceMode = 0;
 	unsigned int indexTypeLink = 0;
-	boost::optional<InfiniteUnidirectionalIlluminationSource> infiniteUnidirectionalIlluminationSource;
-	boost::optional<SphereIlluminationSource> sphereIlluminationSource;
-	boost::optional<SpotIlluminationSource> spotIlluminationSource;
-	boost::optional<SecondaryIrradianceDatabaseNode> secondaryIrradianceDatabaseNode;
-	boost::optional<std::string> bandIrradianceFile;
-	boost::optional<SecondarySpectralIrradiance> secondarySpectralIrradiance;
+	std::optional<InfiniteUnidirectionalIlluminationSource> infiniteUnidirectionalIlluminationSource;
+	std::optional<SphereIlluminationSource> sphereIlluminationSource;
+	std::optional<SpotIlluminationSource> spotIlluminationSource;
+	std::optional<SecondaryIrradianceDatabaseNode> secondaryIrradianceDatabaseNode;
+	std::optional<std::string> bandIrradianceFile;
+	std::optional<SecondarySpectralIrradiance> secondarySpectralIrradiance;
 
 	void loadFromParameters(const std::string & prefix) {
 		type = DartSAParameters::get<unsigned int>(prefix + ".type");

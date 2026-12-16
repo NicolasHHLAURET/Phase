@@ -9,7 +9,7 @@
 #define INCLUDE_INPUTS_STORAGE_OPTICALMATERIALS_PROSPECTEXTERNALMODULE_HPP_
 
 #include <string>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "DartSAParameters.h"
 
@@ -74,8 +74,8 @@ class ProspectExternalModule {
 public:
 	bool isFluorescent = false;
 	bool useProspectExternalModule = false;
-	boost::optional<ProspectExternParameters> externParameters;  // Optional child
-	boost::optional<FluorescenceExternParameters> fluorescence;  // Optional child
+	std::optional<ProspectExternParameters> externParameters;  // Optional child
+	std::optional<FluorescenceExternParameters> fluorescence;  // Optional child
 
 	void loadFromParameters(const std::string& prefix) {
 		isFluorescent = DartSAParameters::get<bool>(prefix + ".isFluorescent");

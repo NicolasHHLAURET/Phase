@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "Hapke1981MultiplicativeFactor.hpp"
 #include "inputs/storage/opticalMaterials/SurfaceFunction.hpp"
@@ -22,7 +22,7 @@ public:
 	std::string transmittanceDatabaseName;
 	std::string transmittanceModelName;
 	bool useExternalModule;
-	boost::optional<Hapke1981MultiplicativeFactorList> nodeMultiplicativeFactor;
+	std::optional<Hapke1981MultiplicativeFactorList> nodeMultiplicativeFactor;
 
 	virtual Type getType() override {
 		return SurfaceFunction::Type::Hapke1981;

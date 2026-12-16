@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "inputs/storage/opticalMaterials/SurfaceFunction.hpp"
 #include "inputs/storage/opticalMaterials/lambertian/LambertianMultiplicativeFactor.hpp"

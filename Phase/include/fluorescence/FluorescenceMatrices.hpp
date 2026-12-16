@@ -75,7 +75,7 @@ public:
 private:
 	struct TmpDirectoryGuard { std::string path; bool armed = true; ~TmpDirectoryGuard(); };
 
-	boost::optional<std::string> runFluspect(const std::ostringstream & cmd,
+	std::optional<std::string> runFluspect(const std::ostringstream & cmd,
 											const std::string & tmpDirectory) const;
 	void disable(FluorescenceResults & results, int typeOfReflectance, unsigned int modelIndex) const;
 	void interpolateAndWrite(std::ostream & out, const std::string & fluspectOutputFile,

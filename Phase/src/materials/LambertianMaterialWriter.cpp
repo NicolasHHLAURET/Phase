@@ -61,17 +61,17 @@ bool LambertianMaterialWriter::prepareDatabase(	const phsdata::LambertianMulti &
     std::string databaseName, databasePath, modelName;
     bool selfDestruct = false;
 
-    if (lm.lambertian.is_initialized()) {
+    if (lm.lambertian.has_value()) {
         databaseName = lm.lambertian->databaseName;
         modelName = lm.lambertian->modelName;
         databasePath = DartEnv::getDatabasePath(databaseName);
         const phsdata::ProspectExternalModule & pem = lm.lambertian->prospectExternalModule;
-        if ((pem.useProspectExternalModule || pem.isFluorescent) && pem.externParameters.is_initialized()) {
+        if ((pem.useProspectExternalModule || pem.isFluorescent) && pem.externParameters.has_value()) {
             // prepareProspect() generated this database in the temp output folder (and overwrote databaseName)
             databasePath = DartEnv::getOutputTempDatabasePath(true);
             selfDestruct = true;
         }
-    } else if (lm.marmit.is_initialized()) {
+    } else if (lm.marmit.has_value()) {
         // Generate a unique database name (unique for multithreading / will be deleted after)
         databaseName = boost::lexical_cast<std::string>(boost::uuids::random_generator()()) + ".db";
 
@@ -104,10 +104,10 @@ bool LambertianMaterialWriter::prepareDatabase(	const phsdata::LambertianMulti &
 FluorescenceResults LambertianMaterialWriter::computeFluorescence(	const phsdata::LambertianMulti & lm,
 																	const PhaseGeneralParametersDTO & genDTO) const {
 	FluorescenceResults fluorescence;
-	if (!PhaseProperty::getFluorescence() || !lm.lambertian.is_initialized())
+	if (!PhaseProperty::getFluorescence() || !lm.lambertian.has_value())
 		return fluorescence;
 	const phsdata::ProspectExternalModule & pem = lm.lambertian->prospectExternalModule;
-	if (pem.isFluorescent && pem.externParameters.is_initialized() && pem.fluorescence.is_initialized()) {
+	if (pem.isFluorescent && pem.externParameters.has_value() && pem.fluorescence.has_value()) {
 		InterpolatedMatrices interpolatedMatrices(genDTO.numberOfSpectralBands);
 		_fluorescenceService.computeMatrices(fluorescence, interpolatedMatrices, globalReferences::LAMBERTIEN, lm.indexFunction, *pem.externParameters, *pem.fluorescence, genDTO, 0);
 	}
@@ -125,7 +125,7 @@ void LambertianMaterialWriter::applyMultiplicativeFactors(const phsdata::Lambert
 		properties[sbi].directTransmittance = 0.01 * lambertianDatabaseParameters->getDirectTransmittanceForBand(sbi);
 	}
 
-	if (lm.nodeMultiplicativeFactor.is_initialized()) {
+	if (lm.nodeMultiplicativeFactor.has_value()) {
 		// NOTE ON XML SEMANTICS (to be reworked — see TODO in writeOpticalFactorsFile):
 		// The XML producer guarantees that `factors` always contains exactly one
 		// LambertianMultiplicativeFactorForLUT node per spectral band, regardless of
@@ -161,13 +161,13 @@ void LambertianMaterialWriter::writeLuxCoreMaterial(const phsdata::LambertianMul
 							  unsigned int materialID) const {
 	writeLuxCoreMaterial(genDTO, lm.indexFunction, materialID, lambertianProperties, fluorescenceResults);
 
-	if (lm.nodeMultiplicativeFactor.is_initialized()) {
+	if (lm.nodeMultiplicativeFactor.has_value()) {
 		const phsdata::MultiplicativeFactorList & mfl = *lm.nodeMultiplicativeFactor;
-		bool useOpticalFactorMatrix = mfl.useSameOpticalFactorMatrixForAllBands && mfl.bandCommonOpticalFactors.is_initialized();
+		bool useOpticalFactorMatrix = mfl.useSameOpticalFactorMatrixForAllBands && mfl.bandCommonOpticalFactors.has_value();
 		if (!useOpticalFactorMatrix) {
 			const unsigned int nbFactors = std::min<unsigned int>(genDTO.numberOfSpectralBands, mfl.factors.size());
 			for (unsigned int sbi = 0; sbi < nbFactors && !useOpticalFactorMatrix; sbi++)
-				useOpticalFactorMatrix = mfl.factors[sbi]->useOpticalFactorMatrix && mfl.factors[sbi]->opticalFactorMatrix.is_initialized();
+				useOpticalFactorMatrix = mfl.factors[sbi]->useOpticalFactorMatrix && mfl.factors[sbi]->opticalFactorMatrix.has_value();
 		}
 
 		if (useOpticalFactorMatrix) {

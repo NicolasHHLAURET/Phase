@@ -27,7 +27,7 @@ RPVMaterialWriter::RPVMaterialWriter(	const FluorescenceService & fluorescenceSe
 bool RPVMaterialWriter::prepareDatabase(const phsdata::RPVMulti & r,
 										 const PhaseGeneralParametersDTO & genDTO,
 										 OpticalPropertyParameters & opticalProperty) const {
-	if (!r.databaseName.is_initialized() || !r.modelName.is_initialized()) {
+	if (!r.databaseName.has_value() || !r.modelName.has_value()) {
 		// No RPV database/model defined: nothing to process.
 		return false;
 	}
@@ -66,7 +66,7 @@ void RPVMaterialWriter::applyMultiplicativeFactors(const phsdata::RPVMulti & r,
         properties[sbi].theta_max = r.theta_max;
     }
 
-    if (r.nodeMultiplicativeFactor.is_initialized()) {
+    if (r.nodeMultiplicativeFactor.has_value()) {
         // Same XML semantics as the other materials: `factors` always contains exactly
         // one RPVMultiplicativeFactorForLUT per spectral band.
         const phsdata::MultiplicativeFactorList & mfl = *r.nodeMultiplicativeFactor;
@@ -201,13 +201,13 @@ void RPVMaterialWriter::writeLuxCoreMaterial(const phsdata::RPVMulti & r,
     genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRoot + "theta_max", valueThetaMax.str());
     genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRoot + "emission.gain", emissivity.str());
 
-    if (r.nodeMultiplicativeFactor.is_initialized()) {
+    if (r.nodeMultiplicativeFactor.has_value()) {
         const phsdata::MultiplicativeFactorList & mfl = *r.nodeMultiplicativeFactor;
-        bool useOpticalFactorMatrix = mfl.useSameOpticalFactorMatrixForAllBands && mfl.bandCommonOpticalFactors.is_initialized();
+        bool useOpticalFactorMatrix = mfl.useSameOpticalFactorMatrixForAllBands && mfl.bandCommonOpticalFactors.has_value();
         if (!useOpticalFactorMatrix) {
             const unsigned int nbFactors = std::min<unsigned int>(nbBands, mfl.factors.size());
             for (unsigned int sbi = 0; sbi < nbFactors && !useOpticalFactorMatrix; sbi++)
-                useOpticalFactorMatrix = mfl.factors[sbi]->useOpticalFactorMatrix && mfl.factors[sbi]->opticalFactorMatrix.is_initialized();
+                useOpticalFactorMatrix = mfl.factors[sbi]->useOpticalFactorMatrix && mfl.factors[sbi]->opticalFactorMatrix.has_value();
         }
 
         if (useOpticalFactorMatrix) {

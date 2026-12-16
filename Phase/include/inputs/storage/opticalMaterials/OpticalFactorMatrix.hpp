@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "DartSAParameters.h"
 
@@ -47,7 +47,7 @@ public:
 	std::string opticalFactorMatrixFile;
 	bool useDifferentCellDimensions;
 	VoxelNumber voxelNumber;
-	boost::optional<CellDimensions> cellDimensions;  // Optional child
+	std::optional<CellDimensions> cellDimensions;  // Optional child
 
 	void loadFromParameters(const std::string& prefix) {
 		opticalFactorMatrixFile = DartSAParameters::get<std::string>(prefix + ".opticalFactorMatrixFile");

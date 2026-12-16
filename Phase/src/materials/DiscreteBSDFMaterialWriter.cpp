@@ -37,7 +37,7 @@ bool DiscreteBSDFMaterialWriter::treat(const phsdata::SurfaceFunction & sf,
 	}
 	const std::vector<DirectionCartesienne> & listDirections = genDTO._directionSet[d.directionSetLink.indexDirectionSetLink]._directions;
 
-	if (!d.databaseName.is_initialized() || !d.modelName.is_initialized()) {
+	if (!d.databaseName.has_value() || !d.modelName.has_value()) {
 		std::cerr << "DiscreteBSDF " << d.indexFunction << " has no databaseName/modelName." << std::endl;
 		std::exit(-7);
 	}

@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "Hapke2012MultiplicativeFactor.hpp"
 #include "inputs/storage/opticalMaterials/SurfaceFunction.hpp"
@@ -21,7 +21,7 @@ class Hapke2012: public SurfaceFunction {
 public:
 	std::string transmittanceDatabaseName;
 	std::string transmittanceModelName;
-	boost::optional<Hapke2012MultiplicativeFactorList> nodeMultiplicativeFactor;
+	std::optional<Hapke2012MultiplicativeFactorList> nodeMultiplicativeFactor;
 
 	virtual Type getType() override {
 		return SurfaceFunction::Type::Hapke2012;

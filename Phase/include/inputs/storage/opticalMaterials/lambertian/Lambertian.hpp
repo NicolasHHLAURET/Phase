@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "inputs/storage/opticalMaterials/SurfaceFunction.hpp"
 #include "inputs/storage/opticalMaterials/ProspectExternalModule.hpp"
@@ -52,9 +52,9 @@ public:
 class LambertianMulti: public SurfaceFunction {
 public:
 	int lambertianDefinition = 0;
-	boost::optional<Lambertian> lambertian;  // Child node
-	boost::optional<Marmit> marmit;  // Child node
-	boost::optional<LambertianMultiplicativeFactorList> nodeMultiplicativeFactor;  // Child node
+	std::optional<Lambertian> lambertian;  // Child node
+	std::optional<Marmit> marmit;  // Child node
+	std::optional<LambertianMultiplicativeFactorList> nodeMultiplicativeFactor;  // Child node
 
 	Type getType() override {
 		return SurfaceFunction::Type::Lambertian;

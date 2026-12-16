@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "inputs/storage/opticalMaterials/SurfaceFunction.hpp"
 #include "inputs/storage/opticalMaterials/rpv/RPVMultiplicativeFactor.hpp"
@@ -22,7 +22,7 @@ public:
 	std::string transmittanceDatabaseName;
 	std::string transmittanceModelName;
 	double theta_max = 90.;  // RPV-specific attribute
-	boost::optional<RPVMultiplicativeFactorList> nodeMultiplicativeFactor;
+	std::optional<RPVMultiplicativeFactorList> nodeMultiplicativeFactor;
 
     virtual Type getType() override {
     	return SurfaceFunction::Type::RPV;

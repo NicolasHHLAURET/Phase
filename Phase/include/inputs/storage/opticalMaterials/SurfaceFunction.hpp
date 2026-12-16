@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "DartSAParameters.h"
 
@@ -27,8 +27,8 @@ public:
 	// Shared attributes (common to all function types)
 	std::string functionName = "undefined";
 	unsigned int indexFunction = 0;
-	boost::optional<std::string> databaseName;  // Not all functions have this
-	boost::optional<std::string> modelName;     // Not all functions have this
+	std::optional<std::string> databaseName;  // Not all functions have this
+	std::optional<std::string> modelName;     // Not all functions have this
 	bool useMultiplicativeFactorForLUT = false;
 
 	virtual Type getType() = 0;

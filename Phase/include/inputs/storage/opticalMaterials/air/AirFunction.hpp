@@ -9,7 +9,7 @@
 #define INCLUDE_INPUTS_STORAGE_OPTICALMATERIALS_AIR_AIRFUNCTION_HPP_
 
 #include <string>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "DartSAParameters.h"
 #include "AirMultiplicativeFactor.hpp"
@@ -19,10 +19,10 @@ class AirFunction {
 public:
 	std::string functionName = "undefined";
 	unsigned int indexFunction = 0;
-	boost::optional<std::string> databaseName;
-	boost::optional<std::string> modelName;
+	std::optional<std::string> databaseName;
+	std::optional<std::string> modelName;
 	bool useMultiplicativeFactorForLUT = false;
-	boost::optional<AirMultiplicativeFactorList> nodeMultiplicativeFactor;  // Child node
+	std::optional<AirMultiplicativeFactorList> nodeMultiplicativeFactor;  // Child node
 
 	void loadFromParameters(const std::string& prefix) {
 		functionName = DartSAParameters::get<std::string>(prefix + ".functionName");

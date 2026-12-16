@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "inputs/storage/opticalMaterials/specular/SpecularMultiplicativeFactor.hpp"
 #include "inputs/storage/opticalMaterials/SurfaceFunction.hpp"
@@ -25,8 +25,8 @@ public:
 	std::string nt;  // Refractive index (e.g., "glass")
 	double opticalDepth;
 	double roughnessFactor;
-	boost::optional<OpticalLink> opticalLink;
-	boost::optional<SpecularMultiplicativeFactorList> nodeMultiplicativeFactor;
+	std::optional<OpticalLink> opticalLink;
+	std::optional<SpecularMultiplicativeFactorList> nodeMultiplicativeFactor;
 
     virtual Type getType() override {
     	return SurfaceFunction::Type::Specular;

@@ -26,7 +26,7 @@ SpecularMaterialWriter::SpecularMaterialWriter(	const SurfaceMaterialProcessor &
 bool SpecularMaterialWriter::prepareDatabase(const phsdata::Specular & s,
 											 const PhaseGeneralParametersDTO & genDTO,
 											 OpticalPropertyParameters & opticalProperty) const {
-	if (!s.databaseName.is_initialized()) {
+	if (!s.databaseName.has_value()) {
 		// No refractive-index database defined: nothing to process.
 		return false;
 	}
@@ -53,7 +53,7 @@ void SpecularMaterialWriter::applyMultiplicativeFactors(const phsdata::Specular 
 	// and silently fall back to "lambertian0" for everything else).
 	int baseBSDF = 0;
 	int baseBSDFIndex = 0;
-	if (s.materialCharacter == 2 && s.opticalLink.is_initialized()) {
+	if (s.materialCharacter == 2 && s.opticalLink.has_value()) {
 		baseBSDF = s.opticalLink->typeOpticalLink;
 		baseBSDFIndex = s.opticalLink->indexOpticalLink;
 	}
@@ -72,7 +72,7 @@ void SpecularMaterialWriter::applyMultiplicativeFactors(const phsdata::Specular 
 		properties[sbi].baseBSDFIndex = baseBSDFIndex;
 	}
 
-	if (s.nodeMultiplicativeFactor.is_initialized()) {
+	if (s.nodeMultiplicativeFactor.has_value()) {
 		// Same XML semantics as the other materials: `factors` always contains exactly
 		// one SpecularMultiplicativeFactorForLUT per spectral band.
 		const phsdata::MultiplicativeFactorList & mfl = *s.nodeMultiplicativeFactor;
@@ -182,13 +182,13 @@ void SpecularMaterialWriter::writeLuxCoreMaterial(const phsdata::Specular & s,
 		genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRoot + "baseIndex", std::to_string(properties[0].baseBSDFIndex));
 	}
 
-	if (s.nodeMultiplicativeFactor.is_initialized()) {
+	if (s.nodeMultiplicativeFactor.has_value()) {
 		const phsdata::MultiplicativeFactorList & mfl = *s.nodeMultiplicativeFactor;
-		bool useOpticalFactorMatrix = mfl.useSameOpticalFactorMatrixForAllBands && mfl.bandCommonOpticalFactors.is_initialized();
+		bool useOpticalFactorMatrix = mfl.useSameOpticalFactorMatrixForAllBands && mfl.bandCommonOpticalFactors.has_value();
 		if (!useOpticalFactorMatrix) {
 			const unsigned int nbFactors = std::min<unsigned int>(nbBands, mfl.factors.size());
 			for (unsigned int sbi = 0; sbi < nbFactors && !useOpticalFactorMatrix; sbi++)
-				useOpticalFactorMatrix = mfl.factors[sbi]->useOpticalFactorMatrix && mfl.factors[sbi]->opticalFactorMatrix.is_initialized();
+				useOpticalFactorMatrix = mfl.factors[sbi]->useOpticalFactorMatrix && mfl.factors[sbi]->opticalFactorMatrix.has_value();
 		}
 
 		if (useOpticalFactorMatrix) {

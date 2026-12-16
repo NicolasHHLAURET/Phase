@@ -1263,10 +1263,10 @@ void prepareProspect(PhaseGeneralParametersDTO & genDTO) {
 	for (std::shared_ptr<phsdata::SurfaceFunction> & sm : genDTO._surfaceMaterials.surfaceOpticalFunctions) {
 		if (sm->getType() == phsdata::SurfaceFunction::Type::Lambertian) {
 			phsdata::LambertianMulti & lambertianMat = static_cast<phsdata::LambertianMulti &>(*sm);
-			if (lambertianMat.lambertian.is_initialized()
+			if (lambertianMat.lambertian.has_value()
 					&& (lambertianMat.lambertian->prospectExternalModule.useProspectExternalModule
 							|| lambertianMat.lambertian->prospectExternalModule.isFluorescent)
-					&& lambertianMat.lambertian->prospectExternalModule.externParameters.is_initialized()) {
+					&& lambertianMat.lambertian->prospectExternalModule.externParameters.has_value()) {
 
 				// Generate an unique name for the database name (Unique for multithreading / will be deleted after)
 				boost::uuids::uuid databaseUuid = boost::uuids::random_generator()();
@@ -1289,7 +1289,7 @@ void prepareProspect(PhaseGeneralParametersDTO & genDTO) {
 				continue;
 			if ((foliarModel->prospectExternalModule.useProspectExternalModule
 						|| foliarModel->prospectExternalModule.isFluorescent)
-					&& foliarModel->prospectExternalModule.externParameters.is_initialized()) {
+					&& foliarModel->prospectExternalModule.externParameters.has_value()) {
 
 				// Generate an unique name for the database name (Unique for multithreading / will be deleted after)
 				boost::uuids::uuid databaseUuid = boost::uuids::random_generator()();

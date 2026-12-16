@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "../MultiplicativeFactor.hpp"
 

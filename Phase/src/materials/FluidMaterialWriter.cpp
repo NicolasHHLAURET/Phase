@@ -104,13 +104,13 @@ void FluidMaterialWriter::writeLuxCoreMaterial(	PhaseGeneralParametersDTO & genD
 			writeLuxCoreRayleighMaterial(genDTO, keyRootVol.str(), apf, *(std::dynamic_pointer_cast<AirRayleigh>(airLaw)));
 		}
 
-		if (airFunction != nullptr && airFunction->useMultiplicativeFactorForLUT && airFunction->nodeMultiplicativeFactor.is_initialized()) {
+		if (airFunction != nullptr && airFunction->useMultiplicativeFactorForLUT && airFunction->nodeMultiplicativeFactor.has_value()) {
 			const phsdata::MultiplicativeFactorList & mfl = *airFunction->nodeMultiplicativeFactor;
-			bool useOpticalFactorMatrix = mfl.useSameOpticalFactorMatrixForAllBands && mfl.bandCommonOpticalFactors.is_initialized();
+			bool useOpticalFactorMatrix = mfl.useSameOpticalFactorMatrixForAllBands && mfl.bandCommonOpticalFactors.has_value();
 			if (!useOpticalFactorMatrix) {
 				const unsigned int nbFactors = std::min<unsigned int>(genDTO.numberOfSpectralBands, mfl.factors.size());
 				for (unsigned int sbi = 0; sbi < nbFactors && !useOpticalFactorMatrix; sbi++)
-					useOpticalFactorMatrix = mfl.factors[sbi]->useOpticalFactorMatrix && mfl.factors[sbi]->opticalFactorMatrix.is_initialized();
+					useOpticalFactorMatrix = mfl.factors[sbi]->useOpticalFactorMatrix && mfl.factors[sbi]->opticalFactorMatrix.has_value();
 			}
 			if (useOpticalFactorMatrix) {
 				const std::string textureName = "f" + std::to_string(index) + "OF";

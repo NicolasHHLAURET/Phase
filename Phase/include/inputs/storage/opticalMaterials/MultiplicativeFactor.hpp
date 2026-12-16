@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "OpticalFactorMatrix.hpp"
 
@@ -24,7 +24,7 @@ public:
 	double diffuseTransmittanceFactor = 1.;
 	double directTransmittanceFactor = 1.;
 	bool useOpticalFactorMatrix = false;
-	boost::optional<OpticalFactorMatrix> opticalFactorMatrix;  // Optional child
+	std::optional<OpticalFactorMatrix> opticalFactorMatrix;  // Optional child
 
 	// Virtual method to load from DartSAParameters
 	virtual void loadFromParameters(const std::string& prefix) {
@@ -55,7 +55,7 @@ public:
 
 	bool useSameFactorForAllBands = false;
 	bool useSameOpticalFactorMatrixForAllBands = true;
-	boost::optional<OpticalFactorMatrix> bandCommonOpticalFactors;
+	std::optional<OpticalFactorMatrix> bandCommonOpticalFactors;
 	std::vector<std::shared_ptr<MultiplicativeFactor> > factors;
 
 	virtual void loadFromParameters(const std::string& prefix) {

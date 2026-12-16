@@ -5,6 +5,8 @@
  *      Author: lauretn
  */
 
+#include <memory>
+
 #include "libDartEnv.h"
 #include "opticalfactors/OpticalFactorsTextureWriter.hpp"
 #include "materials/LuxCoreMaterialOutput.hpp"
@@ -57,7 +59,7 @@ bool OpticalFactorsTextureWriter::writeBinaryFile(PhaseGeneralParametersDTO & ge
 		// TODO: Reorganize the XML to make voxelNumber and cellDimensions unique and common to all bands
 		for (unsigned int bandIndex = 0; bandIndex < nbBands && bandIndex < mfl.factors.size(); bandIndex++) {
 			const phsdata::MultiplicativeFactor & currentMF = *(mfl.factors[bandIndex]);
-			if (currentMF.useOpticalFactorMatrix && currentMF.opticalFactorMatrix.is_initialized())
+			if (currentMF.useOpticalFactorMatrix && currentMF.opticalFactorMatrix.has_value())
 				if (!fillFromOpticalFactorFile(interleavedFlatMatrix, *currentMF.opticalFactorMatrix, nbBands, totalBands, bandIndex, false))
 					return false;
 		}
@@ -118,7 +120,7 @@ void OpticalFactorsTextureWriter::writeVoxelKeys(	PhaseGeneralParametersDTO & ge
 	genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + ".voxel.number", std::to_string(vn.numberX) + " " + std::to_string(vn.numberY) + " " + std::to_string(vn.numberZ));
 
 	double cellXY, cellZ;
-	if (ofm.useDifferentCellDimensions && ofm.cellDimensions.is_initialized()) {
+	if (ofm.useDifferentCellDimensions && ofm.cellDimensions.has_value()) {
 		cellXY = ofm.cellDimensions->cellXY;
 		cellZ = ofm.cellDimensions->cellZ;
 	} else {
@@ -130,10 +132,10 @@ void OpticalFactorsTextureWriter::writeVoxelKeys(	PhaseGeneralParametersDTO & ge
 
 const phsdata::OpticalFactorMatrix * OpticalFactorsTextureWriter::referenceMatrix(const phsdata::MultiplicativeFactorList & mfl) const {
     if (mfl.useSameOpticalFactorMatrixForAllBands)
-        return mfl.bandCommonOpticalFactors.is_initialized() ? mfl.bandCommonOpticalFactors.get_ptr() : nullptr;
+        return mfl.bandCommonOpticalFactors.has_value() ? std::addressof(*mfl.bandCommonOpticalFactors) : nullptr;
     for (const auto & factor : mfl.factors) {
-        if (factor->useOpticalFactorMatrix && factor->opticalFactorMatrix.is_initialized())
-            return factor->opticalFactorMatrix.get_ptr();
+        if (factor->useOpticalFactorMatrix && factor->opticalFactorMatrix.has_value())
+            return std::addressof(*factor->opticalFactorMatrix);
     }
     return nullptr;
 }

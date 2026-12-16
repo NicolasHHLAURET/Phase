@@ -9,7 +9,7 @@
 #define INCLUDE_INPUTS_STORAGE_OPTICALMATERIALS_VEGETATION_UNDERSTORYMULTI_HPP_
 
 #include <string>
-#include <boost/optional.hpp>
+#include <optional>
 
 #include "DartSAParameters.h"
 #include "../../DirectionSetLink.hpp"
@@ -28,20 +28,20 @@ public:
 	// DirectionalClumpingIndexProperties
 	double clumpingA = 0., clumpingB = 0., omegaMin = 0., omegaMax = 0.;
 	// LAD-type-specific children: present in the XML only for the matching lad value
-	boost::optional<double> ellipsoidalAla;              // Ellipsoidal.ala
-	boost::optional<double> ellipticalThetaM;            // Elliptical.thetam
-	boost::optional<double> ellipticalEpsilon;           // Elliptical.epsilon
-	boost::optional<int> boundedUniformNbAla;            // BoundedUniform.nbAla
-	boost::optional<int> boundedUniformNthAla;           // BoundedUniform.nthAla
-	boost::optional<std::string> userDefinedLadFileName; // UserDefined.fileName
+	std::optional<double> ellipsoidalAla;              // Ellipsoidal.ala
+	std::optional<double> ellipticalThetaM;            // Elliptical.thetam
+	std::optional<double> ellipticalEpsilon;           // Elliptical.epsilon
+	std::optional<int> boundedUniformNbAla;            // BoundedUniform.nbAla
+	std::optional<int> boundedUniformNthAla;           // BoundedUniform.nthAla
+	std::optional<std::string> userDefinedLadFileName; // UserDefined.fileName
 	struct ManualLadParameters {
 		double m = 0., b0 = 0., b1 = 0., b2 = 0.; // Manual.lad_m / lad_b0 / lad_b1 / lad_b2
 	} manualLad;
 	bool hasManualLad = false;
 
-	boost::optional<UnderstoryModel> understoryMultiModel;       // Single model (top and bottom)
-	boost::optional<UnderstoryModel> understoryMultiTopModel;    // Used when hasDifferentModelForBottom
-	boost::optional<UnderstoryModel> understoryMultiBottomModel; // Used when hasDifferentModelForBottom
+	std::optional<UnderstoryModel> understoryMultiModel;       // Single model (top and bottom)
+	std::optional<UnderstoryModel> understoryMultiTopModel;    // Used when hasDifferentModelForBottom
+	std::optional<UnderstoryModel> understoryMultiBottomModel; // Used when hasDifferentModelForBottom
 
 	DirectionSetLink directionSetLink;
 
@@ -101,24 +101,24 @@ public:
 
 	UnderstoryModel * getTopModel() {
 		if (hasDifferentModelForBottom)
-			return understoryMultiTopModel.is_initialized() ? &understoryMultiTopModel.value() : nullptr;
-		return understoryMultiModel.is_initialized() ? &understoryMultiModel.value() : nullptr;
+			return understoryMultiTopModel.has_value() ? &understoryMultiTopModel.value() : nullptr;
+		return understoryMultiModel.has_value() ? &understoryMultiModel.value() : nullptr;
 	}
 
 	const UnderstoryModel * getTopModel() const {
 		if (hasDifferentModelForBottom)
-			return understoryMultiTopModel.is_initialized() ? &understoryMultiTopModel.value() : nullptr;
-		return understoryMultiModel.is_initialized() ? &understoryMultiModel.value() : nullptr;
+			return understoryMultiTopModel.has_value() ? &understoryMultiTopModel.value() : nullptr;
+		return understoryMultiModel.has_value() ? &understoryMultiModel.value() : nullptr;
 	}
 
 	UnderstoryModel * getBottomModel() {
-		if (hasDifferentModelForBottom && understoryMultiBottomModel.is_initialized())
+		if (hasDifferentModelForBottom && understoryMultiBottomModel.has_value())
 			return &understoryMultiBottomModel.value();
 		return nullptr;
 	}
 
 	const UnderstoryModel * getBottomModel() const {
-		if (hasDifferentModelForBottom && understoryMultiBottomModel.is_initialized())
+		if (hasDifferentModelForBottom && understoryMultiBottomModel.has_value())
 			return &understoryMultiBottomModel.value();
 		return nullptr;
 	}

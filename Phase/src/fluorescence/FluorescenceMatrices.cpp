@@ -81,7 +81,7 @@ void FluorescenceService::computeMatrices(	FluorescenceResults & fluorescenceRes
 			commandLine << " " << pairPSI_PSII.second;
 		commandLine << " " << yieldArgsSuffix;
 
-		boost::optional<std::string> fluspectOutputFile = runFluspect(commandLine, tmpDirGuard.path);
+		std::optional<std::string> fluspectOutputFile = runFluspect(commandLine, tmpDirGuard.path);
 		if (!fluspectOutputFile) {
 			disable(fluorescenceResults, typeOfReflectance, modelIndex);
 			return;
@@ -224,17 +224,17 @@ void FluorescenceService::disable(	FluorescenceResults & fluorescenceResults,
 
 // Runs a fluspect command line and checks that the output file was produced.
 // Returns the output file path on success, or an empty optional on failure.
-boost::optional<std::string> FluorescenceService::runFluspect(	const std::ostringstream & commandLine,
+std::optional<std::string> FluorescenceService::runFluspect(	const std::ostringstream & commandLine,
 																const std::string & fluspectTmpDirectory) const {
     std::cout << "    Run python cmd: " << commandLine.str() << std::endl;
     if (std::system(commandLine.str().c_str()) != 0) {
         std::cerr << commandLine.str() << " failed." << std::endl;
-        return boost::none;
+        return std::nullopt;
     }
     const std::string fluspectOutputFile = fluspectTmpDirectory + "Leaf_fluspect.txt";
     if (!boost::filesystem::exists(fluspectOutputFile)) {
         std::cerr << "Couldn't retrieve the fluspect output file." << std::endl;
-        return boost::none;
+        return std::nullopt;
     }
     return fluspectOutputFile;
 }
