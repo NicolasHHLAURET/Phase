@@ -104,12 +104,11 @@ void FoliarComputation::runComputeFoliarPerThread(	std::vector<FoliarProperty> &
 		for (unsigned int outputDirection = 0; outputDirection < listDirections.size(); ++outputDirection)
 			calcDotPSIIntegrateSA(pointsListDiff.getPointsMapCartesian(outputDirection), sphereMap, _precomputedCosinePsiSaVector[outputDirection], fTFoliar.iterationStepPhi);
 	}
-	boost::thread_group foliarThreads;
+	std::vector<std::thread> foliarThreads;
 	for (unsigned int threadNumber = 0; threadNumber < _numberOfThreads; threadNumber++) {
-		boost::thread *t = new boost::thread(boost::bind(&FoliarComputation::computeFoliarPerThread, this, boost::ref(foliarProperty), modelIndex, boost::ref(fTFoliar), boost::ref(foliarPropertyParameters), boost::ref(sphereMap), boost::ref(pointsListSpec), boost::ref(pointsListDiff), threadNumber));
-		foliarThreads.add_thread(t);
+		foliarThreads.emplace_back(&FoliarComputation::computeFoliarPerThread, this, std::ref(foliarProperty), modelIndex, std::ref(fTFoliar), std::ref(foliarPropertyParameters), std::ref(sphereMap), std::ref(pointsListSpec), std::ref(pointsListDiff), threadNumber);
 	}
-	foliarThreads.join_all();
+	for (auto & t : foliarThreads) t.join();
 }
 
 void FoliarComputation::computeFoliarPerThread(	std::vector<FoliarProperty> & foliarProperty,

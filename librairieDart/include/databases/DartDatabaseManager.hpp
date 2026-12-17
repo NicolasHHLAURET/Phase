@@ -12,7 +12,8 @@
 #include <iostream>
 #include <stdio.h>
 
-#include <boost/thread.hpp>
+#include <thread>
+#include <chrono>
 
 #include <soci/soci.h>
 #include <soci/sqlite3/soci-sqlite3.h>
@@ -70,7 +71,7 @@ public:
 						}
 						break;
 					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
-						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
+						std::this_thread::sleep_for(std::chrono::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
 							_nbDisplayedWarningMessages++;
@@ -119,7 +120,7 @@ public:
 						}
 						break;
 					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
-						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
+						std::this_thread::sleep_for(std::chrono::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
 							_nbDisplayedWarningMessages++;
@@ -173,7 +174,7 @@ public:
 						}
 						break;
 					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
-						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
+						std::this_thread::sleep_for(std::chrono::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
 							_nbDisplayedWarningMessages++;
@@ -227,7 +228,7 @@ public:
 						}
 						break;
 					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
-						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
+						std::this_thread::sleep_for(std::chrono::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
 							_nbDisplayedWarningMessages++;
@@ -289,7 +290,7 @@ public:
 						}
 						break;
 					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
-						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
+						std::this_thread::sleep_for(std::chrono::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
 							_nbDisplayedWarningMessages++;
@@ -367,7 +368,7 @@ public:
 						}
 						break;
 					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
-						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
+						std::this_thread::sleep_for(std::chrono::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
 							_nbDisplayedWarningMessages++;
@@ -430,7 +431,7 @@ public:
 						}
 						break;
 					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
-						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
+						std::this_thread::sleep_for(std::chrono::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
 							_nbDisplayedWarningMessages++;
@@ -494,7 +495,7 @@ public:
 						}
 						break;
 					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
-						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
+						std::this_thread::sleep_for(std::chrono::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
 							_nbDisplayedWarningMessages++;

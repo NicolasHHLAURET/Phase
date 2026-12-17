@@ -57,8 +57,8 @@ bool PhaseProperty::_fluorescence = false;
 bool PhaseProperty::_combinedPS = false;
 PhaseProperty::listOfYields PhaseProperty::_fluorescenceYields;
 string PhaseProperty::_fluorescenceFileName = "";
-boost::mutex PhaseProperty::_atmosphereMutex;
+std::mutex PhaseProperty::_atmosphereMutex;
 
-boost::mutex PhaseProperty::_phaseExternMutex;
+std::mutex PhaseProperty::_phaseExternMutex;
 unsigned int PhaseProperty::_phaseExternMutexedIncrement;
 

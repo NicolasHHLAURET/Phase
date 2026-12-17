@@ -19,7 +19,7 @@
 #include <string>
 #include <iostream>
 #include "libDartEnv.h"
-#include <boost/thread.hpp>
+#include <thread>
 #include <soci/soci.h>
 #include <soci/sqlite3/soci-sqlite3.h>
 #include "DartEnv.h"

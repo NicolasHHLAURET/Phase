@@ -8,7 +8,8 @@
 #ifndef INCLUDE_CLASSES_MONTECARLO_SYNCHRONISEDQUEUE_HPP_
 #define INCLUDE_CLASSES_MONTECARLO_SYNCHRONISEDQUEUE_HPP_
 
-#include <boost/thread.hpp>
+#include <mutex>
+#include <condition_variable>
 #include <fstream>
 #include <queue>
 
@@ -19,17 +20,17 @@ template<typename T>
 class SynchronisedQueue {
 private:
 	std::queue<T> m_queue;
-	boost::mutex m_mutex;
-	boost::condition_variable m_cond;
+	std::mutex m_mutex;
+	std::condition_variable m_cond;
 
 public:
 	void enqueue(T const& data) {
-		boost::unique_lock<boost::mutex> lock(m_mutex);
+		std::unique_lock<std::mutex> lock(m_mutex);
 		m_queue.push(data);
 		m_cond.notify_one();
 	}
 	T dequeue() {
-		boost::unique_lock<boost::mutex> lock(m_mutex);
+		std::unique_lock<std::mutex> lock(m_mutex);
 		while (m_queue.size() == 0)
 			m_cond.wait(lock);
 		T result = m_queue.front();

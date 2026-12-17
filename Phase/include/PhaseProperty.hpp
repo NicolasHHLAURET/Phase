@@ -19,7 +19,8 @@
 #include <string>
 #include <iostream>
 #include "libDartEnv.h"
-#include <boost/thread.hpp>
+#include <thread>
+#include <mutex>
 #include "PhaseStructure.hpp"
 #include <soci/soci.h>
 #include <soci/sqlite3/soci-sqlite3.h>
@@ -115,12 +116,12 @@ public:
 	static bool _combinedPS;
 	static listOfYields _fluorescenceYields;
 	static std::string _fluorescenceFileName;
-	static boost::mutex _atmosphereMutex;
+	static std::mutex _atmosphereMutex;
 
 	/**
 	 * Mutexed increment related ti the phase extern direction reading.
 	 */
-	static boost::mutex _phaseExternMutex;
+	static std::mutex _phaseExternMutex;
 	static unsigned int _phaseExternMutexedIncrement;
 
 //public:
@@ -222,12 +223,11 @@ public:
 	}
 
 	static void getIdsInAtmosphericTablesMultiThread() {
-		boost::thread_group idsInAtmosphericTablesThreads;
+		std::vector<std::thread> idsInAtmosphericTablesThreads;
 		for (unsigned int threadNumber = 0; threadNumber < _numberOfThreads; threadNumber++) {
-			boost::thread* t = new boost::thread(getIdsInAtmosphericTablesPerThread, threadNumber);
-			idsInAtmosphericTablesThreads.add_thread(t);
+			idsInAtmosphericTablesThreads.emplace_back(getIdsInAtmosphericTablesPerThread, threadNumber);
 		}
-		idsInAtmosphericTablesThreads.join_all();
+		for (auto & t : idsInAtmosphericTablesThreads) t.join();
 	}
 
 	/*  Opening database and setting parameters to allow each thread to just re-open the db with these parameters */
@@ -774,13 +774,12 @@ public:
 				vector<shared_ptr<PhaseDatabaseParameters> > directionnalPhaseExtern =
 						phaseExternDatabaseParameters->getDirectionnalPhaseExternDatabaseParametersVector();
 				_phaseExternMutexedIncrement = 0; // I hope this method is not multitheaded
-				boost::thread_group phaseExternThreads;
+				std::vector<std::thread> phaseExternThreads;
 				for (unsigned int threadNumber = 0; threadNumber < _numberOfThreads; threadNumber++) {
-					boost::thread *t = new boost::thread(readReflectanceParametersPerThreadForPhaseExtern,
-							boost::ref(useSpectralIrradianceForReflectance), boost::ref(completeNameDatabase), boost::ref(directionnalPhaseExtern));
-					phaseExternThreads.add_thread(t);
+					phaseExternThreads.emplace_back(readReflectanceParametersPerThreadForPhaseExtern,
+							std::ref(useSpectralIrradianceForReflectance), std::ref(completeNameDatabase), std::ref(directionnalPhaseExtern));
 				}
-				phaseExternThreads.join_all();
+				for (auto & t : phaseExternThreads) t.join();
 				//cerr << "[END] Read Phase Extern from database + interpolate on the spectral band"<<endl;
 			}
 		} else {
@@ -788,13 +787,12 @@ public:
 					|| modelProperties.get()->getDatabaseType() == TEMPERATURE_FOLIAR_DATABASE) {
 				PhaseDatabaseDAO::readTemperatureParameters(modelProperties);
 			} else {
-				boost::thread_group reflectanceThreads;
+				std::vector<std::thread> reflectanceThreads;
 				for (unsigned int threadNumber = 0; threadNumber < _numberOfThreads; threadNumber++) {
-					boost::thread *t = new boost::thread(readReflectanceParametersPerThread, boost::ref(useSpectralIrradianceForReflectance),
-						boost::ref(modelProperties), threadNumber);
-					reflectanceThreads.add_thread(t);
+					reflectanceThreads.emplace_back(readReflectanceParametersPerThread, std::ref(useSpectralIrradianceForReflectance),
+						std::ref(modelProperties), threadNumber);
 				}
-				reflectanceThreads.join_all();
+				for (auto & t : reflectanceThreads) t.join();
 			}
 		}
 	}
@@ -1875,14 +1873,13 @@ public:
 
 		computeMPrimeGasAndAerosolsForAnalyticalTemperature(atmosphere, listDirections);
 
-		boost::thread_group spectralTransmittanceThreads;
+		std::vector<std::thread> spectralTransmittanceThreads;
 		//cout << "   -> number of aerosol transmi  " <<atmosphere.numberOfAerosol()<< endl;
 		for (unsigned int threadNumber = 0; threadNumber < _numberOfThreads; threadNumber++) {
-			boost::thread *t = new boost::thread(computeSpectralTransmittancePerThread, boost::ref(genDTO), boost::cref(atmosphere),
-				boost::ref(atmospherePerBandMeanValues), databasePath, threadNumber);
-			spectralTransmittanceThreads.add_thread(t);
+			spectralTransmittanceThreads.emplace_back(computeSpectralTransmittancePerThread, std::ref(genDTO), std::cref(atmosphere),
+				std::ref(atmospherePerBandMeanValues), databasePath, threadNumber);
 		}
-		spectralTransmittanceThreads.join_all();
+		for (auto & t : spectralTransmittanceThreads) t.join();
 
 		_isComputedIrradianceBottomOfAtmosphereCheck = true;
 	}
@@ -2746,14 +2743,13 @@ public:
 			}
 		}
 
-		boost::thread_group atmosphereThreadGroup;
+		std::vector<std::thread> atmosphereThreadGroup;
 		unsigned int incidentDirection = 0;
 		for (unsigned int threadNumber = 0; threadNumber < _numberOfThreads; threadNumber++) {
-			boost::thread *t = new boost::thread(processAtmospherePerThread, boost::ref(listDirections), boost::ref(sunDirection), numberOfDivisions,
-				boost::ref(incidentDirection), boost::ref(max_aerosol_phasefunction_hg_corrDir_perSA));
-			atmosphereThreadGroup.add_thread(t);
+			atmosphereThreadGroup.emplace_back(processAtmospherePerThread, std::ref(listDirections), std::ref(sunDirection), numberOfDivisions,
+				std::ref(incidentDirection), std::ref(max_aerosol_phasefunction_hg_corrDir_perSA));
 		}
-		atmosphereThreadGroup.join_all();
+		for (auto & t : atmosphereThreadGroup) t.join();
 
 		unsigned int nbVirtualDirections = 0;
 		std::vector<double> multiplicationSumFfAllDirections(_numberOfSpectralBands, 1.0);
