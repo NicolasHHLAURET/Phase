@@ -296,7 +296,7 @@ void DartEnv::loadMotherSimulations() {
 			if ((*itrTokens) != "simulations") {
 				// On remonte d'un element et on l'ajoute aux simulations à vérifier
 				string element = (*itrTokens) + pathSeparator;
-				boost::replace_last(localDirectory, element, "");
+				dartReplaceLast(localDirectory, element, "");
 				_orderSimulationPathToCheck.push_back(localDirectory);
 			} else {
 				break;

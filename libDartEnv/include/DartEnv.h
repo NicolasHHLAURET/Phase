@@ -61,6 +61,14 @@ inline std::string dartReplaceAllCopy(std::string s, const std::string & from, c
 	return s;
 }
 
+inline void dartReplaceLast(std::string & s, const std::string & from, const std::string & to) {
+	if (from.empty())
+		return;
+	const std::size_t pos = s.rfind(from);
+	if (pos != std::string::npos)
+		s.replace(pos, from.size(), to);
+}
+
 inline std::vector<std::string> dartSplit(const std::string & s, const std::string & delimiters) {
 	std::vector<std::string> tokens;
 	std::string_view sv(s);
