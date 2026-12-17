@@ -214,7 +214,7 @@ void Hapke2012MaterialWriter::writeLuxCoreMaterial(const phsdata::Hapke2012 & h,
             // "h2012" prefix for Hapke2012 (the legacy code reused the Lambertian "l" prefix,
             // risking name collisions with Lambertian-generated optical factors).
             const std::string textureName = "h2012" + std::to_string(h.indexFunction) + "OF";
-            const boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
+            const std::filesystem::path outputDir = std::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
             if (outputDir.empty())
                 throw std::runtime_error("Output directory path is empty");
             if (_opticalFactorsWriter.writeTexture(genDTO, textureName, mfl, outputDir.string()))

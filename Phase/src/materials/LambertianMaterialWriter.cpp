@@ -13,7 +13,7 @@
 #include "database/model/LambertianDatabaseParameters.hpp"
 #include "PhaseUtils.hpp"
 
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 #include <boost/uuid/uuid.hpp>
 #include <boost/uuid/uuid_generators.hpp>
@@ -80,8 +80,8 @@ bool LambertianMaterialWriter::prepareDatabase(	const phsdata::LambertianMulti &
         	cerr << "Marmit run failed on lambertian phase function : " << lm.functionName << " using " << lm.marmit->marmitModel << ". Phase function skipped." << endl;
             // remove the partially generated temporary database
             std::string partialDatabase = DartEnv::getDatabasePath(databaseName);
-            if (boost::filesystem::exists(partialDatabase))
-                boost::filesystem::remove(partialDatabase);
+            if (std::filesystem::exists(partialDatabase))
+                std::filesystem::remove(partialDatabase);
             return false;
         }
         if (lm.marmit->keepOutputFile)
@@ -172,7 +172,7 @@ void LambertianMaterialWriter::writeLuxCoreMaterial(const phsdata::LambertianMul
 
 		if (useOpticalFactorMatrix) {
 			const std::string textureName = "l" + std::to_string(lm.indexFunction) + "OF";
-			const boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
+			const std::filesystem::path outputDir = std::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
 			if (outputDir.empty())
 				throw std::runtime_error("Output directory path is empty");
 			if (_opticalFactorsWriter.writeTexture(genDTO, textureName, mfl, outputDir.string()))

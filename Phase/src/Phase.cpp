@@ -161,8 +161,8 @@ void executePhase(	string const& fich,
 		// Any redundant key will be overwritten by the last file to be loaded (meaning scene.scn has the most priority).
 		std::string luxCoreRenderSceneFilePath = DartEnv::getCurrentSimulationOutputPath() + "phase.scn";
 		// This file is deleted on start-up by the module
-		if (boost::filesystem::exists(boost::filesystem::path(luxCoreRenderSceneFilePath))) {
-			boost::filesystem::remove(boost::filesystem::path(luxCoreRenderSceneFilePath));
+		if (std::filesystem::exists(std::filesystem::path(luxCoreRenderSceneFilePath))) {
+			std::filesystem::remove(std::filesystem::path(luxCoreRenderSceneFilePath));
 		}
 		// Create "phase.scn"
 		std::ofstream tmp(luxCoreRenderSceneFilePath.c_str(), ios::out);
@@ -177,7 +177,7 @@ void executePhase(	string const& fich,
 		if (luxCoreRenderConfigFilePath == "") {
 			luxCoreRenderConfigFilePath = DartEnv::getCurrentSimulationOutputPath() + "scene.cfg";
 		}
-		if (!boost::filesystem::exists(boost::filesystem::path(luxCoreRenderConfigFilePath))) {
+		if (!std::filesystem::exists(std::filesystem::path(luxCoreRenderConfigFilePath))) {
 			std::ofstream tmp(luxCoreRenderConfigFilePath.c_str(), ios::out);
 			if (tmp) {
 				tmp.close();
@@ -192,7 +192,7 @@ void executePhase(	string const& fich,
 		if (luxCoreLightPropertiesFilePath == "") {
 			luxCoreLightPropertiesFilePath = DartEnv::getCurrentSimulationOutputPath() + "lights.properties";
 		}
-		if (!boost::filesystem::exists(boost::filesystem::path(luxCoreLightPropertiesFilePath))) {
+		if (!std::filesystem::exists(std::filesystem::path(luxCoreLightPropertiesFilePath))) {
 			std::ofstream tmp(luxCoreLightPropertiesFilePath.c_str(), ios::out);
 			if (tmp) {
 				tmp.close();
@@ -212,8 +212,8 @@ void executePhase(	string const& fich,
 //		if(genDTO.accelerationEngine == 2){ //luxcorerender
 //			std::string luxCoreRenderSceneFilePath = DartEnv::getCurrentSimulationOutputPath() + "phase.scn";
 //			// This file is deleted on start-up by the module
-//			if (boost::filesystem::exists(boost::filesystem::path(luxCoreRenderSceneFilePath))) {
-//				boost::filesystem::remove(boost::filesystem::path(luxCoreRenderSceneFilePath));
+//			if (std::filesystem::exists(std::filesystem::path(luxCoreRenderSceneFilePath))) {
+//				std::filesystem::remove(std::filesystem::path(luxCoreRenderSceneFilePath));
 //			}
 //			// Create "phase.scn"
 //			std::ofstream tmp(luxCoreRenderSceneFilePath.c_str(), ios::out);
@@ -226,7 +226,7 @@ void executePhase(	string const& fich,
 ////			genDTO.luxCoreRenderSceneProperties.effacerLignesCommencantParClef("scene.simPropertiesPath");
 //
 //			std::string luxCoreRenderConfigFilePath = DartEnv::getCurrentSimulationOutputPath() + "scene.cfg";
-//			if (!boost::filesystem::exists(boost::filesystem::path(luxCoreRenderConfigFilePath))) {
+//			if (!std::filesystem::exists(std::filesystem::path(luxCoreRenderConfigFilePath))) {
 //				std::ofstream tmp(luxCoreRenderConfigFilePath.c_str(), ios::out);
 //				if (tmp) {
 //					tmp.close();
@@ -240,7 +240,7 @@ void executePhase(	string const& fich,
 //			if (luxCoreLightPropertiesFilePath == "") {
 //				luxCoreLightPropertiesFilePath = DartEnv::getCurrentSimulationOutputPath() + "lights.properties";
 //			}
-//			if (!boost::filesystem::exists(boost::filesystem::path(luxCoreLightPropertiesFilePath))) {
+//			if (!std::filesystem::exists(std::filesystem::path(luxCoreLightPropertiesFilePath))) {
 //				std::ofstream tmp(luxCoreLightPropertiesFilePath.c_str(), ios::out);
 //				if (tmp) {
 //					tmp.close();
@@ -252,16 +252,16 @@ void executePhase(	string const& fich,
 //		} else {
 //			// Clean up the folder of LuxCore's Files
 //			std::string luxCoreRenderSceneFilePath = DartEnv::getCurrentSimulationOutputPath() + "phase.scn";
-//			if (boost::filesystem::exists(boost::filesystem::path(luxCoreRenderSceneFilePath))) {
-//				boost::filesystem::remove(boost::filesystem::path(luxCoreRenderSceneFilePath));
+//			if (std::filesystem::exists(std::filesystem::path(luxCoreRenderSceneFilePath))) {
+//				std::filesystem::remove(std::filesystem::path(luxCoreRenderSceneFilePath));
 //			}
 //			std::string luxCoreRenderConfigFilePath = DartEnv::getCurrentSimulationOutputPath() + "scene.cfg";
-//			if (boost::filesystem::exists(boost::filesystem::path(luxCoreRenderConfigFilePath))) {
-//				boost::filesystem::remove(boost::filesystem::path(luxCoreRenderConfigFilePath));
+//			if (std::filesystem::exists(std::filesystem::path(luxCoreRenderConfigFilePath))) {
+//				std::filesystem::remove(std::filesystem::path(luxCoreRenderConfigFilePath));
 //			}
 //			std::string luxCoreLightPropertiesFilePath = DartEnv::getCurrentSimulationOutputPath() + "lights.properties";
-//			if (boost::filesystem::exists(boost::filesystem::path(luxCoreLightPropertiesFilePath))) {
-//				boost::filesystem::remove(boost::filesystem::path(luxCoreLightPropertiesFilePath));
+//			if (std::filesystem::exists(std::filesystem::path(luxCoreLightPropertiesFilePath))) {
+//				std::filesystem::remove(std::filesystem::path(luxCoreLightPropertiesFilePath));
 //			}
 //		}
 //		genDTO.useLidarDirection();
@@ -276,8 +276,8 @@ void executePhase(	string const& fich,
 //			genDTO.lightCounter = 0;
 //			std::string luxCoreRenderSceneFilePath = DartEnv::getCurrentSimulationOutputPath() + "phase.scn";
 //			// This file is deleted on start-up by the module
-//			if (boost::filesystem::exists(boost::filesystem::path(luxCoreRenderSceneFilePath))) {
-//				boost::filesystem::remove(boost::filesystem::path(luxCoreRenderSceneFilePath));
+//			if (std::filesystem::exists(std::filesystem::path(luxCoreRenderSceneFilePath))) {
+//				std::filesystem::remove(std::filesystem::path(luxCoreRenderSceneFilePath));
 //			}
 //			// Create "phase.scn"
 //			std::ofstream tmp(luxCoreRenderSceneFilePath.c_str(), ios::out);
@@ -290,7 +290,7 @@ void executePhase(	string const& fich,
 ////			genDTO.luxCoreRenderSceneProperties.effacerLignesCommencantParClef("scene.simPropertiesPath");
 //
 //			std::string luxCoreRenderConfigFilePath = DartEnv::getCurrentSimulationOutputPath() + "scene.cfg";
-//			if (!boost::filesystem::exists(boost::filesystem::path(luxCoreRenderConfigFilePath))) {
+//			if (!std::filesystem::exists(std::filesystem::path(luxCoreRenderConfigFilePath))) {
 //				std::ofstream tmp(luxCoreRenderConfigFilePath.c_str(), ios::out);
 //				if (tmp) {
 //					tmp.close();
@@ -304,7 +304,7 @@ void executePhase(	string const& fich,
 //			if (luxCoreLightPropertiesFilePath == "") {
 //				luxCoreLightPropertiesFilePath = DartEnv::getCurrentSimulationOutputPath() + "lights.properties";
 //			}
-//			if (!boost::filesystem::exists(boost::filesystem::path(luxCoreLightPropertiesFilePath))) {
+//			if (!std::filesystem::exists(std::filesystem::path(luxCoreLightPropertiesFilePath))) {
 //				std::ofstream tmp(luxCoreLightPropertiesFilePath.c_str(), ios::out);
 //				if (tmp) {
 //					tmp.close();
@@ -316,16 +316,16 @@ void executePhase(	string const& fich,
 //		} else {
 //			// Clean up the folder of LuxCore's Files
 //			std::string luxCoreRenderSceneFilePath = DartEnv::getCurrentSimulationOutputPath() + "phase.scn";
-//			if (boost::filesystem::exists(boost::filesystem::path(luxCoreRenderSceneFilePath))) {
-//				boost::filesystem::remove(boost::filesystem::path(luxCoreRenderSceneFilePath));
+//			if (std::filesystem::exists(std::filesystem::path(luxCoreRenderSceneFilePath))) {
+//				std::filesystem::remove(std::filesystem::path(luxCoreRenderSceneFilePath));
 //			}
 //			std::string luxCoreRenderConfigFilePath = DartEnv::getCurrentSimulationOutputPath() + "scene.cfg";
-//			if (boost::filesystem::exists(boost::filesystem::path(luxCoreRenderConfigFilePath))) {
-//				boost::filesystem::remove(boost::filesystem::path(luxCoreRenderConfigFilePath));
+//			if (std::filesystem::exists(std::filesystem::path(luxCoreRenderConfigFilePath))) {
+//				std::filesystem::remove(std::filesystem::path(luxCoreRenderConfigFilePath));
 //			}
 //			std::string luxCoreLightPropertiesFilePath = DartEnv::getCurrentSimulationOutputPath() + "lights.properties";
-//			if (boost::filesystem::exists(boost::filesystem::path(luxCoreLightPropertiesFilePath))) {
-//				boost::filesystem::remove(boost::filesystem::path(luxCoreLightPropertiesFilePath));
+//			if (std::filesystem::exists(std::filesystem::path(luxCoreLightPropertiesFilePath))) {
+//				std::filesystem::remove(std::filesystem::path(luxCoreLightPropertiesFilePath));
 //			}
 //		}
 //		cout << "- Phase of LIDAR with Solar Noise: " << endl;

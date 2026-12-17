@@ -6,6 +6,7 @@
  */
 
 #include <iostream>
+#include <system_error>
 
 // Generation an unique id for databases
 #include <boost/uuid/uuid.hpp>            // uuid class
@@ -232,7 +233,7 @@ std::optional<std::string> FluorescenceService::runFluspect(	const std::ostrings
         return std::nullopt;
     }
     const std::string fluspectOutputFile = fluspectTmpDirectory + "Leaf_fluspect.txt";
-    if (!boost::filesystem::exists(fluspectOutputFile)) {
+    if (!std::filesystem::exists(fluspectOutputFile)) {
         std::cerr << "Couldn't retrieve the fluspect output file." << std::endl;
         return std::nullopt;
     }
@@ -266,8 +267,8 @@ void FluorescenceService::writeSimulationProperties(	const FluorescenceResults &
 
 FluorescenceService::TmpDirectoryGuard::~TmpDirectoryGuard() {
     if (armed) {
-        boost::system::error_code ec;
-        boost::filesystem::remove_all(boost::filesystem::path(path), ec);
+        std::error_code ec;
+        std::filesystem::remove_all(std::filesystem::path(path), ec);
         // Best-effort cleanup; ignore errors (ec) rather than throwing from a destructor.
     }
 }

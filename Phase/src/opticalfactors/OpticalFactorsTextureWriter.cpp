@@ -73,7 +73,7 @@ bool OpticalFactorsTextureWriter::writeBinaryFile(PhaseGeneralParametersDTO & ge
 						interleavedFlatMatrix[voxelIndex * totalBands + bandIndex];
 
 	createDirectory(outputFolder);
-	boost::filesystem::path outputPath(outputFolder);
+	std::filesystem::path outputPath(outputFolder);
 	std::ofstream outflux((outputPath / (textureName + ".bin")).string().c_str(), std::ios::binary | std::ios::out);
 	outflux.write((const char *)interleavedFlatMatrix.data(), sizeof(float) * interleavedFlatMatrix.size());
 	outflux.close();

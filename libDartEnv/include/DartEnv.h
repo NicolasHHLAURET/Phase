@@ -39,7 +39,7 @@
 #include <type_traits>
 #include <string_view>
 
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 template<typename T> inline std::string dartToString(const T & value) {
 	std::ostringstream oss;
@@ -368,13 +368,13 @@ public:
 	static const std::string & getPythonExecutable() {
 		if (strcmp(_sPythonExecutable.c_str(), "") == 0) {
 			std::string pythonPathLinux = DartEnv::getHomePath() + "bin"  + pathSeparator + "python" + pathSeparator + "python";
-			boost::filesystem::path pathToPythonLinux(pythonPathLinux);
-			if (boost::filesystem::exists(pathToPythonLinux)) {
+			std::filesystem::path pathToPythonLinux(pythonPathLinux);
+			if (std::filesystem::exists(pathToPythonLinux)) {
 				_sPythonExecutable = pythonPathLinux;
 			} else {
 				std::string pythonPathWindows = DartEnv::getHomePath() + "bin"  + pathSeparator + "python" + pathSeparator + "python.bat";
-				boost::filesystem::path pathToPythonWindows(pythonPathWindows);
-				if (boost::filesystem::exists(pathToPythonWindows)) {
+				std::filesystem::path pathToPythonWindows(pythonPathWindows);
+				if (std::filesystem::exists(pathToPythonWindows)) {
 					_sPythonExecutable = pythonPathWindows;
 				} else {
 					_sPythonExecutable = "python";
@@ -387,8 +387,8 @@ public:
 	static const std::string & getLuxCoreExecutable() {
 		if (strcmp(_sLuxCoreExecutable.c_str(), "") == 0) {
 			std::string luxCorePathLinux = DartEnv::getHomePath() + "bin"  + pathSeparator + "luxcoreconsole.exe";
-			boost::filesystem::path pathToLuxCoreLinux(luxCorePathLinux);
-			if (boost::filesystem::exists(pathToLuxCoreLinux)) {
+			std::filesystem::path pathToLuxCoreLinux(luxCorePathLinux);
+			if (std::filesystem::exists(pathToLuxCoreLinux)) {
 				_sLuxCoreExecutable = luxCorePathLinux;
 			} else {
 				_sLuxCoreExecutable = "luxcoreconsole.exe";

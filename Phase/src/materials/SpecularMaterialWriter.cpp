@@ -195,7 +195,7 @@ void SpecularMaterialWriter::writeLuxCoreMaterial(const phsdata::Specular & s,
 			// "specular" prefix: the legacy code reused the Lambertian "l" prefix, risking
 			// name collisions with Lambertian-generated optical factors.
 			const std::string textureName = "specular" + std::to_string(s.indexFunction) + "OF";
-			const boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
+			const std::filesystem::path outputDir = std::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
 			if (outputDir.empty())
 				throw std::runtime_error("Output directory path is empty");
 			if (_opticalFactorsWriter.writeTexture(genDTO, textureName, mfl, outputDir.string()))

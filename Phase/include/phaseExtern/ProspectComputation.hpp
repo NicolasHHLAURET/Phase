@@ -90,8 +90,8 @@ class ProspectComputation {
 			std::system(commandLineRoot.str().c_str());
 
 			// All prospect are terminated, i can delete the csv file, useless now
-			if (boost::filesystem::exists(_preparationFile)) {
-				boost::filesystem::remove(_preparationFile);
+			if (std::filesystem::exists(_preparationFile)) {
+				std::filesystem::remove(_preparationFile);
 			}
 		}
 

@@ -680,7 +680,7 @@ bool VegetationMaterialWriter::treat(	const phsdata::UnderstoryMulti & understor
 		}
 		if (useOpticalFactorMatrix) {
 			opticalFactorsTextureName = "v" + dartToString(foliarIndice) + "OF";
-			const boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
+			const std::filesystem::path outputDir = std::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
 			if (!outputDir.empty() && _opticalFactorsWriter.writeTexture(genDTO, opticalFactorsTextureName, mfl, outputDir.string()))
 				genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootScatObj.str() + "opticalFactors", opticalFactorsTextureName);
 		}

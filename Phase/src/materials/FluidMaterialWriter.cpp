@@ -11,7 +11,7 @@
 
 #include <algorithm>
 #include <sstream>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 #include "libDartBase.h"
 #include "libDartEnv.h"
@@ -114,7 +114,7 @@ void FluidMaterialWriter::writeLuxCoreMaterial(	PhaseGeneralParametersDTO & genD
 			}
 			if (useOpticalFactorMatrix) {
 				const std::string textureName = "f" + std::to_string(index) + "OF";
-				const boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
+				const std::filesystem::path outputDir = std::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
 				if (_opticalFactorsWriter.writeTexture(genDTO, textureName, mfl, outputDir.string()))
 					genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootVol.str() + "opticalFactors", textureName);
 			}

@@ -153,8 +153,8 @@ string DartEnv::getFilePathForEdit(	const string &relativePath,
 	dartReplaceAll(searchPath, "\\", "/"); // Note: localPath is already "\ free"
 #endif
 
-	if (searchPath != "" && !boost::filesystem::equivalent(searchPath, localPath)) {
-		boost::filesystem::copy(searchPath, localPath);
+	if (searchPath != "" && !std::filesystem::equivalent(searchPath, localPath)) {
+		std::filesystem::copy(searchPath, localPath);
 	}
 	return localPath;
 }
@@ -190,9 +190,9 @@ string DartEnv::getFilePath(const string &relativePath,
 	// 1st: we check is the filename is not in fact an absolute path
 	string fn(fileName);
 	dartReplaceAll(fn, "\\", "/");
-	boost::filesystem::path pathToFile(fn);
-	if (boost::filesystem::exists(pathToFile)) {
-		fn = boost::filesystem::canonical(pathToFile).string();
+	std::filesystem::path pathToFile(fn);
+	if (std::filesystem::exists(pathToFile)) {
+		fn = std::filesystem::canonical(pathToFile).string();
 		dartReplaceAll(fn, "\\", "/");
 		return fn;
 	}
@@ -203,9 +203,9 @@ string DartEnv::getFilePath(const string &relativePath,
 	return directoryFile != "" ? (directoryFile + fn) : "";
 #else
 	// 1st: we check is the filename is not in fact an absolute path
-	boost::filesystem::path pathToFile(fileName);
-	if (boost::filesystem::exists(pathToFile)) {
-		return boost::filesystem::canonical(pathToFile).string();
+	std::filesystem::path pathToFile(fileName);
+	if (std::filesystem::exists(pathToFile)) {
+		return std::filesystem::canonical(pathToFile).string();
 	}
 
 	string directoryFile = getFileDirectory(relativePath, fileName);
@@ -218,17 +218,17 @@ string DartEnv::getFileDirectory(	const string &relativePath,
 	// On cherche dans les simulation référencées dans l'ordre.
 	vector<string>::const_iterator itrPathToCheck, itrEndPathToCheck = _orderSimulationPathToCheck.end();
 	for (itrPathToCheck = _orderSimulationPathToCheck.begin(); itrPathToCheck != itrEndPathToCheck; ++itrPathToCheck) {
-		boost::filesystem::path pathToFile((*itrPathToCheck) + pathSeparator + relativePath + pathSeparator + fileName);
-		if (boost::filesystem::exists(pathToFile)) {
-			return boost::filesystem::canonical((*itrPathToCheck)).string() + pathSeparator + relativePath + pathSeparator;
+		std::filesystem::path pathToFile((*itrPathToCheck) + pathSeparator + relativePath + pathSeparator + fileName);
+		if (std::filesystem::exists(pathToFile)) {
+			return std::filesystem::canonical((*itrPathToCheck)).string() + pathSeparator + relativePath + pathSeparator;
 		}
 	}
 	//Si on trouve pas, on tente les databases locales, puis globales
 	vector<string>::const_iterator itrPathDbToCheck, itrEndPathDbToCheck = _orderDatabasePathToCheck.end();
 	for (itrPathDbToCheck = _orderDatabasePathToCheck.begin(); itrPathDbToCheck != itrEndPathDbToCheck; ++itrPathDbToCheck) {
-		boost::filesystem::path pathToFile((*itrPathDbToCheck) + pathSeparator + fileName);
-		if (boost::filesystem::exists(pathToFile)) {
-			return boost::filesystem::canonical((*itrPathDbToCheck)).string() + pathSeparator;
+		std::filesystem::path pathToFile((*itrPathDbToCheck) + pathSeparator + fileName);
+		if (std::filesystem::exists(pathToFile)) {
+			return std::filesystem::canonical((*itrPathDbToCheck)).string() + pathSeparator;
 		}
 	}
 	return "";
@@ -267,8 +267,8 @@ void DartEnv::loadUserSimulations() {
 	/*string line;
 	 fstream userFile(getPathToFileReferenceSimulation().c_str(),ios_base::in);
 	 while (getline(userFile,line)) {
-	 boost::filesystem::path userPath(line);
-	 if (boost::filesystem::exists(userPath)) {
+	 std::filesystem::path userPath(line);
+	 if (std::filesystem::exists(userPath)) {
 	 _orderDatabasePathToCheck.push_back(line);
 	 }
 	 }
@@ -363,8 +363,8 @@ string DartEnv::getOutputTempDatabasePath(bool createIfNotExists) {
 		if(_sDART_LOCAL.back() != pathSeparator[0]) _sDART_LOCAL += pathSeparator;
 	}
 	string tempDbPath = DartEnv::getCurrentSimulationOutputPath() + pathSeparator + "temp" + pathSeparator;
-	if ((!boost::filesystem::exists(tempDbPath)) && createIfNotExists) {
-		boost::filesystem::create_directory(tempDbPath);
+	if ((!std::filesystem::exists(tempDbPath)) && createIfNotExists) {
+		std::filesystem::create_directory(tempDbPath);
 	}
 	return tempDbPath;
 }
@@ -374,8 +374,8 @@ string DartEnv::getLocalTempDatabasePath(void) {
 		if(_sDART_LOCAL.back() != pathSeparator[0]) _sDART_LOCAL += pathSeparator;
 	}
 	string tempDbPath = _sDART_LOCAL + pathSeparator + "database" + pathSeparator + "temp" + pathSeparator;
-	if (!boost::filesystem::exists(tempDbPath)) {
-		boost::filesystem::create_directory(tempDbPath);
+	if (!std::filesystem::exists(tempDbPath)) {
+		std::filesystem::create_directory(tempDbPath);
 	}
 	return tempDbPath;
 }

@@ -30,7 +30,7 @@
 
 #include "../include/PhaseUtils.hpp"
 
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 std::string PhaseUtils::_outputFolder = "";
 
@@ -145,14 +145,14 @@ void PhaseUtils::destroySelfDestructDatabases(const OpticalPropertyParameters & 
 		// Check & destruct bottom first
 		if (currentDatabase->isSelfDestructBottomDatabase()) {
 			std::string completeNameDatabase = currentDatabase->getBottomDatabasePath() + currentDatabase->getBottomDatabaseName();
-			if (boost::filesystem::exists(completeNameDatabase)) {
-				boost::filesystem::remove(completeNameDatabase);
+			if (std::filesystem::exists(completeNameDatabase)) {
+				std::filesystem::remove(completeNameDatabase);
 			}
 		}
 		if (currentDatabase->isSelfDestructDatabase()) {
 			std::string completeNameDatabase = currentDatabase->getDatabasePath() + currentDatabase->getDatabaseName();
-			if (boost::filesystem::exists(completeNameDatabase)) {
-				boost::filesystem::remove(completeNameDatabase);
+			if (std::filesystem::exists(completeNameDatabase)) {
+				std::filesystem::remove(completeNameDatabase);
 			}
 		}
 	}

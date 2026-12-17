@@ -61,7 +61,7 @@ void writeScopeRadianceFile(PhaseGeneralParametersDTO & genDTO,
     }
 
     createDirectory(outputFolder);
-    boost::filesystem::path outputPath(outputFolder);
+    std::filesystem::path outputPath(outputFolder);
     std::ofstream outflux((outputPath / outputFileName).string().c_str(), std::ios::binary | std::ios::out);
 
     const double precision = 0.001;
@@ -197,7 +197,7 @@ void writeScopeRadianceFile(PhaseGeneralParametersDTO & genDTO,
     }
 
     createDirectory(outputFolder);
-    boost::filesystem::path outputPath(outputFolder);
+    std::filesystem::path outputPath(outputFolder);
     std::ofstream outflux((outputPath / outputFileName).string().c_str(), std::ios::binary | std::ios::out);
     outflux.write((const char *)interleavedFlatMatrix.data(), sizeof(float) * interleavedFlatMatrix.size());
     outflux.close();
@@ -225,7 +225,7 @@ std::string getOrCreateScopeTexture(PhaseGeneralParametersDTO & genDTO,
         unsigned int nbLayersActual;
         std::vector<float> thetas, phis;
 
-        boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
+        std::filesystem::path outputDir = std::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
         if (outputDir.empty()) {
             throw std::runtime_error("Output directory path is empty");
         }
@@ -274,7 +274,7 @@ std::string getOrCreateScopeTexture(PhaseGeneralParametersDTO & genDTO,
         unsigned int nbLayersActual;
         std::vector<float> thetas, phis;
 
-        boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
+        std::filesystem::path outputDir = std::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
         if (outputDir.empty()) {
             throw std::runtime_error("Output directory path is empty");
         }
@@ -319,7 +319,7 @@ void writeRadianceFile(PhaseGeneralParametersDTO & genDTO,
     }
 
     createDirectory(outputFolder);
-    boost::filesystem::path outputPath(outputFolder);
+    std::filesystem::path outputPath(outputFolder);
     std::ofstream outflux((outputPath / outputFileName).string().c_str(), std::ios::binary | std::ios::out);
 
     const double precision = 0.001;
@@ -362,7 +362,7 @@ void writeRadianceFile(PhaseGeneralParametersDTO & genDTO, const std::string & t
     }
     // Ensure output directory exists
 	createDirectory(outputFolder);
-	boost::filesystem::path outputPath(outputFolder);
+	std::filesystem::path outputPath(outputFolder);
 	std::ofstream outflux((outputPath / outputFileName).string().c_str(), std::ios::binary | std::ios::out);
 	const double precision = 0.001;
 	const unsigned int maxIter = 1000;
@@ -431,7 +431,7 @@ void writeRadianceFile(PhaseGeneralParametersDTO & genDTO, const vector<std::str
 
 	// Ensure output directory exists
 	createDirectory(outputFolder);
-    boost::filesystem::path outputPath(outputFolder);
+    std::filesystem::path outputPath(outputFolder);
 	std::ofstream outflux((outputPath / outputFileName).string().c_str(), std::ios::binary | std::ios::out);
 	outflux.write((const char *)interleavedFlatMatrix.data(), sizeof(float) * interleavedFlatMatrix.size());
 	outflux.close();
@@ -463,7 +463,7 @@ void writeRadianceFile(PhaseGeneralParametersDTO & genDTO, const vector<std::str
 
 	// Ensure output directory exists
 	createDirectory(outputFolder);
-    boost::filesystem::path outputPath(outputFolder);
+    std::filesystem::path outputPath(outputFolder);
 	std::ofstream outflux((outputPath / outputFileName).string().c_str(), std::ios::binary | std::ios::out);
 	outflux.write((const char *)interleavedFlatMatrix.data(), sizeof(float) * interleavedFlatMatrix.size());
 	outflux.close();
@@ -741,7 +741,7 @@ std::string getOrCreateMatrixTexture(	PhaseGeneralParametersDTO & genDTO,
 
 		createMatrixTexture(genDTO, textureKeyRoot, dimensions, positioning, borderManagement);
 
-		boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
+		std::filesystem::path outputDir = std::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
 		std::string outputTextureFile = (outputDir / (textureName + ".bin")).string();
 
 		writeRadianceFile(genDTO, temperatureFile, dimensions.voxelNumber, outputDir.string(), textureName + ".bin");
@@ -769,7 +769,7 @@ std::string getOrCreateMatrixTexture(	PhaseGeneralParametersDTO & genDTO,
 
 		createMatrixTexture(genDTO, textureKeyRoot, dimensions, positioning, borderManagement);
 
-		boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
+		std::filesystem::path outputDir = std::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
 		std::string outputTextureFile = (outputDir / (textureName + ".bin")).string();
 		writeRadianceFile(genDTO, radianceFiles, dimensions.voxelNumber, outputDir.string(), textureName + ".bin");
 		genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + "file", outputTextureFile);
@@ -814,7 +814,7 @@ std::string getOrCreatePerTriangleTexture(	PhaseGeneralParametersDTO & genDTO,
 		std::string textureKeyRoot = "scene.textures." + textureName + ".";
 
 		genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + "type", "pertriangle");
-		boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
+		std::filesystem::path outputDir = std::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
         if (outputDir.empty()) {
             throw std::runtime_error("Output directory path is empty");
         }
@@ -842,7 +842,7 @@ std::string getOrCreatePerTriangleTexture(	PhaseGeneralParametersDTO & genDTO,
 		std::string textureKeyRoot = "scene.textures." + textureName + ".";
 
 		genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + "type", "pertriangle");
-		boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
+		std::filesystem::path outputDir = std::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
         if (outputDir.empty()) {
             throw std::runtime_error("Output directory path is empty");
         }
