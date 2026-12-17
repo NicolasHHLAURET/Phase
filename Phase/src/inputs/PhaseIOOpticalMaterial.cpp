@@ -12,6 +12,7 @@
 #include <iostream>
 #include <set>
 #include <map>
+#include <climits>
 
 void PhaseDAO::parseOpticalMaterials(PhaseGeneralParametersDTO & genDTO) {
 	if (DartSAParameters::getNbOf("Materials.Surfaces") > 0)
