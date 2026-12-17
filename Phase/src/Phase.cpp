@@ -361,7 +361,7 @@ void reorganiseLightsId(PhaseGeneralParametersDTO & genDTO,
 	std::unordered_set<std::string> lightNames;
 	std::string elementName;
 	for (const auto & keyValue : luxCoreLightProperties.getPropertyList()) {
-		if (boost::starts_with(keyValue.first, lightRootKey)) {
+		if (keyValue.first.starts_with(lightRootKey)) {
 			elementName = keyValue.first.substr(lightRootKey.size(), keyValue.first.size() - lightRootKey.size());
 			lightNames.emplace(elementName.substr(0, elementName.find(".")));
 		}
@@ -392,10 +392,10 @@ void reorganiseLightsId(PhaseGeneralParametersDTO & genDTO,
 		bool remove = true;
 		while (iterator != endIterator) {
 			remove = false;
-			if (boost::starts_with(iterator->first, lightRootKey)) {
+			if (iterator->first.starts_with(lightRootKey)) {
 				elementName = iterator->first.substr(lightRootKey.length());
 				for (const auto & name : phasePreviousLightNames) {
-					if (boost::starts_with(elementName, name + ".")) {
+					if (elementName.starts_with(name + ".")) {
 						remove = true;
 						break;
 					}
@@ -659,8 +659,8 @@ void writePhasePropertiesSpectralIrradiance(ofstream & outCoeffSpecProperties,
 						genDTO.sunRadius = genDTO.sunRadius * 81000 / genDTO.sunDistance;
 						genDTO.sunDistance = 81000;
 					}
-					genDTO.luxCoreRenderSceneProperties.ajouterCle("scene.lights.sunlight.radius", boost::lexical_cast<std::string>(genDTO.sunRadius));
-					genDTO.luxCoreRenderSceneProperties.ajouterCle("scene.lights.sunlight.meanDistance", boost::lexical_cast<std::string>(genDTO.sunDistance));
+					genDTO.luxCoreRenderSceneProperties.ajouterCle("scene.lights.sunlight.radius", dartToString(genDTO.sunRadius));
+					genDTO.luxCoreRenderSceneProperties.ajouterCle("scene.lights.sunlight.meanDistance", dartToString(genDTO.sunDistance));
 				} else {
 					genDTO.luxCoreRenderSceneProperties.ajouterCle("scene.lights.sunlight.type", "sharpdistant");
 				}
@@ -776,8 +776,8 @@ void writePhasePropertiesSpectralIrradiance(ofstream & outCoeffSpecProperties,
 							genDTO.sunRadius = genDTO.sunRadius * 81000 / genDTO.sunDistance;
 							genDTO.sunDistance = 81000;
 						}
-						genDTO.luxCoreRenderSceneProperties.ajouterCle("scene.lights.sunlight.radius", boost::lexical_cast<std::string>(genDTO.sunRadius));
-						genDTO.luxCoreRenderSceneProperties.ajouterCle("scene.lights.sunlight.meanDistance", boost::lexical_cast<std::string>(genDTO.sunDistance));
+						genDTO.luxCoreRenderSceneProperties.ajouterCle("scene.lights.sunlight.radius", dartToString(genDTO.sunRadius));
+						genDTO.luxCoreRenderSceneProperties.ajouterCle("scene.lights.sunlight.meanDistance", dartToString(genDTO.sunDistance));
 					} else {
 						genDTO.luxCoreRenderSceneProperties.ajouterCle("scene.lights.sunlight.type", "sharpdistant");
 					}
@@ -1254,7 +1254,7 @@ void processSurfaceMaterials(	PhaseGeneralParametersDTO & genDTO,
 void prepareProspect(PhaseGeneralParametersDTO & genDTO) {
 	ostringstream prospectPreparationFile;
 	boost::uuids::uuid filePreparationUuid = boost::uuids::random_generator()();
-	prospectPreparationFile << DartEnv::getOutputTempDatabasePath(true) << boost::lexical_cast<std::string>(filePreparationUuid) + ".csv";
+	prospectPreparationFile << DartEnv::getOutputTempDatabasePath(true) << dartToString(filePreparationUuid) + ".csv";
 
 	unsigned int prospectCount = 0;
 
@@ -1270,7 +1270,7 @@ void prepareProspect(PhaseGeneralParametersDTO & genDTO) {
 
 				// Generate an unique name for the database name (Unique for multithreading / will be deleted after)
 				boost::uuids::uuid databaseUuid = boost::uuids::random_generator()();
-				databaseName = boost::lexical_cast<std::string>(databaseUuid) + ".db";
+				databaseName = dartToString(databaseUuid) + ".db";
 
 				lambertianMat.lambertian->databaseName = databaseName;
 				lambertianMat.lambertian->modelName = "model";
@@ -1293,7 +1293,7 @@ void prepareProspect(PhaseGeneralParametersDTO & genDTO) {
 
 				// Generate an unique name for the database name (Unique for multithreading / will be deleted after)
 				boost::uuids::uuid databaseUuid = boost::uuids::random_generator()();
-				databaseName = boost::lexical_cast<std::string>(databaseUuid) + ".db";
+				databaseName = dartToString(databaseUuid) + ".db";
 
 				// Save the path to the future generated database in the model itself
 				foliarModel->databaseName = databaseName;
@@ -1662,7 +1662,7 @@ void writeAtmosphereNcWithDatabase(	const phsdata::Atmosphere& atmosphere,
 void writeSecondarySourcesOfLight(PhaseGeneralParametersDTO & genDTO, ofstream & outCoeffSpecProperties, const LightsContainer & lightsContainer) {
 	for (unsigned int lightIndex = 0; lightIndex < lightsContainer.getNbLights(); ++lightIndex) {
 		const Light & currentLight = lightsContainer.getLight(lightIndex);
-		std::string currentLightKeyRoot = "scene.lights.sl" + boost::lexical_cast<std::string>(lightIndex) + ".";
+		std::string currentLightKeyRoot = "scene.lights.sl" + dartToString(lightIndex) + ".";
 		unsigned int lightTypeId = globalReferences::OTHER_LIGHT;
 		std::string lightName = "OtherLight";
 		if (lightIndex < genDTO._sources.secondaryIlluminationSources.size()) {
@@ -1678,15 +1678,15 @@ void writeSecondarySourcesOfLight(PhaseGeneralParametersDTO & genDTO, ofstream &
 		if (currentLight.getClass() == Light::UNIDIRECTIONAL) {
 			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "type", "sharpdistant");
 			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "generator", "phase");
-			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "direction", boost::lexical_cast<std::string>(currentLight.getDirection().getDirectionCartesienne().getX()) + " " + boost::lexical_cast<std::string>(currentLight.getDirection().getDirectionCartesienne().getY()) + " " + boost::lexical_cast<std::string>(currentLight.getDirection().getDirectionCartesienne().getZ()));
+			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "direction", dartToString(currentLight.getDirection().getDirectionCartesienne().getX()) + " " + dartToString(currentLight.getDirection().getDirectionCartesienne().getY()) + " " + dartToString(currentLight.getDirection().getDirectionCartesienne().getZ()));
 		} else if (currentLight.getClass() == Light::SPHERE) {
 			const LightSphere & currentLightSphere = static_cast<const LightSphere &>(currentLight);
 			double groundLightDistance = currentLightSphere.getPosition().getDistanceToOrigin();
 			if (groundLightDistance < 81000) {
 				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "type", "sphere");
 				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "generator", "phase");
-				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "position", boost::lexical_cast<std::string>(currentLightSphere.getPosition().getX()) + " " + boost::lexical_cast<std::string>(currentLightSphere.getPosition().getY()) + " " + boost::lexical_cast<std::string>(currentLightSphere.getPosition().getZ()));
-				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "radius", boost::lexical_cast<std::string>(currentLightSphere.getRadius()));
+				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "position", dartToString(currentLightSphere.getPosition().getX()) + " " + dartToString(currentLightSphere.getPosition().getY()) + " " + dartToString(currentLightSphere.getPosition().getZ()));
+				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "radius", dartToString(currentLightSphere.getRadius()));
 				irradianceFactor = groundLightDistance * groundLightDistance * 4 * M_PI;
 			} else {
 				// Accuracy decreases as the light source is far away from the source, so we put it proportionally closer
@@ -1694,19 +1694,19 @@ void writeSecondarySourcesOfLight(PhaseGeneralParametersDTO & genDTO, ofstream &
 				direction.normaliserEgal();
 				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "type", "sun");
 				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "generator", "phase");
-				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "dir", boost::lexical_cast<std::string>(direction.getX()) + " " + boost::lexical_cast<std::string>(direction.getY()) + " " + boost::lexical_cast<std::string>(direction.getZ()));
-				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "radius", boost::lexical_cast<std::string>(currentLightSphere.getRadius() * 81000 / groundLightDistance));
-				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "meanDistance", boost::lexical_cast<std::string>(81000));
+				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "dir", dartToString(direction.getX()) + " " + dartToString(direction.getY()) + " " + dartToString(direction.getZ()));
+				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "radius", dartToString(currentLightSphere.getRadius() * 81000 / groundLightDistance));
+				genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "meanDistance", dartToString(81000));
 				groundLightDistance = 81000;
 			}
 		} else if (currentLight.getClass() == Light::SPOT) {
 			const SpotLight & currentSpotLight = static_cast<const SpotLight &>(currentLight);
 			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "type", "spot");
 			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "generator", "phase");
-			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "coneangle", boost::lexical_cast<std::string>(currentSpotLight.getOverture()));
+			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "coneangle", dartToString(currentSpotLight.getOverture()));
 			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "conedeltaangle", "0");
-			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "position", boost::lexical_cast<std::string>(currentSpotLight.getPosition().getX()) + " " + boost::lexical_cast<std::string>(currentSpotLight.getPosition().getY()) + " " + boost::lexical_cast<std::string>(currentSpotLight.getPosition().getZ()));
-			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "target", boost::lexical_cast<std::string>(currentSpotLight.getPosition().getX() + currentLight.getDirection().getDirectionCartesienne().getX() * 64.) + " " + boost::lexical_cast<std::string>(currentSpotLight.getPosition().getY() + currentLight.getDirection().getDirectionCartesienne().getY() * 64.) + " " + boost::lexical_cast<std::string>(currentSpotLight.getPosition().getZ() + currentLight.getDirection().getDirectionCartesienne().getZ() * 64.));
+			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "position", dartToString(currentSpotLight.getPosition().getX()) + " " + dartToString(currentSpotLight.getPosition().getY()) + " " + dartToString(currentSpotLight.getPosition().getZ()));
+			genDTO.luxCoreRenderSceneProperties.ajouterCle(currentLightKeyRoot + "target", dartToString(currentSpotLight.getPosition().getX() + currentLight.getDirection().getDirectionCartesienne().getX() * 64.) + " " + dartToString(currentSpotLight.getPosition().getY() + currentLight.getDirection().getDirectionCartesienne().getY() * 64.) + " " + dartToString(currentSpotLight.getPosition().getZ() + currentLight.getDirection().getDirectionCartesienne().getZ() * 64.));
 		}
 		std::ostringstream irradianceValuesStr;
 		irradianceValuesStr << setprecision(15);

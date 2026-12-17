@@ -45,7 +45,7 @@ bool PhaseDAO::readAndStoreDirections(PhaseGeneralParametersDTO & genDTO) {
 	const std::string dirSetFileTail = ".file";
 	const std::string dirSetIndexTail = ".index";
 	for (const auto & key_value: directionProperty.getPropertyList()) {
-		if (boost::algorithm::starts_with(key_value.first, dirSetHead) && boost::algorithm::ends_with(key_value.first, dirSetFileTail)) {
+		if (key_value.first.starts_with(dirSetHead) && key_value.first.ends_with(dirSetFileTail)) {
 			const std::string dirSetName = key_value.first.substr(dirSetHead.size(), key_value.first.size() - dirSetHead.size() - dirSetFileTail.size());
 			const unsigned int dirSetIndex = directionProperty.valeurProperties<unsigned int>(dirSetHead + dirSetName + dirSetIndexTail);
 			if (genDTO._directionSet.size() <= dirSetIndex)

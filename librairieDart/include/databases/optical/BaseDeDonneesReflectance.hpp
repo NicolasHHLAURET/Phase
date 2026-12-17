@@ -13,7 +13,6 @@
 #include <vector>
 #include <iostream>
 #include <iomanip>
-#include <boost/algorithm/string/predicate.hpp>
 #include <soci/soci.h>
 #include <soci/sqlite3/soci-sqlite3.h>
 #include "FichierProperties.hpp"

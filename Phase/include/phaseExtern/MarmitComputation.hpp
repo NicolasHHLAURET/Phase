@@ -8,7 +8,7 @@
 #ifndef INCLUDE_PHASEEXTERN_MARMITCOMPUTATION_HPP_
 #define INCLUDE_PHASEEXTERN_MARMITCOMPUTATION_HPP_
 
-#include <boost/algorithm/string/replace.hpp>
+#include "libDartEnv.h"
 using namespace std;
 
 class MarmitComputation {
@@ -40,7 +40,7 @@ public:
 
 	int runMarmitOutputFileGeneration() {
 		ostringstream fileName;
-		fileName << boost::replace_all_copy(boost::replace_all_copy(_modelName, " ", "_"), "::", "_");
+		fileName << dartReplaceAllCopy(dartReplaceAllCopy(_modelName, " ", "_"), "::", "_");
 		fileName << "_SMC_" << _smc;
 		fileName << "_Delta_" << _delta;
 		fileName << "_" << ".txt";

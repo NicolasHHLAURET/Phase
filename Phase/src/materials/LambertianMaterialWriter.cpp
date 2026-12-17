@@ -73,7 +73,7 @@ bool LambertianMaterialWriter::prepareDatabase(	const phsdata::LambertianMulti &
         }
     } else if (lm.marmit.has_value()) {
         // Generate a unique database name (unique for multithreading / will be deleted after)
-        databaseName = boost::lexical_cast<std::string>(boost::uuids::random_generator()()) + ".db";
+        databaseName = dartToString(boost::uuids::random_generator()()) + ".db";
 
         MarmitComputation marmit(lm.marmit->smc, lm.marmit->d, lm.marmit->marmitModel, databaseName);
         if (!marmit.runMarmitDatabaseGeneration()) {

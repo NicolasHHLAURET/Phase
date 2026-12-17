@@ -72,10 +72,10 @@ bool DartDatabaseManager::connectDatabase() {
 								<< endl;
 					}
 					break;
-				} else if (boost::ends_with(se.what(), CONNEXION_ERREUR_VERROU)) {
+				} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
 					++nbEssai;
 					boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
-				} else if (boost::ends_with(se.what(), "Cannot open already connected session.")) {
+				} else if (std::string(se.what()).ends_with("Cannot open already connected session.")) {
 					_currentSession.close();
 					++nbEssai;
 					boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
@@ -129,7 +129,7 @@ bool DartDatabaseManager::executePragmaInfo(	const string & tableName,
 								<< endl;
 					}
 					break;
-				} else if (boost::ends_with(se.what(), CONNEXION_ERREUR_VERROU)) {
+				} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
 					boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
 				} else {
 					if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {

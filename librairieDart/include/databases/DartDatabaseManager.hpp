@@ -13,7 +13,6 @@
 #include <stdio.h>
 
 #include <boost/thread.hpp>
-#include <boost/algorithm/string/predicate.hpp>
 
 #include <soci/soci.h>
 #include <soci/sqlite3/soci-sqlite3.h>
@@ -70,7 +69,7 @@ public:
 									<< ") is locked and phase can not read in, try reducing the number of parallel threads" << endl;
 						}
 						break;
-					} else if (boost::ends_with(se.what(), CONNEXION_ERREUR_VERROU)) {
+					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
 						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
@@ -119,7 +118,7 @@ public:
 									<< ") is locked and phase can not read in, try to reducing number of parrallel threads" << endl;
 						}
 						break;
-					} else if (boost::ends_with(se.what(), CONNEXION_ERREUR_VERROU)) {
+					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
 						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
@@ -173,7 +172,7 @@ public:
 									<< ") is locked and phase can not read in, try to reducing number of parrallel threads" << endl;
 						}
 						break;
-					} else if (boost::ends_with(se.what(), CONNEXION_ERREUR_VERROU)) {
+					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
 						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
@@ -227,7 +226,7 @@ public:
 									<< ") is locked and phase can not read in, try to reducing number of parrallel threads" << endl;
 						}
 						break;
-					} else if (boost::ends_with(se.what(), CONNEXION_ERREUR_VERROU)) {
+					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
 						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
@@ -289,7 +288,7 @@ public:
 									<< ") is locked and phase can not read in, try to reducing number of parrallel threads" << endl;
 						}
 						break;
-					} else if (boost::ends_with(se.what(), CONNEXION_ERREUR_VERROU)) {
+					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
 						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
@@ -367,7 +366,7 @@ public:
 									<< ") is locked and phase can not read in, try to reducing number of parrallel threads" << endl;
 						}
 						break;
-					} else if (boost::ends_with(se.what(), CONNEXION_ERREUR_VERROU)) {
+					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
 						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
@@ -430,7 +429,7 @@ public:
 									<< ") is locked and phase can not read in, try to reducing number of parrallel threads" << endl;
 						}
 						break;
-					} else if (boost::ends_with(se.what(), CONNEXION_ERREUR_VERROU)) {
+					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
 						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {
@@ -494,7 +493,7 @@ public:
 									<< ") is locked and phase can not read in, try to reducing number of parrallel threads" << endl;
 						}
 						break;
-					} else if (boost::ends_with(se.what(), CONNEXION_ERREUR_VERROU)) {
+					} else if (std::string(se.what()).ends_with(CONNEXION_ERREUR_VERROU)) {
 						boost::this_thread::sleep(boost::posix_time::milliseconds(CONNEXION_ATTENTE));
 					} else {
 						if (_nbDisplayedWarningMessages < MAX_WARNING_MESSAGE) {

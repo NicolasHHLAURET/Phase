@@ -40,7 +40,7 @@ void FluorescenceService::computeMatrices(	FluorescenceResults & fluorescenceRes
 	const double scriptCm = fluorescence.useCombinedYields ? (prospectParams.useCm ? 0 : prospectParams.cm) : (prospectParams.useCm ? prospectParams.cbc + prospectParams.cp : prospectParams.cm);
 
 	TmpDirectoryGuard tmpDirGuard;
-	tmpDirGuard.path = DartEnv::getCurrentSimulationOutputPath() + "fluspectTMP" + boost::lexical_cast<std::string>(boost::uuids::random_generator()()) + pathSeparator;
+	tmpDirGuard.path = DartEnv::getCurrentSimulationOutputPath() + "fluspectTMP" + dartToString(boost::uuids::random_generator()()) + pathSeparator;
 	createOutputDirectory(tmpDirGuard.path);
 
 	std::ostringstream commandLineRoot;
@@ -54,9 +54,9 @@ void FluorescenceService::computeMatrices(	FluorescenceResults & fluorescenceRes
 
 	// Suffix appended after the yields: combined mode ignores PSII; separated mode passes both.
 	const std::string yieldArgsSuffix =
-			fluorescence.useCombinedYields ? (boost::lexical_cast<std::string>(prospectParams.v2z) + " " + boost::lexical_cast<std::string>(prospectParams.anthocyanin) + " "
-					+ boost::lexical_cast<std::string>(prospectParams.cbc) + " " + boost::lexical_cast<std::string>(prospectParams.cp)) : (boost::lexical_cast<std::string>(prospectParams.v2z) + " "
-					+ boost::lexical_cast<std::string>(prospectParams.anthocyanin));
+			fluorescence.useCombinedYields ? (dartToString(prospectParams.v2z) + " " + dartToString(prospectParams.anthocyanin) + " "
+					+ dartToString(prospectParams.cbc) + " " + dartToString(prospectParams.cp)) : (dartToString(prospectParams.v2z) + " "
+					+ dartToString(prospectParams.anthocyanin));
 
 	const unsigned int wlEMin = 400, wlEMax = 750, wlFMin = 640, wlFMax = 850;
 	FluspectMatrices fluspectMatrices(wlEMax - wlEMin + 1, wlFMax - wlFMin + 1);

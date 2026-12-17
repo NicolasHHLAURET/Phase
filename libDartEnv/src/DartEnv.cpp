@@ -27,9 +27,6 @@
 
 #include "../include/DartEnv.h"
 
-#if defined(WIN64) or defined(_WIN64) or defined(_WIN32)
-	#include <boost/algorithm/string/replace.hpp>
-#endif
 
 using namespace std;
 
@@ -136,8 +133,8 @@ void DartEnv::initDARTVersion() {
 
 string DartEnv::cleanPath(const string &path) {
 	string p = path;
-	boost::replace_all(p, "\\", "/");
-	boost::replace_all(p, "/:", ":");
+	dartReplaceAll(p, "\\", "/");
+	dartReplaceAll(p, "/:", ":");
 	return p;
 }
 
@@ -153,7 +150,7 @@ string DartEnv::getFilePathForEdit(	const string &relativePath,
 	string localPath = DartEnv::getCurrentSimulationPath() + relativePath + pathSeparator + fileName;
 	string searchPath = getFilePath(relativePath, fileName);
 #if defined(WIN64) or defined(_WIN64) or defined(_WIN32)
-	boost::replace_all(searchPath, "\\", "/"); // Note: localPath is already "\ free"
+	dartReplaceAll(searchPath, "\\", "/"); // Note: localPath is already "\ free"
 #endif
 
 	if (searchPath != "" && !boost::filesystem::equivalent(searchPath, localPath)) {
@@ -192,17 +189,17 @@ string DartEnv::getFilePath(const string &relativePath,
 #if defined(WIN64) or defined(_WIN64) or defined(_WIN32)
 	// 1st: we check is the filename is not in fact an absolute path
 	string fn(fileName);
-	boost::replace_all(fn, "\\", "/");
+	dartReplaceAll(fn, "\\", "/");
 	boost::filesystem::path pathToFile(fn);
 	if (boost::filesystem::exists(pathToFile)) {
 		fn = boost::filesystem::canonical(pathToFile).string();
-		boost::replace_all(fn, "\\", "/");
+		dartReplaceAll(fn, "\\", "/");
 		return fn;
 	}
 	string rp(relativePath);
-	boost::replace_all(rp, "\\", "/");
+	dartReplaceAll(rp, "\\", "/");
 	string directoryFile = getFileDirectory(rp, fn);
-	boost::replace_all(directoryFile, "\\", "/");
+	dartReplaceAll(directoryFile, "\\", "/");
 	return directoryFile != "" ? (directoryFile + fn) : "";
 #else
 	// 1st: we check is the filename is not in fact an absolute path
@@ -291,7 +288,7 @@ void DartEnv::loadMotherSimulations() {
 	// Il faut que le dossier simulations soit dans l'arborescence
 	if (localDirectory.find(pathSeparator + "simulations" + pathSeparator) != string::npos) {
 		vector<string> tokens;
-		boost::split(tokens, localDirectory, boost::is_any_of(pathSeparator));
+		tokens = dartSplit(localDirectory, pathSeparator);
 		// On parcours l'arborescence à l'envers
 		vector<string>::const_reverse_iterator itrTokens, itrEndTokens = tokens.rend();
 		for (itrTokens = ++tokens.rbegin(); itrTokens != itrEndTokens; itrTokens++) {
@@ -314,7 +311,7 @@ void DartEnv::initCurrentSimulationPathFromSimulationName(string simulationName)
 	// TODO : si le chemin commencer par simulationsRootDirectory, il faut faire la procédure inverse
 	_sCurrentSimulationName = simulationName;
 #if defined(WIN64) or defined(_WIN64) or defined(_WIN32)
-	boost::replace_all(_sCurrentSimulationName, "\\", "/");
+	dartReplaceAll(_sCurrentSimulationName, "\\", "/");
 #endif
 	_sCurrentSimulationPath = getSimulationsRootDirectory() + _sCurrentSimulationName + pathSeparator;
 	_sCurrentSimulationUserInputPath = _sCurrentSimulationPath + _vsInputPathName + pathSeparator;
@@ -429,7 +426,7 @@ string DartEnv::cleanSimulationPath(const string & currentSimulationName) {
 
 	string simulationName = "";
 
-	if (boost::starts_with(currentSimulationName, string(".") + pathSeparator)) {
+	if (currentSimulationName.starts_with(string(".") + pathSeparator)) {
 		simulationName = currentSimulationName.substr(2);
 	} else {
 		simulationName = currentSimulationName;
@@ -458,10 +455,10 @@ string DartEnv::cleanSimulationName(const string & currentSimulationName) {
 		return "";
 	}
 	string simulationName = cleanSimulationPath(currentSimulationName);
-	if (boost::starts_with(simulationName, pathSeparator)) {
+	if (simulationName.starts_with(pathSeparator)) {
 		simulationName = simulationName.substr(1);
 	}
-	if (boost::starts_with(simulationName, string(".") + pathSeparator)) {
+	if (simulationName.starts_with(string(".") + pathSeparator)) {
 		simulationName = simulationName.substr(2);
 	}
 	return simulationName;
@@ -484,7 +481,7 @@ string DartEnv::cleanSequenceName(const string & currentSimulationName) {
 
 	// ([^DELIMITEUR]+)(_[0-9]+)?$   <--- serait bien cool mais ... pas de regex en C++ :/ a moins de compiler le module boost adequat, mais vu la taille de la methode ce serait se compliquer la vie
 
-	if (boost::ends_with(sequenceName, pathSeparator)) {
+	if (sequenceName.ends_with(pathSeparator)) {
 		sequenceName = sequenceName.substr(0, sequenceName.size() - 1);
 	}
 

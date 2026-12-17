@@ -12,7 +12,6 @@
 #include <limits>
 #include <numeric>
 
-#include <boost/lexical_cast.hpp>
 
 #include "Phase.hpp"
 #include "PhaseDAO.hpp"
@@ -256,7 +255,7 @@ void VegetationMaterialWriter::readBioClimaticFile(	string bcFilePath,
 													vector<vector<vector<double> > > & bioClimaticProfileEta) {
 	bioClimaticThetaValues.clear();
 	bioClimaticPhiValues.clear();
-	bool binary = boost::algorithm::ends_with(bcFilePath, ".bin");
+	bool binary = bcFilePath.ends_with(".bin");
 	ifstream bcStream;
 	if (binary) {
 		bcStream.open(bcFilePath.c_str(), ifstream::in | ifstream::binary);
@@ -680,7 +679,7 @@ bool VegetationMaterialWriter::treat(	const phsdata::UnderstoryMulti & understor
 				useOpticalFactorMatrix = mfl.factors[sbi]->useOpticalFactorMatrix && mfl.factors[sbi]->opticalFactorMatrix.has_value();
 		}
 		if (useOpticalFactorMatrix) {
-			opticalFactorsTextureName = "v" + boost::lexical_cast < std::string > (foliarIndice) + "OF";
+			opticalFactorsTextureName = "v" + dartToString(foliarIndice) + "OF";
 			const boost::filesystem::path outputDir = boost::filesystem::path(DartEnv::getCurrentSimulationOutputPath()) / PhaseUtils::getOutputFolder();
 			if (!outputDir.empty() && _opticalFactorsWriter.writeTexture(genDTO, opticalFactorsTextureName, mfl, outputDir.string()))
 				genDTO.luxCoreRenderSceneProperties.ajouterCle(keyRootScatObj.str() + "opticalFactors", opticalFactorsTextureName);

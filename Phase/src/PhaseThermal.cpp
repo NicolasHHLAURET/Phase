@@ -219,7 +219,7 @@ std::string getOrCreateScopeTexture(PhaseGeneralParametersDTO & genDTO,
 
     auto it = genDTO._fileNameToTextureMap.find(combinedFileNames);
     if (it == genDTO._fileNameToTextureMap.end()) {
-        std::string textureName = "scopeProfileTex_" + boost::lexical_cast<std::string>(genDTO._fileNameToTextureMap.size());
+        std::string textureName = "scopeProfileTex_" + dartToString(genDTO._fileNameToTextureMap.size());
         std::string textureKeyRoot = "scene.textures." + textureName;
 
         unsigned int nbLayersActual;
@@ -234,7 +234,7 @@ std::string getOrCreateScopeTexture(PhaseGeneralParametersDTO & genDTO,
         writeScopeRadianceFile(genDTO, nbLayersActual, thetas, phis, scopeRadianceFileNames, outputDir.string(), textureName + ".bin");
 
         genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + ".file", outputTextureFile);
-        genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + ".nbLayers", boost::lexical_cast<std::string>(nbLayersActual));
+        genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + ".nbLayers", dartToString(nbLayersActual));
         genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + ".type", "scopetemperature");
         genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + ".generator", "phase");
 
@@ -268,7 +268,7 @@ std::string getOrCreateScopeTexture(PhaseGeneralParametersDTO & genDTO,
 
     auto it = genDTO._fileNameToTextureMap.find(scopeFileName);
     if (it == genDTO._fileNameToTextureMap.end()) {
-        std::string textureName = "scopeProfileTex_" + boost::lexical_cast<std::string>(genDTO._fileNameToTextureMap.size());
+        std::string textureName = "scopeProfileTex_" + dartToString(genDTO._fileNameToTextureMap.size());
         std::string textureKeyRoot = "scene.textures." + textureName;
 
         unsigned int nbLayersActual;
@@ -283,7 +283,7 @@ std::string getOrCreateScopeTexture(PhaseGeneralParametersDTO & genDTO,
         writeScopeRadianceFile(genDTO, nbLayersActual, thetas, phis, scopeFileName, outputDir.string(), textureName + ".bin");
 
         genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + ".file", outputTextureFile);
-        genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + ".nbLayers", boost::lexical_cast<std::string>(nbLayersActual));
+        genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + ".nbLayers", dartToString(nbLayersActual));
         genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + ".type", "scopetemperature");
         genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + ".generator", "phase");
 
@@ -736,7 +736,7 @@ std::string getOrCreateMatrixTexture(	PhaseGeneralParametersDTO & genDTO,
 										const phsdata::BorderManagement & borderManagement) {
 	std::unordered_map<std::string, std::string>::const_iterator it = genDTO._fileNameToTextureMap.find(temperatureFile);
 	if (it == genDTO._fileNameToTextureMap.end()) {
-		std::string textureName = "radianceMatrix_" + boost::lexical_cast<std::string>(genDTO._fileNameToTextureMap.size());
+		std::string textureName = "radianceMatrix_" + dartToString(genDTO._fileNameToTextureMap.size());
 		std::string textureKeyRoot = "scene.textures." + textureName + ".";
 
 		createMatrixTexture(genDTO, textureKeyRoot, dimensions, positioning, borderManagement);
@@ -764,7 +764,7 @@ std::string getOrCreateMatrixTexture(	PhaseGeneralParametersDTO & genDTO,
 	}
 	std::unordered_map<std::string, std::string>::const_iterator it = genDTO._fileNameToTextureMap.find(combinedFileNames);
 	if (it == genDTO._fileNameToTextureMap.end()) {
-		std::string textureName = "radianceMatrix_" + boost::lexical_cast<std::string>(genDTO._fileNameToTextureMap.size());
+		std::string textureName = "radianceMatrix_" + dartToString(genDTO._fileNameToTextureMap.size());
 		std::string textureKeyRoot = "scene.textures." + textureName + ".";
 
 		createMatrixTexture(genDTO, textureKeyRoot, dimensions, positioning, borderManagement);
@@ -810,7 +810,7 @@ std::string getOrCreatePerTriangleTexture(	PhaseGeneralParametersDTO & genDTO,
 											const std::string & temperatureFile) {
 	std::unordered_map<std::string, std::string>::const_iterator it = genDTO._fileNameToTextureMap.find(temperatureFile);
 	if (it == genDTO._fileNameToTextureMap.end()) {
-		std::string textureName = "radianceMatrix_" + boost::lexical_cast<std::string>(genDTO._fileNameToTextureMap.size());
+		std::string textureName = "radianceMatrix_" + dartToString(genDTO._fileNameToTextureMap.size());
 		std::string textureKeyRoot = "scene.textures." + textureName + ".";
 
 		genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + "type", "pertriangle");
@@ -838,7 +838,7 @@ std::string getOrCreatePerTriangleTexture(	PhaseGeneralParametersDTO & genDTO,
 	}
 	std::unordered_map<std::string, std::string>::const_iterator it = genDTO._fileNameToTextureMap.find(combinedFileNames);
 	if (it == genDTO._fileNameToTextureMap.end()) {
-		std::string textureName = "radianceMatrix_" + boost::lexical_cast<std::string>(genDTO._fileNameToTextureMap.size());
+		std::string textureName = "radianceMatrix_" + dartToString(genDTO._fileNameToTextureMap.size());
 		std::string textureKeyRoot = "scene.textures." + textureName + ".";
 
 		genDTO.luxCoreRenderSceneProperties.ajouterCle(textureKeyRoot + "type", "pertriangle");

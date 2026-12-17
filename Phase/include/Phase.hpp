@@ -54,7 +54,6 @@
 #include "libDartEnv.h"
 #include "../../librairieDart/include/databases/optical/LireDatabase2D.hpp"
 
-#include <boost/algorithm/string/predicate.hpp>
 #include <soci/soci.h>
 #include <soci/sqlite3/soci-sqlite3.h>
 

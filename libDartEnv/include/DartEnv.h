@@ -34,13 +34,50 @@
 #include <stdlib.h>
 #include <vector>
 #include <stdio.h>
-#include <boost/algorithm/string/predicate.hpp>
-#include <boost/lexical_cast.hpp>
-
-#define lcs(VAL) 	boost::lexical_cast<std::string>(VAL)
+#include <sstream>
+#include <limits>
+#include <type_traits>
+#include <string_view>
 
 #include <boost/filesystem.hpp>
-#include <boost/algorithm/string.hpp>
+
+template<typename T> inline std::string dartToString(const T & value) {
+	std::ostringstream oss;
+	if constexpr (std::is_floating_point<T>::value)
+		oss.precision(std::numeric_limits<T>::max_digits10);
+	oss << value;
+	return oss.str();
+}
+
+inline void dartReplaceAll(std::string & s, const std::string & from, const std::string & to) {
+	if (from.empty())
+		return;
+	for (std::size_t pos = 0; (pos = s.find(from, pos)) != std::string::npos; pos += to.size())
+		s.replace(pos, from.size(), to);
+}
+
+inline std::string dartReplaceAllCopy(std::string s, const std::string & from, const std::string & to) {
+	dartReplaceAll(s, from, to);
+	return s;
+}
+
+inline std::vector<std::string> dartSplit(const std::string & s, const std::string & delimiters) {
+	std::vector<std::string> tokens;
+	std::string_view sv(s);
+	std::size_t pos = 0;
+	while (pos <= sv.size()) {
+		const std::size_t p = sv.find_first_of(delimiters, pos);
+		if (p == std::string_view::npos) {
+			tokens.push_back(std::string(sv.substr(pos)));
+			break;
+		}
+		tokens.push_back(std::string(sv.substr(pos, p - pos)));
+		pos = p + 1;
+	}
+	return tokens;
+}
+
+#define lcs(VAL) 	dartToString(VAL)
 
 #include "../../libDartBase/include/GeneralDef.hpp"
 

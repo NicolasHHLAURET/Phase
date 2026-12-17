@@ -9,7 +9,6 @@
 #ifndef INCLUDE_PHASEEXTERN_PROSPECTCOMPUTATION_HPP_
 #define INCLUDE_PHASEEXTERN_PROSPECTCOMPUTATION_HPP_
 
-#include <boost/algorithm/string/replace.hpp>
 
 #include "inputs/storage/opticalMaterials/lambertian/Lambertian.hpp"
 
