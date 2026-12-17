@@ -24,7 +24,7 @@
 #include <math.h>
 #include <stdio.h>
 
-#include "boost/date_time/gregorian/gregorian.hpp" //include all types plus i/o
+#include <chrono>
 // -----------------------------------------------------------------------------------------
 /*Calcul de la luminance du corps noir emise par les cellules (atmo ou terrestres) selon la loi de Planck comme une integrale sur la bande spectrale (divisee par la longueur de bande), ou bien selon la loi de Stephan.
  Constantes utilisees: Cplanck1, Cplanck2, SIGMA, DELTA_LAMBDA, M_PI.
@@ -444,23 +444,22 @@ void SolarAngle(/* Parametres de sortie */double & solarZenith,
 	 * Utilisation de la librairie date_time de Boost pour gerer la date JJ/MM/AA, avec les annees bissextiles, mois a 28,29,30,31 jours etc.	 *
 	 * [1 <= jours <= (29,30,31)]; [1 <= Mois <= 12]; [1400 <= Annee <= 10 000]
 	 */
-	using namespace boost::gregorian;
 	// On se place au 1er janvier de l'annee fournit en parametre (date qui existe toujours (tant que >= 1400...), et est insensible aux annees bissextiles et autres)
-	date dateRecadree(year, Jan, 1);
+	std::chrono::year_month_day dateRecadree(std::chrono::year(year), std::chrono::January, std::chrono::day(1));
 	// On traite les mois en premier, afin d'eviter les problemes de "snap-to-end-of-month"/"collage-a-la-fin-du-mois" :
 	// http://www.boost.org/doc/libs/1_45_0/doc/html/date_time/gregorian.html#snap_to_details
 	// On lui ajoute (ou retire si le nombre est negatif) le nombre de mois fournit en entree -1 (les mois vont de 1 a 12, et la date est deja a 1)
 	if (month - 1 > 0) { // Si le mois en entree est fevrier (2), on ajoutera 2-1=1 mois a partir de janvier : ce qui donnera bien fevrier.
-		dateRecadree += months(month - 1);
+		dateRecadree += std::chrono::months(month - 1);
 	} else if (month <= 0) { // 0 correspond a -1 mois par rapport a janvier, -1 a -2 mois etc. Il s'agit (tres certainement) du resultat d'un passage par le sequenceur.
-		dateRecadree -= months(1 - month);
+		dateRecadree -= std::chrono::months(1 - month);
 	}
 
 	// On ajoute (ou retire si le nombre est negatif) le nombre de jours recadres -1, (les jours vont de 1 a (potentiellement) 31, et la date est deja a 1)
 	if (joursRecadrees - 1 > 0) {
-		dateRecadree += days(joursRecadrees - 1);
+		dateRecadree += std::chrono::days(joursRecadrees - 1);
 	} else if (joursRecadrees <= 0) { // 0 correspond a -1 jour par rapport au 1er du mois, -1 a -2 jours etc. Il s'agit (tres certainement) du resultat d'un passage par le sequenceur.
-		dateRecadree -= days(1 - joursRecadrees);
+		dateRecadree -= std::chrono::days(1 - joursRecadrees);
 	}
 
 	/*
@@ -472,7 +471,7 @@ void SolarAngle(/* Parametres de sortie */double & solarZenith,
 	 * Le nombre de jours est compte a partir de midi, 24 novembre 4714 av. J.-C. (dans le calendrier Gregorien).
 	 */
 
-	long jdn = dateRecadree.julian_day();
+	long jdn = std::chrono::sys_days(dateRecadree).time_since_epoch().count() + 2440588;
 
 
 	// Calcul de l'heure solaire (fraction dans la journee), par rapport a midi (d'ou le -0,5)
@@ -594,27 +593,26 @@ int calculJourDeLAnnee(	int & year,
 	 * Utilisation de la librairie date_time de Boost pour gerer la date JJ/MM/AA, avec les annees bissextiles, mois a 28,29,30,31 jours etc.	 *
 	 * [1 <= jours <= (29,30,31)]; [1 <= Mois <= 12]; [1400 <= Annee <= 10 000]
 	 */
-	using namespace boost::gregorian;
 	// On se place au 1er janvier de l'annee fournit en parametre (date qui existe toujours (tant que >= 1400...), et est insensible aux annees bissextiles et autres)
-	date dateRecadree(year, Jan, 1);
+	std::chrono::year_month_day dateRecadree(std::chrono::year(year), std::chrono::January, std::chrono::day(1));
 	// On traite les mois en premier, afin d'eviter les problemes de "snap-to-end-of-month"/"collage-a-la-fin-du-mois" :
 	// http://www.boost.org/doc/libs/1_45_0/doc/html/date_time/gregorian.html#snap_to_details
 	// On lui ajoute (ou retire si le nombre est negatif) le nombre de mois fournit en entree -1 (les mois vont de 1 a 12, et la date est deja a 1)
 	if (month - 1 > 0) { // Si le mois en entree est fevrier (2), on ajoutera 2-1=1 mois a partir de janvier : ce qui donnera bien fevrier.
-		dateRecadree += months(month - 1);
+		dateRecadree += std::chrono::months(month - 1);
 	} else if (month <= 0) { // 0 correspond a -1 mois par rapport a janvier, -1 a -2 mois etc. Il s'agit (tres certainement) du resultat d'un passage par le sequenceur.
-		dateRecadree -= months(1 - month);
+		dateRecadree -= std::chrono::months(1 - month);
 	}
 
 	// On ajoute (ou retire si le nombre est negatif) le nombre de jours recadres -1, (les jours vont de 1 a (potentiellement) 31, et la date est deja a 1)
 	if (joursRecadrees - 1 > 0) {
-		dateRecadree += days(joursRecadrees - 1);
+		dateRecadree += std::chrono::days(joursRecadrees - 1);
 	} else if (joursRecadrees <= 0) { // 0 correspond a -1 jour par rapport au 1er du mois, -1 a -2 jours etc. Il s'agit (tres certainement) du resultat d'un passage par le sequenceur.
-		dateRecadree -= days(1 - joursRecadrees);
+		dateRecadree -= std::chrono::days(1 - joursRecadrees);
 	}
-	month = dateRecadree.month();
-	year = dateRecadree.year();
-	return dateRecadree.day_of_year();
+	month = static_cast<int>(dateRecadree.month());
+	year = static_cast<int>(dateRecadree.year());
+	return static_cast<int>(dateRecadree.day_of_year());
 }
 
 /**
