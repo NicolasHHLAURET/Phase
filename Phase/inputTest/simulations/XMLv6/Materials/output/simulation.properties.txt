@@ -1,0 +1,8 @@
+direction.dirset.Direction_set_1.file:ds0_Direction_set_1.csv
+direction.dirset.Direction_set_1.index:0
+direction.sun.useDate:0
+direction.dayOfTheYear:-1
+direction.sun.angles:155 316
+direction.penumbra.mode:1
+direction.penumbra.sunCenter:-45476733592.433 43916371145.1044 135575940418.185
+direction.penumbra.sunRadius:696342000

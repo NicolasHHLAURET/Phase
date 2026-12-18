@@ -3,11 +3,13 @@ This folder reproduces a typical DART simulation structure.
 the phase executable expects an environment variable 'DART_LOCAL' pointing
 to the folder containing this file
 
-The simulation WON'T properly run on the present struture:
-the SQL databases as well as the fluorescence scripts are missing.
- - Presently, this is only to compare the v5 and v6 XML structures
- - It can be used to make sure that phase.exe at least properly reads the XML,
-   before failing when accessing the SQL databases.
- - Some minimal SQL databases, based on extraction on the much larger
-   distributed ones, could be added later, as well as the python script,
-   to ensure that phase fully run
+To run a simulation, 2 environmment variables have to be set (see DartEnv::getHomePath() and DartEnv::getLocalHomePath(), in libDartEnv/src/DartEnv.cpp):
+Both DART_HOME and DART_LOCAL have to direct toward Phase/inputTest
+
+The program takes as argument "-path _simulationName_" (see main() in Phase/src/Phase.cpp)
+_simulationName_ is the relative folder path of a test simulation in the simulations folder.
+For example:
+phase.exe -path XMLv6/Materials
+will run the v6 Materials simulation
+
+v5 simulations are not designed to be run.

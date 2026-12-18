@@ -1,0 +1,2 @@
+amount_H2O_atm_cm	amount_H2O_g_per_cm2	density_H2O_atm_cm_per_km_0	density_H2O_atm_cm_per_km_1	temp_K_0	temp_K_1
+1762.3	1.41663987138	734.0	522.0	288.15	281.65
