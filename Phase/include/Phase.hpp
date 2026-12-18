@@ -64,8 +64,6 @@
 
 #include "../../librairieDart/include/GestOption.hpp"
 #include "../../librairieDart/include/mapping/PhaseKeyMappingGenerator.hpp"
-#include <boost/numeric/ublas/matrix.hpp>
-#include <boost/numeric/ublas/io.hpp>
 #include <filesystem>
 
 // Generation an unique id for databases

@@ -8,8 +8,6 @@
 #ifndef PHASESPECULARCOMPUTATION_HPP_
 #define PHASESPECULARCOMPUTATION_HPP_
 
-#include <boost/numeric/ublas/matrix.hpp>
-#include <boost/numeric/ublas/io.hpp>
 
 #include "database/model/SpecularDatabaseParameters.hpp"
 #include "database/model/SpecularFoliarDatabaseParameters.hpp"
@@ -19,6 +17,41 @@
 
 #include <memory>
 using namespace std;
+
+struct Matrix4 {
+	double m[4][4];
+	Matrix4() { clear(); }
+	double & operator()(unsigned int i, unsigned int j) { return m[i][j]; }
+	double operator()(unsigned int i, unsigned int j) const { return m[i][j]; }
+	unsigned int size1() const { return 4; }
+	unsigned int size2() const { return 4; }
+	void clear() { for (auto & row : m) for (double & v : row) v = 0.0; }
+};
+
+inline Matrix4 prod(const Matrix4 & a, const Matrix4 & b) {
+	Matrix4 r;
+	for (unsigned int i = 0; i < 4; i++)
+		for (unsigned int j = 0; j < 4; j++)
+			for (unsigned int k = 0; k < 4; k++)
+				r.m[i][j] += a.m[i][k] * b.m[k][j];
+	return r;
+}
+
+inline Matrix4 operator*(double s, const Matrix4 & a) {
+	Matrix4 r;
+	for (unsigned int i = 0; i < 4; i++)
+		for (unsigned int j = 0; j < 4; j++)
+			r.m[i][j] = s * a.m[i][j];
+	return r;
+}
+
+inline Matrix4 operator/(const Matrix4 & a, double s) {
+	Matrix4 r;
+	for (unsigned int i = 0; i < 4; i++)
+		for (unsigned int j = 0; j < 4; j++)
+			r.m[i][j] = a.m[i][j] / s;
+	return r;
+}
 
 /**
  * Fonctions de polarization & speculaire associees à phase.
@@ -99,7 +132,7 @@ public:
 		perpendicularFresnelCoefficient.resize(numberOfFresnelStep + 1);
 		std::vector<double> parallelFresnelCoefficient;
 		parallelFresnelCoefficient.resize(numberOfFresnelStep + 1);
-		boost::numeric::ublas::matrix<double> fresnelPolarizationMatrix(4, 4);
+		Matrix4 fresnelPolarizationMatrix(4, 4);
 		std::ostringstream val;
 		val << modelIndex;
 		std::string name;
@@ -242,7 +275,7 @@ public:
 		}
 	}
 
-	static void initializeMatrix(boost::numeric::ublas::matrix<double> & matrix) {
+	static void initializeMatrix(Matrix4 & matrix) {
 		for (unsigned int indexRow = 0; indexRow < matrix.size1(); indexRow++) {
 			for (unsigned int indexColumn = 0; indexColumn < matrix.size2(); indexColumn++) {
 				matrix(indexRow, indexColumn) = 0.0;
@@ -250,7 +283,7 @@ public:
 		}
 	}
 
-	static void correctMatrix(boost::numeric::ublas::matrix<double> & matrix) {
+	static void correctMatrix(Matrix4 & matrix) {
 		for (unsigned int indexRow = 0; indexRow < matrix.size1(); indexRow++) {
 			for (unsigned int indexColumn = 0; indexColumn < matrix.size2(); indexColumn++) {
 				if (fabs(matrix(indexRow, indexColumn)) <= EPSILON) {
@@ -261,7 +294,7 @@ public:
 	}
 
 	static void computePolarizationRotationMatrix(	const double & polarizationRotationAngle,
-													boost::numeric::ublas::matrix<double> & polarizationRotationMatrix) {
+													Matrix4 & polarizationRotationMatrix) {
 		initializeMatrix(polarizationRotationMatrix);
 
 		polarizationRotationMatrix(0, 0) = 1.0;
@@ -276,7 +309,7 @@ public:
 
 	static void computeReducedFresnelMatrix(const double & perpendicularFresnelCoefficient,
 											const double & parallelFresnelCoefficient,
-											boost::numeric::ublas::matrix<double> & reducedFresnelMatrix) {
+											Matrix4 & reducedFresnelMatrix) {
 		initializeMatrix(reducedFresnelMatrix);
 
 		reducedFresnelMatrix(0, 0) = 1.0;
@@ -291,7 +324,7 @@ public:
 		correctMatrix(reducedFresnelMatrix);
 	}
 
-	static void writeFresnelPolarizationMatrix(	boost::numeric::ublas::matrix<double> & fresnelPolarizationMatrix,
+	static void writeFresnelPolarizationMatrix(	Matrix4 & fresnelPolarizationMatrix,
 												fstream & ofstreamFresnelPolarizationMatrices) {
 		for (unsigned int indexRow = 0; indexRow < fresnelPolarizationMatrix.size1(); indexRow++) {
 			for (unsigned int indexColumn = 0; indexColumn < fresnelPolarizationMatrix.size2(); indexColumn++) {
@@ -300,7 +333,7 @@ public:
 		}
 	}
 
-	static void writeFresnelPolarizationMatrixNotBinary(boost::numeric::ublas::matrix<double> & fresnelPolarizationMatrix,
+	static void writeFresnelPolarizationMatrixNotBinary(Matrix4 & fresnelPolarizationMatrix,
 														fstream & ofstreamFresnelPolarizationMatrices) {
 		for (unsigned int indexRow = 0; indexRow < fresnelPolarizationMatrix.size1(); indexRow++) {
 			for (unsigned int indexColumn = 0; indexColumn < fresnelPolarizationMatrix.size2(); indexColumn++) {
@@ -380,8 +413,8 @@ public:
 	static void precomputeRotations(double & polarizationRotationAngle1,
 									double & polarizationRotationAngle2,
 									double & scatteringAngle,
-									boost::numeric::ublas::matrix<double> & polarizationRotationMatrix1,
-									boost::numeric::ublas::matrix<double> & polarizationRotationMatrix2,
+									Matrix4 & polarizationRotationMatrix1,
+									Matrix4 & polarizationRotationMatrix2,
 									const Vecteur<double> & directionIn,
 									const Vecteur<double> & directionOut) {
 
@@ -401,7 +434,7 @@ public:
 												const double & stepFresnelCoefficient,
 												const std::vector<DirectionCartesienne> & listDirections,
 												const DirectionCartesienne & sunDirection,
-												std::vector<std::vector<boost::numeric::ublas::matrix<double> > > & transferFoliarPolarizationMatrixPerDirection) {
+												std::vector<std::vector<Matrix4 > > & transferFoliarPolarizationMatrixPerDirection) {
 		double scatteringAngle;
 		double phaseAngle;
 		double polarizationRotationAngle1;
@@ -411,10 +444,10 @@ public:
 		double roughnessParameter;
 		double roughnessParameterIndex;
 		double solidAngleSum;
-		boost::numeric::ublas::matrix<double> polarizationRotationMatrix1(4, 4);
-		boost::numeric::ublas::matrix<double> polarizationRotationMatrix2(4, 4);
-		boost::numeric::ublas::matrix<double> reducedFresnelMatrix(4, 4);
-		boost::numeric::ublas::matrix<double> matrixProduct(4, 4);
+		Matrix4 polarizationRotationMatrix1(4, 4);
+		Matrix4 polarizationRotationMatrix2(4, 4);
+		Matrix4 reducedFresnelMatrix(4, 4);
+		Matrix4 matrixProduct(4, 4);
 		DirectionCartesienne specularFoliarDirection;
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
@@ -430,7 +463,7 @@ public:
 					computeReducedFresnelMatrix(interpolateValue(perpendicularFresnelCoefficient, phaseAngle, stepFresnelCoefficient),
 						interpolateValue(parallelFresnelCoefficient, phaseAngle, stepFresnelCoefficient), reducedFresnelMatrix);
 					computeSpecularFoliarDirection(inDir, listDirections[directionOut], specularFoliarDirection);
-					matrixProduct = boost::numeric::ublas::prod(reducedFresnelMatrix, polarizationRotationMatrix1);
+					matrixProduct = prod(reducedFresnelMatrix, polarizationRotationMatrix1);
 					cosPSIfs = inDir.getDirectionCartesienne().scalaire(specularFoliarDirection.getDirectionCartesienne());
 					if (fabs(cosPSIfs - 1.0) <= EPSILON) {
 						PSIfs = 0.0;
@@ -451,7 +484,7 @@ public:
 									* PhaseUtils::computeRoughness(PSIfs, roughnessParameter, roughnessParameterIndex) * 0.5
 									* (interpolateValue(perpendicularFresnelCoefficient, phaseAngle, stepFresnelCoefficient)
 											+ interpolateValue(parallelFresnelCoefficient, phaseAngle, stepFresnelCoefficient))
-									* boost::numeric::ublas::prod(polarizationRotationMatrix2, matrixProduct) / functionG[directionIn];
+									* prod(polarizationRotationMatrix2, matrixProduct) / functionG[directionIn];
 						} else {
 							transferFoliarPolarizationMatrixPerDirection[directionIn][directionOut] = fabs(cosPSIfs)
 									* interpolateValue(leafAngularDistribution,
@@ -461,7 +494,7 @@ public:
 									* PhaseUtils::computeRoughness(PSIfs, roughnessParameter, roughnessParameterIndex) * 0.5
 									* (interpolateValue(perpendicularFresnelCoefficient, phaseAngle, stepFresnelCoefficient)
 											+ interpolateValue(parallelFresnelCoefficient, phaseAngle, stepFresnelCoefficient))
-									* boost::numeric::ublas::prod(polarizationRotationMatrix2, matrixProduct) / functionG[directionIn];
+									* prod(polarizationRotationMatrix2, matrixProduct) / functionG[directionIn];
 						}
 					} else {
 						transferFoliarPolarizationMatrixPerDirection[directionIn][directionOut] = fabs(cosPSIfs)
@@ -471,7 +504,7 @@ public:
 								* specularFoliarDirection.getSolidAngle() * PhaseUtils::computeRoughness(PSIfs, roughnessParameter, roughnessParameterIndex) * 0.5
 								* (interpolateValue(perpendicularFresnelCoefficient, phaseAngle, stepFresnelCoefficient)
 										+ interpolateValue(parallelFresnelCoefficient, phaseAngle, stepFresnelCoefficient))
-								* boost::numeric::ublas::prod(polarizationRotationMatrix2, matrixProduct) / functionG[directionIn];
+								* prod(polarizationRotationMatrix2, matrixProduct) / functionG[directionIn];
 					}
 				}
 			}
@@ -479,7 +512,7 @@ public:
 	}
 
 	static void computeReducedRayleighMatrix(	const double & scatteringAngle,
-												boost::numeric::ublas::matrix<double> & reducedRayleighMatrix) {
+												Matrix4 & reducedRayleighMatrix) {
 		initializeMatrix(reducedRayleighMatrix);
 
 		reducedRayleighMatrix(0, 0) = 1.0;
@@ -496,14 +529,14 @@ public:
 	static void computeRayleighPolarizationMatrixAtmosphere(const std::vector<DirectionCartesienne> & listDirections,
 															const DirectionCartesienne & sunDirection,
 															const unsigned int & spectralBandIndex,
-															std::vector<std::vector<boost::numeric::ublas::matrix<double> > > & transferRayleighPolarizationMatrix) {
+															std::vector<std::vector<Matrix4 > > & transferRayleighPolarizationMatrix) {
 		double scatteringAngle;
 		double polarizationRotationAngle1;
 		double polarizationRotationAngle2;
-		boost::numeric::ublas::matrix<double> polarizationRotationMatrix1(4, 4);
-		boost::numeric::ublas::matrix<double> polarizationRotationMatrix2(4, 4);
-		boost::numeric::ublas::matrix<double> reducedRayleighMatrix(4, 4);
-		boost::numeric::ublas::matrix<double> matrixProduct(4, 4);
+		Matrix4 polarizationRotationMatrix1(4, 4);
+		Matrix4 polarizationRotationMatrix2(4, 4);
+		Matrix4 reducedRayleighMatrix(4, 4);
+		Matrix4 matrixProduct(4, 4);
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
 			const DirectionCartesienne & inDir = directionIn == listDirections.size() ? sunDirection: listDirections[directionIn];
@@ -513,10 +546,10 @@ public:
 					polarizationRotationMatrix2, inDir.getDirectionCartesienne(),
 					listDirections[directionOut].getDirectionCartesienne());
 				computeReducedRayleighMatrix(scatteringAngle, reducedRayleighMatrix);
-				matrixProduct = boost::numeric::ublas::prod(reducedRayleighMatrix, polarizationRotationMatrix1);
+				matrixProduct = prod(reducedRayleighMatrix, polarizationRotationMatrix1);
 				transferRayleighPolarizationMatrix[directionIn][directionOut] =
 						PhaseProperty::getAtmospherePhaseFunction()[0][directionIn][directionOut][spectralBandIndex]
-								* boost::numeric::ublas::prod(polarizationRotationMatrix2, matrixProduct);
+								* prod(polarizationRotationMatrix2, matrixProduct);
 			}
 		}
 	}
@@ -524,14 +557,14 @@ public:
 	static void computeAerosolPolarizationMatrixAtmosphere(	const std::vector<DirectionCartesienne> & listDirections,
 															const DirectionCartesienne & sunDirection,
 															const unsigned int & spectralBandIndex,
-															std::vector<std::vector<boost::numeric::ublas::matrix<double> > > & transferRayleighPolarizationMatrix) {
+															std::vector<std::vector<Matrix4 > > & transferRayleighPolarizationMatrix) {
 		double scatteringAngle;
 		double polarizationRotationAngle1;
 		double polarizationRotationAngle2;
-		boost::numeric::ublas::matrix<double> polarizationRotationMatrix1(4, 4);
-		boost::numeric::ublas::matrix<double> polarizationRotationMatrix2(4, 4);
-		boost::numeric::ublas::matrix<double> reducedRayleighMatrix(4, 4);
-		boost::numeric::ublas::matrix<double> matrixProduct(4, 4);
+		Matrix4 polarizationRotationMatrix1(4, 4);
+		Matrix4 polarizationRotationMatrix2(4, 4);
+		Matrix4 reducedRayleighMatrix(4, 4);
+		Matrix4 matrixProduct(4, 4);
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
 			const DirectionCartesienne & inDir = directionIn == listDirections.size() ? sunDirection: listDirections[directionIn];
@@ -541,16 +574,16 @@ public:
 					polarizationRotationMatrix2, inDir.getDirectionCartesienne(),
 					listDirections[directionOut].getDirectionCartesienne());
 				computeReducedRayleighMatrix(scatteringAngle, reducedRayleighMatrix);
-				matrixProduct = boost::numeric::ublas::prod(reducedRayleighMatrix, polarizationRotationMatrix1);
+				matrixProduct = prod(reducedRayleighMatrix, polarizationRotationMatrix1);
 				transferRayleighPolarizationMatrix[directionIn][directionOut] =
 						PhaseProperty::getAtmospherePhaseFunction()[1][directionIn][directionOut][spectralBandIndex]
-								* boost::numeric::ublas::prod(polarizationRotationMatrix2, matrixProduct);
+								* prod(polarizationRotationMatrix2, matrixProduct);
 			}
 		}
 	}
 
 	static void writeMatrix(fstream & ofstreamMatrix,
-							const std::vector<std::vector<boost::numeric::ublas::matrix<double> > > & polarizationMatrix) {
+							const std::vector<std::vector<Matrix4 > > & polarizationMatrix) {
 		for (unsigned int directionIn = 0; directionIn < polarizationMatrix.size(); directionIn++) {
 			for (unsigned int directionOut = 0; directionOut < polarizationMatrix[directionIn].size(); directionOut++) {
 				for (unsigned int indexRow = 0; indexRow < polarizationMatrix[directionIn][directionOut].size1(); indexRow++) {
@@ -563,7 +596,7 @@ public:
 	}
 
 	static void writeMatrixNotBinary(	fstream & ofstreamMatrix,
-										const std::vector<std::vector<boost::numeric::ublas::matrix<double> > > & polarizationMatrix) {
+										const std::vector<std::vector<Matrix4 > > & polarizationMatrix) {
 		for (unsigned int directionIn = 0; directionIn < polarizationMatrix.size(); directionIn++) {
 			for (unsigned int directionOut = 0; directionOut < polarizationMatrix[directionIn].size(); directionOut++) {
 				for (unsigned int indexRow = 0; indexRow < polarizationMatrix[directionIn][directionOut].size1(); indexRow++) {
@@ -598,7 +631,7 @@ public:
 				foliarSpecularDatabaseParameters->getTopRefractionIndexForBand(spectralBandIndex), numberOfFresnelStep,
 				perpendicularFresnelCoefficient);
 		}
-		std::vector<std::vector<boost::numeric::ublas::matrix<double> > > transferFoliarPolarizationMatrixPerDirection;
+		std::vector<std::vector<Matrix4 > > transferFoliarPolarizationMatrixPerDirection;
 		transferFoliarPolarizationMatrixPerDirection.resize(listDirections.size() + 1);
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
@@ -639,8 +672,8 @@ public:
 				foliarSpecularDatabaseParameters->getTopRefractionIndexForBand(spectralBandIndex), numberOfFresnelStep,
 				perpendicularFresnelCoefficient);
 		}
-		std::vector<std::vector<boost::numeric::ublas::matrix<double> > > transferFoliarPolarizationMatrixPerDirection;
-		std::vector<std::vector<boost::numeric::ublas::matrix<double> > > transferFoliarPolarizationMatrixPerAngularSector;
+		std::vector<std::vector<Matrix4 > > transferFoliarPolarizationMatrixPerDirection;
+		std::vector<std::vector<Matrix4 > > transferFoliarPolarizationMatrixPerAngularSector;
 		transferFoliarPolarizationMatrixPerDirection.resize(listDirections.size() + 1);
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
@@ -677,9 +710,9 @@ public:
 		std::fstream ofstreamAtmosphereFunctionMatrices;
 		ofstreamAtmosphereFunctionMatrices.open(pathAtmosphereFunctionMatrices.c_str(), std::fstream::out | std::fstream::binary);
 
-		std::vector<std::vector<boost::numeric::ublas::matrix<double> > > transferRayleighPolarizationMatrix;
+		std::vector<std::vector<Matrix4 > > transferRayleighPolarizationMatrix;
 		transferRayleighPolarizationMatrix.resize(listDirections.size() + 1);
-		std::vector<std::vector<boost::numeric::ublas::matrix<double> > > transferAerosolPolarizationMatrix;
+		std::vector<std::vector<Matrix4 > > transferAerosolPolarizationMatrix;
 		transferAerosolPolarizationMatrix.resize(listDirections.size() + 1);
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
@@ -705,9 +738,9 @@ public:
 		std::fstream ofstreamAtmosphereFunctionMatrices;
 		ofstreamAtmosphereFunctionMatrices.open(pathAtmosphereFunctionMatrices.c_str(), std::fstream::out | std::fstream::binary);
 
-		std::vector<std::vector<boost::numeric::ublas::matrix<double> > > transferRayleighPolarizationMatrix;
+		std::vector<std::vector<Matrix4 > > transferRayleighPolarizationMatrix;
 		transferRayleighPolarizationMatrix.resize(listDirections.size() + 1);
-		std::vector<std::vector<boost::numeric::ublas::matrix<double> > > transferAerosolPolarizationMatrix;
+		std::vector<std::vector<Matrix4 > > transferAerosolPolarizationMatrix;
 		transferAerosolPolarizationMatrix.resize(listDirections.size() + 1);
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
