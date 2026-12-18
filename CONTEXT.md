@@ -44,17 +44,16 @@ Configure/build:
     cmake --build build -j8
 
 DART_DEPS_PREFIX is a user-space prefix containing:
-- Boost 1.84: headers + ONLY these compiled libs: filesystem, system, thread,
-  regex, date_time (b2 headers + b2 --with-... install)
+- Boost 1.84: headers only (boost::uuid is header-only); no compiled Boost
+  libraries are needed anymore
 - pugixml, yaml-cpp, SQLite (from sqlite.org mirror), SOCI 4.2 (sqlite3
   backend; needs its fmt submodule and -DSOCI_* to disable other backends)
 
 Sandbox notes for rebuilding the prefix (no root available):
 - No distro apt mirrors; git clone from github works; curl does NOT.
 - Boost: git clone --recursive --depth 1 -boost-1.84.0 boostorg/boost,
-  ./bootstrap.sh (WITHOUT --with-libraries=uuid: it breaks later b2 calls),
-  ./b2 headers, then ./b2 --with-filesystem --with-system --with-thread
-  --with-regex --with-date_time --prefix=<prefix> install
+  ./bootstrap.sh, ./b2 headers, then copy/install the headers into
+  <prefix> (no compiled libraries needed)
 - Background processes are KILLED between tool calls: run long builds in the
   foreground of a single command.
 
