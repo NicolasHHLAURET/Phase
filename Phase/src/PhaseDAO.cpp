@@ -108,9 +108,9 @@ bool PhaseDAO::readPhaseParameters(PhaseGeneralParametersDTO & genDTO) {
 			if (useParallelSunRays != 0) {
 				Point3<double> temp;
 				genDTO.penumbraEffects = true;
-				std::string sunCenter;
 				double cx, cy, cz;
-				if (donneesDirections.valeurProperties<std::string>("direction.penumbra.sunCenter", sunCenter)) {
+				if (donneesDirections.exists("direction.penumbra.sunCenter")) {
+					std::string sunCenter = donneesDirections.getValue("direction.penumbra.sunCenter");
 					std::istringstream iss(sunCenter);
 					iss >> cx >> cy >> cz;
 				} else {
