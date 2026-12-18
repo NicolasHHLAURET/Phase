@@ -14,10 +14,10 @@
 
 #include "PhaseUtils.hpp"
 
-
 #include <memory>
 using namespace std;
 
+namespace phspolar {
 struct Matrix4 {
 	double m[4][4];
 	Matrix4() { clear(); }
@@ -51,6 +51,7 @@ inline Matrix4 operator/(const Matrix4 & a, double s) {
 		for (unsigned int j = 0; j < 4; j++)
 			r.m[i][j] = a.m[i][j] / s;
 	return r;
+}
 }
 
 /**
@@ -132,7 +133,7 @@ public:
 		perpendicularFresnelCoefficient.resize(numberOfFresnelStep + 1);
 		std::vector<double> parallelFresnelCoefficient;
 		parallelFresnelCoefficient.resize(numberOfFresnelStep + 1);
-		Matrix4 fresnelPolarizationMatrix(4, 4);
+		phspolar::Matrix4 fresnelPolarizationMatrix;
 		std::ostringstream val;
 		val << modelIndex;
 		std::string name;
@@ -275,7 +276,7 @@ public:
 		}
 	}
 
-	static void initializeMatrix(Matrix4 & matrix) {
+	static void initializeMatrix(phspolar::Matrix4 & matrix) {
 		for (unsigned int indexRow = 0; indexRow < matrix.size1(); indexRow++) {
 			for (unsigned int indexColumn = 0; indexColumn < matrix.size2(); indexColumn++) {
 				matrix(indexRow, indexColumn) = 0.0;
@@ -283,7 +284,7 @@ public:
 		}
 	}
 
-	static void correctMatrix(Matrix4 & matrix) {
+	static void correctMatrix(phspolar::Matrix4 & matrix) {
 		for (unsigned int indexRow = 0; indexRow < matrix.size1(); indexRow++) {
 			for (unsigned int indexColumn = 0; indexColumn < matrix.size2(); indexColumn++) {
 				if (fabs(matrix(indexRow, indexColumn)) <= EPSILON) {
@@ -294,7 +295,7 @@ public:
 	}
 
 	static void computePolarizationRotationMatrix(	const double & polarizationRotationAngle,
-													Matrix4 & polarizationRotationMatrix) {
+													phspolar::Matrix4 & polarizationRotationMatrix) {
 		initializeMatrix(polarizationRotationMatrix);
 
 		polarizationRotationMatrix(0, 0) = 1.0;
@@ -309,7 +310,7 @@ public:
 
 	static void computeReducedFresnelMatrix(const double & perpendicularFresnelCoefficient,
 											const double & parallelFresnelCoefficient,
-											Matrix4 & reducedFresnelMatrix) {
+											phspolar::Matrix4 & reducedFresnelMatrix) {
 		initializeMatrix(reducedFresnelMatrix);
 
 		reducedFresnelMatrix(0, 0) = 1.0;
@@ -324,7 +325,7 @@ public:
 		correctMatrix(reducedFresnelMatrix);
 	}
 
-	static void writeFresnelPolarizationMatrix(	Matrix4 & fresnelPolarizationMatrix,
+	static void writeFresnelPolarizationMatrix(	phspolar::Matrix4 & fresnelPolarizationMatrix,
 												fstream & ofstreamFresnelPolarizationMatrices) {
 		for (unsigned int indexRow = 0; indexRow < fresnelPolarizationMatrix.size1(); indexRow++) {
 			for (unsigned int indexColumn = 0; indexColumn < fresnelPolarizationMatrix.size2(); indexColumn++) {
@@ -333,7 +334,7 @@ public:
 		}
 	}
 
-	static void writeFresnelPolarizationMatrixNotBinary(Matrix4 & fresnelPolarizationMatrix,
+	static void writeFresnelPolarizationMatrixNotBinary(phspolar::Matrix4 & fresnelPolarizationMatrix,
 														fstream & ofstreamFresnelPolarizationMatrices) {
 		for (unsigned int indexRow = 0; indexRow < fresnelPolarizationMatrix.size1(); indexRow++) {
 			for (unsigned int indexColumn = 0; indexColumn < fresnelPolarizationMatrix.size2(); indexColumn++) {
@@ -413,8 +414,8 @@ public:
 	static void precomputeRotations(double & polarizationRotationAngle1,
 									double & polarizationRotationAngle2,
 									double & scatteringAngle,
-									Matrix4 & polarizationRotationMatrix1,
-									Matrix4 & polarizationRotationMatrix2,
+									phspolar::Matrix4 & polarizationRotationMatrix1,
+									phspolar::Matrix4 & polarizationRotationMatrix2,
 									const Vecteur<double> & directionIn,
 									const Vecteur<double> & directionOut) {
 
@@ -434,7 +435,7 @@ public:
 												const double & stepFresnelCoefficient,
 												const std::vector<DirectionCartesienne> & listDirections,
 												const DirectionCartesienne & sunDirection,
-												std::vector<std::vector<Matrix4 > > & transferFoliarPolarizationMatrixPerDirection) {
+												std::vector<std::vector<phspolar::Matrix4 > > & transferFoliarPolarizationMatrixPerDirection) {
 		double scatteringAngle;
 		double phaseAngle;
 		double polarizationRotationAngle1;
@@ -444,10 +445,10 @@ public:
 		double roughnessParameter;
 		double roughnessParameterIndex;
 		double solidAngleSum;
-		Matrix4 polarizationRotationMatrix1(4, 4);
-		Matrix4 polarizationRotationMatrix2(4, 4);
-		Matrix4 reducedFresnelMatrix(4, 4);
-		Matrix4 matrixProduct(4, 4);
+		phspolar::Matrix4 polarizationRotationMatrix1;
+		phspolar::Matrix4 polarizationRotationMatrix2;
+		phspolar::Matrix4 reducedFresnelMatrix;
+		phspolar::Matrix4 matrixProduct;
 		DirectionCartesienne specularFoliarDirection;
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
@@ -512,7 +513,7 @@ public:
 	}
 
 	static void computeReducedRayleighMatrix(	const double & scatteringAngle,
-												Matrix4 & reducedRayleighMatrix) {
+												phspolar::Matrix4 & reducedRayleighMatrix) {
 		initializeMatrix(reducedRayleighMatrix);
 
 		reducedRayleighMatrix(0, 0) = 1.0;
@@ -529,14 +530,14 @@ public:
 	static void computeRayleighPolarizationMatrixAtmosphere(const std::vector<DirectionCartesienne> & listDirections,
 															const DirectionCartesienne & sunDirection,
 															const unsigned int & spectralBandIndex,
-															std::vector<std::vector<Matrix4 > > & transferRayleighPolarizationMatrix) {
+															std::vector<std::vector<phspolar::Matrix4 > > & transferRayleighPolarizationMatrix) {
 		double scatteringAngle;
 		double polarizationRotationAngle1;
 		double polarizationRotationAngle2;
-		Matrix4 polarizationRotationMatrix1(4, 4);
-		Matrix4 polarizationRotationMatrix2(4, 4);
-		Matrix4 reducedRayleighMatrix(4, 4);
-		Matrix4 matrixProduct(4, 4);
+		phspolar::Matrix4 polarizationRotationMatrix1;
+		phspolar::Matrix4 polarizationRotationMatrix2;
+		phspolar::Matrix4 reducedRayleighMatrix;
+		phspolar::Matrix4 matrixProduct;
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
 			const DirectionCartesienne & inDir = directionIn == listDirections.size() ? sunDirection: listDirections[directionIn];
@@ -557,14 +558,14 @@ public:
 	static void computeAerosolPolarizationMatrixAtmosphere(	const std::vector<DirectionCartesienne> & listDirections,
 															const DirectionCartesienne & sunDirection,
 															const unsigned int & spectralBandIndex,
-															std::vector<std::vector<Matrix4 > > & transferRayleighPolarizationMatrix) {
+															std::vector<std::vector<phspolar::Matrix4 > > & transferRayleighPolarizationMatrix) {
 		double scatteringAngle;
 		double polarizationRotationAngle1;
 		double polarizationRotationAngle2;
-		Matrix4 polarizationRotationMatrix1(4, 4);
-		Matrix4 polarizationRotationMatrix2(4, 4);
-		Matrix4 reducedRayleighMatrix(4, 4);
-		Matrix4 matrixProduct(4, 4);
+		phspolar::Matrix4 polarizationRotationMatrix1;
+		phspolar::Matrix4 polarizationRotationMatrix2;
+		phspolar::Matrix4 reducedRayleighMatrix;
+		phspolar::Matrix4 matrixProduct;
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
 			const DirectionCartesienne & inDir = directionIn == listDirections.size() ? sunDirection: listDirections[directionIn];
@@ -583,12 +584,13 @@ public:
 	}
 
 	static void writeMatrix(fstream & ofstreamMatrix,
-							const std::vector<std::vector<Matrix4 > > & polarizationMatrix) {
+							const std::vector<std::vector<phspolar::Matrix4 > > & polarizationMatrix) {
 		for (unsigned int directionIn = 0; directionIn < polarizationMatrix.size(); directionIn++) {
 			for (unsigned int directionOut = 0; directionOut < polarizationMatrix[directionIn].size(); directionOut++) {
 				for (unsigned int indexRow = 0; indexRow < polarizationMatrix[directionIn][directionOut].size1(); indexRow++) {
 					for (unsigned int indexColumn = 0; indexColumn < polarizationMatrix[directionIn][directionOut].size2(); indexColumn++) {
-						ofstreamMatrix.write((char *) &polarizationMatrix[directionIn][directionOut](indexRow, indexColumn), sizeof(double));
+						double value = polarizationMatrix[directionIn][directionOut](indexRow, indexColumn);
+						ofstreamMatrix.write((char *) &value, sizeof(double));
 					}
 				}
 			}
@@ -596,7 +598,7 @@ public:
 	}
 
 	static void writeMatrixNotBinary(	fstream & ofstreamMatrix,
-										const std::vector<std::vector<Matrix4 > > & polarizationMatrix) {
+										const std::vector<std::vector<phspolar::Matrix4 > > & polarizationMatrix) {
 		for (unsigned int directionIn = 0; directionIn < polarizationMatrix.size(); directionIn++) {
 			for (unsigned int directionOut = 0; directionOut < polarizationMatrix[directionIn].size(); directionOut++) {
 				for (unsigned int indexRow = 0; indexRow < polarizationMatrix[directionIn][directionOut].size1(); indexRow++) {
@@ -631,14 +633,11 @@ public:
 				foliarSpecularDatabaseParameters->getTopRefractionIndexForBand(spectralBandIndex), numberOfFresnelStep,
 				perpendicularFresnelCoefficient);
 		}
-		std::vector<std::vector<Matrix4 > > transferFoliarPolarizationMatrixPerDirection;
+		std::vector<std::vector<phspolar::Matrix4 > > transferFoliarPolarizationMatrixPerDirection;
 		transferFoliarPolarizationMatrixPerDirection.resize(listDirections.size() + 1);
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
 			transferFoliarPolarizationMatrixPerDirection[directionIn].resize(listDirections.size());
-			for (int directionOut = 0; directionOut < listDirections.size(); directionOut++) {
-				transferFoliarPolarizationMatrixPerDirection[directionIn][directionOut].resize(4, 4);
-			}
 		}
 
 		if (foliarSpecularDatabaseParameters != NULL) {
@@ -672,15 +671,12 @@ public:
 				foliarSpecularDatabaseParameters->getTopRefractionIndexForBand(spectralBandIndex), numberOfFresnelStep,
 				perpendicularFresnelCoefficient);
 		}
-		std::vector<std::vector<Matrix4 > > transferFoliarPolarizationMatrixPerDirection;
-		std::vector<std::vector<Matrix4 > > transferFoliarPolarizationMatrixPerAngularSector;
+		std::vector<std::vector<phspolar::Matrix4 > > transferFoliarPolarizationMatrixPerDirection;
+		std::vector<std::vector<phspolar::Matrix4 > > transferFoliarPolarizationMatrixPerAngularSector;
 		transferFoliarPolarizationMatrixPerDirection.resize(listDirections.size() + 1);
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
 			transferFoliarPolarizationMatrixPerDirection[directionIn].resize(listDirections.size());
-			for (int directionOut = 0; directionOut < listDirections.size(); directionOut++) {
-				transferFoliarPolarizationMatrixPerDirection[directionIn][directionOut].resize(4, 4);
-			}
 		}
 		std::ostringstream val;
 		val << outputModelIndex;
@@ -710,18 +706,14 @@ public:
 		std::fstream ofstreamAtmosphereFunctionMatrices;
 		ofstreamAtmosphereFunctionMatrices.open(pathAtmosphereFunctionMatrices.c_str(), std::fstream::out | std::fstream::binary);
 
-		std::vector<std::vector<Matrix4 > > transferRayleighPolarizationMatrix;
+		std::vector<std::vector<phspolar::Matrix4 > > transferRayleighPolarizationMatrix;
 		transferRayleighPolarizationMatrix.resize(listDirections.size() + 1);
-		std::vector<std::vector<Matrix4 > > transferAerosolPolarizationMatrix;
+		std::vector<std::vector<phspolar::Matrix4 > > transferAerosolPolarizationMatrix;
 		transferAerosolPolarizationMatrix.resize(listDirections.size() + 1);
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
 			transferRayleighPolarizationMatrix[directionIn].resize(listDirections.size());
 			transferAerosolPolarizationMatrix[directionIn].resize(listDirections.size());
-			for (int directionOut = 0; directionOut < listDirections.size(); directionOut++) {
-				transferRayleighPolarizationMatrix[directionIn][directionOut].resize(4, 4);
-				transferAerosolPolarizationMatrix[directionIn][directionOut].resize(4, 4);
-			}
 		}
 		computeRayleighPolarizationMatrixAtmosphere(listDirections, sunDirection, spectralBandIndex, transferRayleighPolarizationMatrix);
 		computeAerosolPolarizationMatrixAtmosphere(listDirections, sunDirection, spectralBandIndex, transferAerosolPolarizationMatrix);
@@ -738,18 +730,14 @@ public:
 		std::fstream ofstreamAtmosphereFunctionMatrices;
 		ofstreamAtmosphereFunctionMatrices.open(pathAtmosphereFunctionMatrices.c_str(), std::fstream::out | std::fstream::binary);
 
-		std::vector<std::vector<Matrix4 > > transferRayleighPolarizationMatrix;
+		std::vector<std::vector<phspolar::Matrix4 > > transferRayleighPolarizationMatrix;
 		transferRayleighPolarizationMatrix.resize(listDirections.size() + 1);
-		std::vector<std::vector<Matrix4 > > transferAerosolPolarizationMatrix;
+		std::vector<std::vector<phspolar::Matrix4 > > transferAerosolPolarizationMatrix;
 		transferAerosolPolarizationMatrix.resize(listDirections.size() + 1);
 
 		for (int directionIn = 0; directionIn <= listDirections.size(); directionIn++) {
 			transferRayleighPolarizationMatrix[directionIn].resize(listDirections.size());
 			transferAerosolPolarizationMatrix[directionIn].resize(listDirections.size());
-			for (int directionOut = 0; directionOut < listDirections.size(); directionOut++) {
-				transferRayleighPolarizationMatrix[directionIn][directionOut].resize(4, 4);
-				transferAerosolPolarizationMatrix[directionIn][directionOut].resize(4, 4);
-			}
 		}
 		computeRayleighPolarizationMatrixAtmosphere(listDirections, sunDirection, spectralBandIndex, transferRayleighPolarizationMatrix);
 		computeAerosolPolarizationMatrixAtmosphere(listDirections, sunDirection, spectralBandIndex, transferAerosolPolarizationMatrix);
