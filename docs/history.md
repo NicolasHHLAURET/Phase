@@ -919,3 +919,19 @@
     radiativeTransferMethod == 0 always): they held the last
     _precomputedCosinePsiSaVector[N] / outputDirection==N accesses.
     computeClumpingIndex lost its dead sunDirection ternary and parameter.
+67. BOOST→STD MIGRATION COMPLETE FOR COMPILED CODE (WP0-WP7, this session
+    series; owner compiles+runs each step, gcc14, C++20):
+    WP0 dead pre-C++11 boost fallback blocks removed (16 files);
+    WP1 boost::optional→std::optional (+is_initialized→has_value,
+    get_ptr→std::addressof); WP2 lexical_cast/algorithm-string→std
+    (dartToString/dartReplaceAll/dartSplit/dartReplaceLast helpers in DartEnv.h,
+    C++20 starts_with/ends_with) + WP2-fix for a missed replace_last;
+    WP3 boost::filesystem→std::filesystem; WP4 boost thread/mutex/condvar/
+    thread_group/bind/ref→std (vector<thread>+emplace_back, sleep_for(chrono));
+    WP5 boost::gregorian→std::chrono::year_month_day (+WP5-fix: sys_days-based
+    julian day, explicit casts, <algorithm> includes for gcc14); WP6 ublas→
+    Matrix4 struct (owner later namespaced it to avoid a collision with
+    libDartGeometry's Matrix4 and fixed ctor calls); WP7 CMake: Boost header-only
+    (uuid), no compiled Boost libs in the prefix anymore. Only boost::uuid
+    remains in compiled code. Deferred: NetCDF-gated DartNetcdfFile.hpp
+    (boost::format) and uncompiled librairieDart files.

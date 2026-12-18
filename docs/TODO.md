@@ -59,9 +59,14 @@
 - NetCDF/HDF5 atmosphere path: build netcdf-c + netcdf-cxx4 + hdf5 into the
   prefix and flip DART_WITH_NETCDF to finish gating work.
 - CRLF normalization (7 files).
-- Boost→std migration plan (agreed): shared_ptr/optional/lexical_cast/
-  algorithm-string → std; regex→std::regex; filesystem→std::filesystem;
-  thread→std::thread; date_time→std::chrono; uuid stays (header-only) for now.
+- Boost→std migration: DONE (history item 67, WP0-WP7). Compiled code now
+  uses Boost headers ONLY for boost::uuid (header-only, kept by decision).
+  libDartEnv and libDartBase are fully Boost-free. C++ standard is now 20
+  (gcc14 on owner side). CMake links Boost::boost only. REMAINING (deferred):
+  DartNetcdfFile.hpp (NetCDF-gated, DART_WITH_NETCDF=OFF) still uses
+  boost::format/filesystem; uncompiled librairieDart files (yaml/, lut/,
+  inversion/, WriterManager.hpp, libIlwis, MakInversionParser) still use
+  Boost and may be needed by other modules later.
 - Old-style leftovers in Phase.cpp (3700 lines, ex-Phase.c): magic numbers
   TYPE_MODELISATION_* defines, French/English mix, commented-out log4cplus.
 - librairieDart files NOT in dart_core yet (libIlwis, MakInversionParser,
