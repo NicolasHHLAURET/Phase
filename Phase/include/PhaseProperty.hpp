@@ -12,6 +12,7 @@
 #ifndef PHASEPROPERTY_HPP_
 #define PHASEPROPERTY_HPP_
 #include <stdio.h>
+#include <algorithm>
 #include <cmath>
 #include <time.h>
 #include <stdlib.h>

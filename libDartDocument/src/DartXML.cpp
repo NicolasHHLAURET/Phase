@@ -6,6 +6,7 @@
  */
 
 #include "../include/DartXML.hpp"
+#include <algorithm>
 
 string DartXML::path;
 map<string, unique_ptr<pugi::xml_document> > DartXML::docs;

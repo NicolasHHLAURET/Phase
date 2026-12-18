@@ -6,6 +6,7 @@
  */
 
 #include "materials/RPVMaterialWriter.hpp"
+#include <algorithm>
 #include "materials/LuxCoreMaterialOutput.hpp"
 
 #include "phaseExtern/MarmitComputation.hpp"

@@ -457,9 +457,9 @@ void SolarAngle(/* Parametres de sortie */double & solarZenith,
 
 	// On ajoute (ou retire si le nombre est negatif) le nombre de jours recadres -1, (les jours vont de 1 a (potentiellement) 31, et la date est deja a 1)
 	if (joursRecadrees - 1 > 0) {
-		dateRecadree += std::chrono::days(joursRecadrees - 1);
+		dateRecadree = std::chrono::year_month_day(std::chrono::sys_days(dateRecadree) + std::chrono::days(static_cast<long>(joursRecadrees - 1)));
 	} else if (joursRecadrees <= 0) { // 0 correspond a -1 jour par rapport au 1er du mois, -1 a -2 jours etc. Il s'agit (tres certainement) du resultat d'un passage par le sequenceur.
-		dateRecadree -= std::chrono::days(1 - joursRecadrees);
+		dateRecadree = std::chrono::year_month_day(std::chrono::sys_days(dateRecadree) - std::chrono::days(static_cast<long>(1 - joursRecadrees)));
 	}
 
 	/*
@@ -606,13 +606,13 @@ int calculJourDeLAnnee(	int & year,
 
 	// On ajoute (ou retire si le nombre est negatif) le nombre de jours recadres -1, (les jours vont de 1 a (potentiellement) 31, et la date est deja a 1)
 	if (joursRecadrees - 1 > 0) {
-		dateRecadree += std::chrono::days(joursRecadrees - 1);
+		dateRecadree = std::chrono::year_month_day(std::chrono::sys_days(dateRecadree) + std::chrono::days(static_cast<long>(joursRecadrees - 1)));
 	} else if (joursRecadrees <= 0) { // 0 correspond a -1 jour par rapport au 1er du mois, -1 a -2 jours etc. Il s'agit (tres certainement) du resultat d'un passage par le sequenceur.
-		dateRecadree -= std::chrono::days(1 - joursRecadrees);
+		dateRecadree = std::chrono::year_month_day(std::chrono::sys_days(dateRecadree) - std::chrono::days(static_cast<long>(1 - joursRecadrees)));
 	}
-	month = static_cast<int>(dateRecadree.month());
+	month = static_cast<int>(static_cast<unsigned int>(dateRecadree.month()));
 	year = static_cast<int>(dateRecadree.year());
-	return static_cast<int>(dateRecadree.day_of_year());
+	return static_cast<int>((std::chrono::sys_days(dateRecadree) - std::chrono::sys_days(std::chrono::year_month_day(dateRecadree.year(), std::chrono::January, std::chrono::day(1)))).count()) + 1;
 }
 
 /**

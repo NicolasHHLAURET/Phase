@@ -6,6 +6,7 @@
  */
 
 #include "materials/Hapke2012MaterialWriter.hpp"
+#include <algorithm>
 #include "materials/LuxCoreMaterialOutput.hpp"
 
 #include "phaseExtern/MarmitComputation.hpp"

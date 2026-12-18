@@ -6,6 +6,7 @@
  */
 
 #include "materials/SpecularMaterialWriter.hpp"
+#include <algorithm>
 #include "materials/LuxCoreMaterialOutput.hpp"
 
 #include "containers/phaseModel/OpticalPropertyParameters.hpp"
