@@ -60,7 +60,7 @@ public:
 	 * Dans cette version, la multiplication realise est celle avec un point.
 	 * Elles n'ont donc aucune utilitees en l'etat.
 	 */
-	Matrix4<T>(	const T & m00 = 1,
+	Matrix4(	const T & m00 = 1,
 				const T & m01 = 0,
 				const T & m02 = 0,
 				const T & m03 = 0,
@@ -95,18 +95,18 @@ public:
 	}
 	
 	// Constructeur par copie
-	Matrix4<T>(const Matrix4<T> & mat) {
+	Matrix4(const Matrix4<T> & mat) {
 		memmove(m, mat.m, 16 * sizeof (T));
 	}
 	
-	Matrix4<T>(const T matrix[4][4]) {
+	Matrix4(const T matrix[4][4]) {
 		memmove(m, matrix, 16 * sizeof (T));
 	}
 
 	// Constructeur de conversion de type (Implique que les types T et U doivent pouvoir
 	// etre castes de l'un vers l'autre)
 	template<typename U>
-	Matrix4<T>(const Matrix4<U> & mat) {
+	Matrix4(const Matrix4<U> & mat) {
 		m[0][0] = mat.getM00();
 		m[0][1] = mat.getM01();
 		m[0][2] = mat.getM02();

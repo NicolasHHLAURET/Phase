@@ -33,22 +33,22 @@ template<typename T>
 class Vecteur: public Triplet<T> {
 public:
 	// Constructeurs
-	Vecteur<T>(	const T & x = 0,
+	Vecteur(	const T & x = 0,
 				const T & y = 0,
 				const T & z = 0) :
 			Triplet<T>(x, y, z) {}
 	// ELG : Constructeurs a partir d'un vector a trois dimensions
-	Vecteur<T>(const std::vector<T> & vector) :
+	Vecteur(const std::vector<T> & vector) :
 			Triplet<T>(vector[0], vector[1], vector[2]) {
 	}
 	// Constructeur par copie
-	Vecteur<T>(const Triplet<T>& v2) :
+	Vecteur(const Triplet<T>& v2) :
 			Triplet<T>(v2.getX(), v2.getY(), v2.getZ()) {}
 	
 	// Constructeur de conversion de type (Implique que les types T et U doivent pouvoir
 	// etre castes de l'un vers l'autre)
 	template<typename U>
-	Vecteur<T>(const Triplet<U>& v2) :
+	Vecteur(const Triplet<U>& v2) :
 			Triplet<T>(v2.getX(), v2.getY(), v2.getZ()) {}
 	
 	//	// Destructeurs

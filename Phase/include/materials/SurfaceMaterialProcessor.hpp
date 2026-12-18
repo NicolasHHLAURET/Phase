@@ -8,6 +8,7 @@
 #ifndef INCLUDE_MATERIALS_SURFACEMATERIALPROCESSOR_HPP_
 #define INCLUDE_MATERIALS_SURFACEMATERIALPROCESSOR_HPP_
 
+#include <functional>
 #include "PhaseDTOs.hpp"
 #include "../../librairieDart/include/mapping/PhaseKeyMappingGenerator.hpp"
 

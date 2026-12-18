@@ -42,13 +42,13 @@ public:
 	static const int Z = 2;
 
 	// Constructeur
-	Triplet<T>(	const T & x = T(),
+	Triplet(	const T & x = T(),
 				const T & y = T(),
 				const T & z = T()) :
 			_x(x), _y(y), _z(z) {}
 	
 	// Constructeur par copie
-	Triplet<T>(const Triplet<T> & tuple) :
+	Triplet(const Triplet<T> & tuple) :
 			_x(tuple._x), _y(tuple._y), _z(tuple._z) {}
 	
 	// Operateur d'affectation
@@ -64,7 +64,7 @@ public:
 	// Constructeur de conversion de type (Implique que les types T et U doivent pouvoir
 	// etre castes de l'un vers l'autre)
 	template<typename U>
-	Triplet<T>(const Triplet<U> & tuple) :
+	Triplet(const Triplet<U> & tuple) :
 			_x(tuple.getX()), _y(tuple.getY()), _z(tuple.getZ()) {}
 	
 	//	// Destructeurs

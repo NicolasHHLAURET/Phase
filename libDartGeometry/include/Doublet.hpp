@@ -25,12 +25,12 @@ public:
 	static const int Y = 1;
 
 	// Constructeur
-	Doublet<T>(	const T & x = 0,
+	Doublet(	const T & x = 0,
 				const T & y = 0) :
 			_x(x), _y(y) {}
 	
 	// Constructeur par copie
-	Doublet<T>(const Doublet<T> & doublet) :
+	Doublet(const Doublet<T> & doublet) :
 			_x(doublet._x), _y(doublet._y) {}
 
 	// Operateur d'affectation
@@ -45,11 +45,11 @@ public:
 	// Constructeur de conversion de type (Implique que les types T et U doivent pouvoir
 	// etre castes de l'un vers l'autre)
 	template<typename U>
-	Doublet<T>(const Doublet<U> & doublet) :
+	Doublet(const Doublet<U> & doublet) :
 			_x(doublet.getX()), _y(doublet.getY()) {}
 	
 	//	// Destructeurs
-	virtual ~Doublet<T>() {}
+	virtual ~Doublet() {}
 	
 	// Accesseurs
 	const T& getX() const;

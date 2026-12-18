@@ -33,23 +33,23 @@ template<typename T>
 class Point3: public Triplet<T> {
 public:
 	// Constructeurs
-	Point3<T>(	const T & x = 0,
+	Point3(	const T & x = 0,
 				const T & y = 0,
 				const T & z = 0) :
 			Triplet<T>(x, y, z) {}
 	// Constructeur par copie
-	Point3<T>(const Triplet<T>& p1) :
+	Point3(const Triplet<T>& p1) :
 			Triplet<T>(p1.getX(), p1.getY(), p1.getZ()) {}
 	
 	// Constructeur depuis un doublet
-	Point3<T>(	const Doublet<T>& p1,
+	Point3(	const Doublet<T>& p1,
 				const T& z) :
 			Triplet<T>(p1.getX(), p1.getY(), z) {}
 	
 	// Constructeur de conversion de type (Implique que les types T et U doivent pouvoir
 	// etre castes de l'un vers l'autre)
 	template<typename U>
-	Point3<T>(const Triplet<U>& p1) :
+	Point3(const Triplet<U>& p1) :
 			Triplet<T>(p1.getX(), p1.getY(), p1.getZ()) {}
 	
 	//	// Destructeurs

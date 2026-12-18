@@ -34,17 +34,17 @@ template<typename T>
 class Point2: public Doublet<T> {
 public:
 	// Constructeurs
-	Point2<T>(	const T & x = 0,
+	Point2(	const T & x = 0,
 				const T & y = 0) :
 			Doublet<T>(x, y) {}
 	// Constructeur par copie
-	Point2<T>(const Doublet<T>& p1) :
+	Point2(const Doublet<T>& p1) :
 			Doublet<T>(p1.getX(), p1.getY()) {}
 	
 	// Constructeur de conversion de type (Implique que les types T et U doivent pouvoir
 	// etre castes de l'un vers l'autre)
 	template<typename U>
-	Point2<T>(const Doublet<U>& p1) :
+	Point2(const Doublet<U>& p1) :
 			Doublet<T>(p1.getX(), p1.getY()) {}
 	
 	//	// Destructeurs
