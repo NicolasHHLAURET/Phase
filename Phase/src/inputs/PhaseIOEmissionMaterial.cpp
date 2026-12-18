@@ -230,25 +230,25 @@ void PhaseDAO::parseEmissionMaterials(PhaseGeneralParametersDTO & genDTO) {
 	genDTO._emissionMaterials.skylForIlluminatioRatio = DartSAParameters::get<double>(header + "skylForIlluminatioRatio");
 
     // Parse DirectEmission list
-    int deCount = DartSAParameters::getNbOf("EmissionFunction.DirectEmission");
+    int deCount = DartSAParameters::getNbOf(header + "DirectEmission");
     for (int i = 0; i < deCount; ++i) {
     	genDTO._emissionMaterials.directEmissions.push_back(parseDirectEmission(header, i));
     }
 
     // Parse IlluminationRatio list
-    int irCount = DartSAParameters::getNbOf("EmissionFunction.IlluminationRatio");
+    int irCount = DartSAParameters::getNbOf(header + "IlluminationRatio");
     for (int i = 0; i < irCount; ++i) {
     	genDTO._emissionMaterials.illuminationRatios.push_back(parseIlluminationRatio(header, i));
     }
 
     // Parse EmissionMatrix list
-    int emCount = DartSAParameters::getNbOf("EmissionFunction.EmissionMatrix");
+    int emCount = DartSAParameters::getNbOf(header + "EmissionMatrix");
     for (int i = 0; i < emCount; ++i) {
     	genDTO._emissionMaterials.emissionMatrices.push_back(parseEmissionMatrix(header, i));
     }
 
     // Parse EmissionPerTriangle list
-    int eptCount = DartSAParameters::getNbOf("EmissionFunction.EmissionPerTriangle");
+    int eptCount = DartSAParameters::getNbOf(header + "EmissionPerTriangle");
     for (int i = 0; i < eptCount; ++i) {
     	genDTO._emissionMaterials.emissionPerTriangles.push_back(parseEmissionPerTriangle(header, i));
     }
