@@ -935,3 +935,21 @@
     (uuid), no compiled Boost libs in the prefix anymore. Only boost::uuid
     remains in compiled code. Deferred: NetCDF-gated DartNetcdfFile.hpp
     (boost::format) and uncompiled librairieDart files.
+68. SANDBOX COMPILATION ACHIEVED + CMAKE DEPENDENCY CLEANUP (this session):
+    the Boost->std migration removed the main roadblock -- the compiled code
+    now needs only boost::uuid (header-only), pugixml, SQLite3 and SOCI
+    (core+sqlite3). Verified by transitive-include closure over the 67 files
+    actually built by the active CMakeLists: no yaml-cpp, no NetCDF
+    (DART_WITH_NETCDF=OFF), no other Boost. CMake edits: top level drops
+    find_package(yaml-cpp) and adds find_package(Threads) (std::thread is
+    used; Threads::Threads linked PUBLIC on dart_base); libDartBase and
+    libDartEnv lose their stray Boost::boost links; dart_core loses
+    Boost::boost; phase links SOCI::Core/SOCI::SQLite3/SQLite::SQLite3
+    explicitly. Full sandbox build verified (gcc 14.2, cmake 3.31.6):
+    prefix recipe in CONTEXT.md (Boost 1.84 release tarball headers,
+    sqlite amalgamation 3.45.1, pugixml 1.14, SOCI master=4.2.0 with fmt
+    10.2.1 + sqlite amalgamation dropped into 3rdparty/); configure+build
+    -j8 clean in ~1 min, phase executable links only system libs.
+    Network note: git clone/gh are blocked (403) but codeload.github.com,
+    github.com, archives.boost.io and sqlite.org are downloadable with
+    curl -- the old "curl does NOT work" note is outdated.

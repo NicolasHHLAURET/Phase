@@ -12,4 +12,4 @@ target_include_directories(dart_base PUBLIC
 	${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_link_libraries(dart_base PUBLIC Boost::boost)
+target_link_libraries(dart_base PUBLIC Threads::Threads)

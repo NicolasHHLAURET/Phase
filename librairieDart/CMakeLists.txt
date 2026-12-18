@@ -20,7 +20,6 @@ target_include_directories(dart_core PUBLIC
 target_link_libraries(dart_core PUBLIC
 	dart_base
 	dart_env
-	Boost::boost
 	SOCI::Core
 	SOCI::SQLite3
 	SQLite::SQLite3

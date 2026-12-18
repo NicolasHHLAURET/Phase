@@ -47,6 +47,9 @@ target_link_libraries(phase PRIVATE
 	dart_document
 	dart_core
 	Boost::boost
+	SOCI::Core
+	SOCI::SQLite3
+	SQLite::SQLite3
 )
 
 if(DART_WITH_NETCDF)

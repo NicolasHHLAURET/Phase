@@ -35,7 +35,8 @@ Decisions taken by the owner:
 
 ## Build state (last verified)
 
-Full chain builds and links with GCC 14, C++17:
+Full chain builds and links with GCC 14, C++20 (verified in the sandbox
+again on 2026-12-18 after the Boost->std migration and the CMake cleanup):
 dart_base, dart_geometry, dart_env, dart_document (all static libs)
 dart_core (librairieDart subset), phase (executable).
 
@@ -46,14 +47,38 @@ Configure/build:
 DART_DEPS_PREFIX is a user-space prefix containing:
 - Boost 1.84: headers only (boost::uuid is header-only); no compiled Boost
   libraries are needed anymore
-- pugixml, yaml-cpp, SQLite (from sqlite.org mirror), SOCI 4.2 (sqlite3
+- pugixml, SQLite (from sqlite.org amalgamation), SOCI 4.2 (sqlite3
   backend; needs its fmt submodule and -DSOCI_* to disable other backends)
+- yaml-cpp is NOT needed anymore (removed from CMake; the whole YaML path is
+  gone from compiled code)
+
+Sandbox build VERIFIED (2026-12-18, gcc 14.2, cmake 3.31.6): full chain
+configures, builds and links in ~1 min with -DDART_DEPS_PREFIX=<prefix>;
+build/Phase/phase links only against system libs (all deps static).
 
 Sandbox notes for rebuilding the prefix (no root available):
-- No distro apt mirrors; git clone from github works; curl does NOT.
-- Boost: git clone --recursive --depth 1 -boost-1.84.0 boostorg/boost,
-  ./bootstrap.sh, ./b2 headers, then copy/install the headers into
-  <prefix> (no compiled libraries needed)
+- No distro apt mirrors. git clone / gh are 403-blocked (no connector), but
+  plain HTTPS downloads DO work: codeload.github.com, github.com,
+  archives.boost.io, sqlite.org.
+- Boost 1.84 headers: download the release tarball
+  https://archives.boost.io/release/1.84.0/source/boost_1_84_0.tar.gz
+  (~145 MB) and copy its top-level boost/ dir into <prefix>/include/ --
+  no bootstrap/b2 needed, the release tarball is already in installed
+  header layout.
+- SQLite: https://www.sqlite.org/2024/sqlite-amalgamation-3450100.zip,
+  gcc -O2 -c sqlite3.c && ar rcs libsqlite3.a sqlite3.o; install sqlite3.h
+  + libsqlite3.a into <prefix>.
+- pugixml: codeload tarball of zeux/pugixml tag v1.14, cmake
+  -DBUILD_SHARED_LIBS=OFF -DPUGIXML_BUILD_TESTS=OFF, install.
+- SOCI: codeload tarball of SOCI/soci master (version 4.2.0; latest tag is
+  only v4.1.4). codeload tarballs do NOT include submodules: populate
+  3rdparty/fmt with the fmtlib/fmt tarball (e.g. 10.2.1, incl. dotfiles)
+  and 3rdparty/sqlite3 with the sqlite amalgamation sqlite3.c/sqlite3.h.
+  Configure with -DSOCI_TESTS=OFF -DSOCI_EMPTY=OFF -DSOCI_SQLITE3=ON
+  -DSOCI_STATIC=ON -DSOCI_SHARED=OFF -DBUILD_SHARED_LIBS=OFF.
+- CMake edits (this session): yaml-cpp find_package removed; Threads added
+  (linked PUBLIC on dart_base); stray Boost::boost removed from
+  libDartBase/libDartEnv/librairieDart; phase links SOCI/SQLite explicitly.
 - Background processes are KILLED between tool calls: run long builds in the
   foreground of a single command.
 
